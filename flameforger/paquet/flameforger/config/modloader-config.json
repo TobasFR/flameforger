@@ -1,0 +1,7 @@
+{
+  "logging": { "minimumLevel": "INFO" },
+  "modules": {
+    "debugConsole": { "enabled": false },
+    "updates": { "enabled": false }
+  }
+}

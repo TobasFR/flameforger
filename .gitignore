@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+target/
+/build/
+dist/
+publication/
+kfc/
+compagnon/
+analyse/
+*.bak
+*.avant
+*.tmp

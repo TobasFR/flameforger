@@ -1,0 +1,19 @@
+[package]
+name = "flameforger-runtime"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Flameforger léger : collage de plans de voxels en jeu"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+# Aucune dépendance : tout est écrit ici.
+[dependencies]
+
+[profile.release]
+panic = "unwind"
+opt-level = 2
+
+[workspace]

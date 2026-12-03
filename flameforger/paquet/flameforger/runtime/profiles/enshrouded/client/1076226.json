@@ -1,0 +1,974 @@
+{
+  "schemaVersion": 1,
+  "id": "enshrouded-client-1076226",
+  "target": "enshrouded.exe",
+  "kfcFormat": 3,
+  "image": {
+    "timestamp": 1782724296,
+    "size": 47869952,
+    "sha256": "af2f5a1227911d8aa06b3908d6bd0211838211cae14ea91099cb57d0df990781"
+  },
+  "allowStructuralRevalidation": true,
+  "ecsLayout": {
+    "entityManagerCount": 344,
+    "entityManagerTable": 392,
+    "lookupManager": 48,
+    "entityId": 16,
+    "entityGeneration": 20,
+    "entityLayout": 24,
+    "entityStorage": 32,
+    "entityDefinitionPointer": 40,
+    "entityRow": 48,
+    "componentBits": 0,
+    "componentOffsets": 132,
+    "componentStrides": 2692
+  },
+  "entityDefinitionLayout": {
+    "uuid": 0,
+    "name": 16,
+    "nameSize": 24
+  },
+  "hooks": {
+    "game_thread": {
+      "signature": "48 8B 45 10 48 8B 55 48 48 85 C0 74 03 F0 FF 00 48 8B 4D 08 8B 49 30",
+      "original": [
+        72,
+        139,
+        69,
+        16,
+        72,
+        139,
+        85,
+        72,
+        72,
+        133,
+        192
+      ]
+    },
+    "entity_manager": {
+      "signature": "48 81 C3 88 00 00 00 48 81 FB 80 08 00 00 0F 82 66 FE FF FF",
+      "original": [
+        72,
+        129,
+        195,
+        136,
+        0,
+        0,
+        0
+      ]
+    },
+    "world_prop_update": {
+      "signature": "33 D2 48 8D 4C 24 30 E8 4E AA 52 00 48 8D 54 24 30 49 8B CF",
+      "original": [
+        51,
+        210,
+        72,
+        141,
+        76,
+        36,
+        48
+      ]
+    },
+    "world_actor_placement": {
+      "signature": "48 8B 45 10 48 89 85 88 02 00 00 48 8B 45 30 48 89 85 70 03 00 00",
+      "original": [
+        72,
+        139,
+        69,
+        16,
+        72,
+        137,
+        133,
+        136,
+        2,
+        0,
+        0
+      ]
+    },
+    "world_building_dispatch": {
+      "signature": "48 89 5C 24 10 48 89 6C 24 18 56 57 41 56 48 83 EC 20 4C 8B F1 48 8B 89 D8 00 00 00",
+      "original": [
+        72,
+        137,
+        92,
+        36,
+        16
+      ]
+    },
+    "world_cursor": {
+      "signature": "41 8B 96 F8 02 00 00 0F B6 CA 41 0F 10 8E F0 02 00 00 84 D2",
+      "original": [
+        65,
+        139,
+        150,
+        248,
+        2,
+        0,
+        0
+      ],
+      "captureOffset": 624
+    }
+  },
+  "worldContexts": {
+    "clientCursorRead": {
+      "frameServiceViewOffset": 592,
+      "serviceWorldOffset": 8,
+      "evidence": "client_cursor 0x24984d: [rbp+0x250] -> [rbp+0x4e8]; 0x249f59 -> 0x99e530 ([rcx+8]) -> 0xe8b710 -> voxel read 0xe819d0; read-only fallback"
+    },
+    "entityPlacement": {
+      "actorFrameServiceViewOffset": 32,
+      "serviceViewWorldOffset": 8,
+      "placementContextOffset": 608,
+      "placeQueueOffset": 176,
+      "removeQueueOffset": 192,
+      "publishStateOffset": 216,
+      "publishCommandsOffset": 224,
+      "ownerOffset": 308
+    }
+  },
+  "worldGrids": {
+    "voxel": {
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cellSize": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "maximum": [
+        2147483647,
+        2147483647,
+        2147483647
+      ]
+    }
+  },
+  "worldOperations": {
+    "runtime.world.context.active": {
+      "abi": "global-pointer-chain",
+      "thread": "game",
+      "context": "active context singleton to voxel world",
+      "globalRva": 41153928,
+      "guardBytes": [],
+      "contextPointerOffset": 200,
+      "worldOffset": -1448,
+      "validationOffset": 4624
+    },
+    "runtime.world.entity.spawn": {
+      "abi": "uint32(executionView, templateUuid, position, rotation, tracking, flags, auxiliary)",
+      "thread": "game",
+      "context": "prop update execution view",
+      "functionRva": 4067616,
+      "guardRva": 4067616,
+      "guardBytes": [
+        72,
+        137,
+        92,
+        36,
+        32,
+        85,
+        86,
+        87,
+        65,
+        86,
+        65,
+        87
+      ]
+    },
+    "runtime.world.entity.place": {
+      "abi": "void(placementContext, transform, bounds, materialFeedbackId, trackingItemId)",
+      "thread": "game",
+      "context": "live actor placement context",
+      "functionRva": 4111216,
+      "guardRva": 4111490,
+      "guardBytes": [
+        65,
+        139,
+        134,
+        52,
+        1,
+        0,
+        0,
+        137,
+        67,
+        68
+      ]
+    },
+    "runtime.world.entity.destroy": {
+      "abi": "void(placementContext, transform, bounds, feedback)",
+      "thread": "game",
+      "context": "live actor placement context",
+      "functionRva": 4111536,
+      "guardRva": 4111794,
+      "guardBytes": [
+        65,
+        139,
+        134,
+        52,
+        1,
+        0,
+        0,
+        137,
+        67,
+        64
+      ]
+    },
+    "runtime.world.entity.finish_building": {
+      "abi": "void(placementContext, reserved, eventId, complete)",
+      "thread": "game",
+      "context": "live actor placement context",
+      "functionRva": 4093936,
+      "guardRva": 4093936,
+      "guardBytes": [
+        72,
+        137,
+        92,
+        36,
+        16
+      ],
+      "eventIdRva": 20980324
+    },
+    "runtime.world.voxel.read": {
+      "abi": "bool(CellSpan*, dimensions, world, mode, origin)",
+      "thread": "game",
+      "context": "resolved voxel world",
+      "functionRva": 15210960,
+      "guardRva": 15210960,
+      "guardBytes": [
+        68,
+        137,
+        76,
+        36,
+        32,
+        76,
+        137,
+        68,
+        36,
+        24
+      ],
+      "mode": 6
+    },
+    "runtime.world.voxel.write": {
+      "abi": "void(world, CellSpan*, dimensions, origin)",
+      "thread": "game",
+      "context": "resolved voxel world",
+      "functionRva": 15256352,
+      "guardRva": 15256352,
+      "guardBytes": [
+        76,
+        139,
+        220,
+        77,
+        137,
+        75,
+        32,
+        77,
+        137,
+        67,
+        24
+      ]
+    },
+    "runtime.world.building.input": {
+      "abi": "client-player-input-v1",
+      "thread": "game",
+      "context": "ClientPlayerInput through the ordinary game input path",
+      "validated": true,
+      "functionRva": 2396208,
+      "guardRva": 2396208,
+      "guardBytes": [
+        72,
+        137,
+        76,
+        36,
+        8,
+        85,
+        65,
+        85,
+        72,
+        141,
+        172,
+        36,
+        24,
+        219,
+        255,
+        255
+      ]
+    },
+    "runtime.world.building.version": {
+      "abi": "uint32(executionView)",
+      "thread": "game",
+      "context": "ClientPlayerInput through the ordinary game input path",
+      "validated": true,
+      "functionRva": 9246016,
+      "guardRva": 9246016,
+      "guardBytes": [
+        72,
+        139,
+        1,
+        139,
+        64,
+        108,
+        195,
+        204,
+        204,
+        204,
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+      ]
+    }
+  },
+  "runtimePatches": {
+    "runtime.patch.infinite_item_split": {
+      "kind": "bytes",
+      "signature": "29 6E 04 EB C5",
+      "function": {
+        "id": "patch_owner.infinite_item_split",
+        "beginRva": 3712372,
+        "endRva": 3712389,
+        "targetOffset": 0
+      },
+      "overwriteBytes": 3,
+      "payload": [
+        144,
+        144,
+        144
+      ],
+      "modifier": {
+        "id": "preserve_split_source",
+        "name_source": "flameforger-intervention",
+        "function_rva": 3711952,
+        "effect": "Suppress SUB dword [rsi+4], ebp in a shared inventory helper.",
+        "attributes": {},
+        "scope": "all executions of this code site",
+        "callers": [
+          {
+            "name": "actor_spawn_entity",
+            "path_rvas": [
+              2000672,
+              1990432,
+              3711952
+            ]
+          },
+          {
+            "name": "actor_interaction",
+            "path_rvas": [
+              2259056,
+              3693952,
+              3711952
+            ]
+          },
+          {
+            "name": "player_ui",
+            "path_rvas": [
+              2517888,
+              3693952,
+              3711952
+            ]
+          },
+          {
+            "name": "swap_equipment_set_actions",
+            "path_rvas": [
+              3195136,
+              3694976,
+              3711952
+            ]
+          },
+          {
+            "name": "inventory_actions",
+            "path_rvas": [
+              3636080,
+              3610640,
+              3689456,
+              3711952
+            ]
+          },
+          {
+            "name": "apply_charactersetup",
+            "path_rvas": [
+              2607616,
+              3696256,
+              3692496,
+              3711952
+            ]
+          },
+          {
+            "name": "equipment_actions",
+            "path_rvas": [
+              3190224,
+              3179328,
+              3694976,
+              3711952
+            ]
+          },
+          {
+            "name": "default_inventory",
+            "path_rvas": [
+              3632432,
+              3600096,
+              3712400,
+              3711952
+            ]
+          },
+          {
+            "name": "inventory_setup",
+            "path_rvas": [
+              3641440,
+              3628464,
+              3712400,
+              3711952
+            ]
+          },
+          {
+            "name": "actor_pay_usage_cost",
+            "path_rvas": [
+              2000256,
+              1985280,
+              3696256,
+              3692496,
+              3711952
+            ]
+          },
+          {
+            "name": "player_control_action_sequence",
+            "path_rvas": [
+              2638384,
+              2550768,
+              3696256,
+              3692496,
+              3711952
+            ]
+          },
+          {
+            "name": "area_deposit_trigger",
+            "path_rvas": [
+              2297552,
+              3687136,
+              3690592,
+              3693952,
+              3711952
+            ]
+          },
+          {
+            "name": "player_crafting",
+            "path_rvas": [
+              2664672,
+              2563952,
+              3591008,
+              3695552,
+              3711952
+            ]
+          },
+          {
+            "name": "player_items_loot",
+            "path_rvas": [
+              3649344,
+              3595248,
+              3695728,
+              3712400,
+              3711952
+            ]
+          }
+        ],
+        "callers_source": "static-direct-call-paths-max-six-edges",
+        "complete_native_signature": false
+      }
+    },
+    "runtime.patch.infinite_item_use": {
+      "kind": "bytes",
+      "signature": "0F B6 85 ?? ?? 00 00 48 8D 4C 24 40 88 44 24 30 44 8B CE 8B 85 ?? ?? 00 00 4C 8B C3",
+      "function": {
+        "id": "patch_owner.infinite_item_use",
+        "beginRva": 3692729,
+        "endRva": 3693862,
+        "targetOffset": 881
+      },
+      "overwriteBytes": 7,
+      "payload": [
+        184,
+        0,
+        0,
+        0,
+        0,
+        144,
+        144
+      ],
+      "modifier": {
+        "id": "clear_item_use_argument",
+        "name_source": "flameforger-intervention",
+        "function_rva": 3692496,
+        "effect": "Forward false instead of the sixth boolean argument to a downstream shared inventory helper.",
+        "attributes": {},
+        "scope": "all executions of this code site",
+        "callers": [
+          {
+            "name": "inventory_actions",
+            "path_rvas": [
+              3636080,
+              3610640,
+              3692496
+            ]
+          },
+          {
+            "name": "apply_charactersetup",
+            "path_rvas": [
+              2607616,
+              3696256,
+              3692496
+            ]
+          },
+          {
+            "name": "swap_equipment_set_actions",
+            "path_rvas": [
+              3195136,
+              3696256,
+              3692496
+            ]
+          },
+          {
+            "name": "actor_pay_usage_cost",
+            "path_rvas": [
+              2000256,
+              1985280,
+              3696256,
+              3692496
+            ]
+          },
+          {
+            "name": "actor_spawn_entity",
+            "path_rvas": [
+              2000672,
+              1990432,
+              3696256,
+              3692496
+            ]
+          },
+          {
+            "name": "player_control_action_sequence",
+            "path_rvas": [
+              2638384,
+              2550768,
+              3696256,
+              3692496
+            ]
+          },
+          {
+            "name": "equipment_actions",
+            "path_rvas": [
+              3190224,
+              3178784,
+              3696256,
+              3692496
+            ]
+          }
+        ],
+        "callers_source": "static-direct-call-paths-max-six-edges",
+        "complete_native_signature": false,
+        "argument_index": 6
+      }
+    },
+    "runtime.patch.no_fall_damage": {
+      "kind": "detour",
+      "signature": "45 89 0C 88 48 8B CB",
+      "function": {
+        "id": "patch_owner.no_fall_damage",
+        "beginRva": 2302926,
+        "endRva": 2303903,
+        "targetOffset": 468
+      },
+      "overwriteBytes": 7,
+      "payload": [
+        144,
+        144,
+        144,
+        144,
+        72,
+        139,
+        203,
+        233,
+        0,
+        0,
+        0,
+        0
+      ],
+      "returnRel32Offset": 8,
+      "modifier": {
+        "id": "preserve_health_on_fall",
+        "name_source": "flameforger-intervention",
+        "function_rva": 2302864,
+        "effect": "Skip the Health store in fall_damage_infliction; keep the existing recalculation call.",
+        "attributes": {
+          "reads": [],
+          "writes": [
+            {
+              "name": "Health",
+              "hash": 2394442133
+            }
+          ]
+        },
+        "scope": "all executions of this code site",
+        "callers": [],
+        "callers_source": "static-direct-call-paths-max-six-edges",
+        "complete_native_signature": false,
+        "engine_name": "fall_damage_infliction",
+        "attribute_requirements": [
+          {
+            "name": "Health",
+            "hash": 2394442133,
+            "index": 0,
+            "root_hash": 2394442133
+          }
+        ]
+      }
+    },
+    "runtime.patch.no_resource_cost": {
+      "kind": "detour",
+      "signature": "44 8B A5 08 01 00 00 4C 8B F9",
+      "function": {
+        "id": "patch_owner.no_resource_cost",
+        "beginRva": 3678896,
+        "endRva": 3679006,
+        "targetOffset": 33
+      },
+      "overwriteBytes": 7,
+      "payload": [
+        65,
+        188,
+        0,
+        0,
+        0,
+        0,
+        233,
+        0,
+        0,
+        0,
+        0
+      ],
+      "returnRel32Offset": 7,
+      "modifier": {
+        "id": "zero_resource_argument",
+        "name_source": "flameforger-intervention",
+        "function_rva": 3678896,
+        "effect": "Force the sixth Windows x64 argument, a 32-bit value, to zero in a shared inventory helper.",
+        "attributes": {},
+        "scope": "all executions of this code site",
+        "callers": [
+          {
+            "name": "actor_apply_buff",
+            "path_rvas": [
+              2236016,
+              3678896
+            ]
+          },
+          {
+            "name": "actor_pay_usage_cost",
+            "path_rvas": [
+              2000256,
+              1985280,
+              3678896
+            ]
+          },
+          {
+            "name": "actor_spawn_entity",
+            "path_rvas": [
+              2000672,
+              1990432,
+              3678896
+            ]
+          },
+          {
+            "name": "inventory_actions",
+            "path_rvas": [
+              3636080,
+              3620816,
+              3678896
+            ]
+          },
+          {
+            "name": "interaction_lock",
+            "path_rvas": [
+              2468656,
+              3678848,
+              3678896
+            ]
+          },
+          {
+            "name": "server_player_fishing",
+            "path_rvas": [
+              3267472,
+              3272512,
+              3213088,
+              3678896
+            ]
+          },
+          {
+            "name": "animal_food_consumption",
+            "path_rvas": [
+              2024464,
+              2005472,
+              3678848,
+              3678896
+            ]
+          },
+          {
+            "name": "player_cooking",
+            "path_rvas": [
+              2660512,
+              2568560,
+              3678848,
+              3678896
+            ]
+          },
+          {
+            "name": "equipment_actions",
+            "path_rvas": [
+              3190224,
+              3179328,
+              3678848,
+              3678896
+            ]
+          },
+          {
+            "name": "player_ui",
+            "path_rvas": [
+              2517888,
+              3588720,
+              3678848,
+              3678896
+            ]
+          },
+          {
+            "name": "player_crafting",
+            "path_rvas": [
+              2664672,
+              2563952,
+              3588720,
+              3678848,
+              3678896
+            ]
+          },
+          {
+            "name": "player_skilltree",
+            "path_rvas": [
+              2672944,
+              2590016,
+              3593072,
+              3678848,
+              3678896
+            ]
+          },
+          {
+            "name": "player_building_blueprints",
+            "path_rvas": [
+              2623376,
+              4106352,
+              3593072,
+              3678848,
+              3678896
+            ]
+          },
+          {
+            "name": "player_building_dismantle",
+            "path_rvas": [
+              2625792,
+              4106352,
+              3593072,
+              3678848,
+              3678896
+            ]
+          },
+          {
+            "name": "player_building_place_prop",
+            "path_rvas": [
+              2630528,
+              4106352,
+              3593072,
+              3678848,
+              3678896
+            ]
+          },
+          {
+            "name": "player_building_undo",
+            "path_rvas": [
+              2633040,
+              4106352,
+              3593072,
+              3678848,
+              3678896
+            ]
+          },
+          {
+            "name": "handle_crafting_events",
+            "path_rvas": [
+              2304912,
+              3997664,
+              3594640,
+              3593072,
+              3678848,
+              3678896
+            ]
+          },
+          {
+            "name": "animal_behavior",
+            "path_rvas": [
+              2023008,
+              2022496,
+              2038720,
+              2033600,
+              2004960,
+              3678848,
+              3678896
+            ]
+          },
+          {
+            "name": "factory_station",
+            "path_rvas": [
+              2892528,
+              2840672,
+              2863296,
+              2849776,
+              3593072,
+              3678848,
+              3678896
+            ]
+          }
+        ],
+        "callers_source": "static-direct-call-paths-max-six-edges",
+        "complete_native_signature": false,
+        "argument_index": 6
+      }
+    },
+    "runtime.patch.auto_stamina_refill": {
+      "kind": "detour",
+      "signature": "8B 04 91 89 44 24 40",
+      "function": {
+        "id": "patch_owner.auto_stamina_refill",
+        "beginRva": 2309284,
+        "endRva": 2317879,
+        "targetOffset": 1450
+      },
+      "overwriteBytes": 7,
+      "payload": [
+        83,
+        139,
+        92,
+        145,
+        8,
+        137,
+        28,
+        145,
+        91,
+        139,
+        4,
+        145,
+        137,
+        68,
+        36,
+        64,
+        233,
+        0,
+        0,
+        0,
+        0
+      ],
+      "returnRel32Offset": 17,
+      "modifier": {
+        "id": "refill_stamina",
+        "name_source": "flameforger-intervention",
+        "function_rva": 2309216,
+        "effect": "Copy Stamina_Max to Stamina before the network attribute snapshot is written.",
+        "attributes": {
+          "reads": [
+            {
+              "name": "Stamina_Max",
+              "hash": 4098081808
+            }
+          ],
+          "writes": [
+            {
+              "name": "Stamina",
+              "hash": 79080075
+            }
+          ]
+        },
+        "scope": "all executions of this code site",
+        "callers": [],
+        "callers_source": "static-direct-call-paths-max-six-edges",
+        "complete_native_signature": false,
+        "engine_name": "network_player_attributes",
+        "attribute_requirements": [
+          {
+            "name": "Stamina",
+            "hash": 79080075,
+            "index": 0,
+            "root_hash": 79080075
+          },
+          {
+            "name": "Stamina_Max",
+            "hash": 4098081808,
+            "index": 2,
+            "root_hash": 79080075
+          }
+        ]
+      }
+    },
+    "runtime.patch.unlimited_flight": {
+      "kind": "detour",
+      "signature": "F3 0F 10 05 ?? ?? ?? ?? F2 0F 11 4C",
+      "function": {
+        "id": "patch_owner.unlimited_flight",
+        "beginRva": 2271259,
+        "endRva": 2289472,
+        "targetOffset": 1990
+      },
+      "overwriteBytes": 8,
+      "payload": [
+        243,
+        15,
+        16,
+        5,
+        5,
+        0,
+        0,
+        0,
+        233,
+        0,
+        0,
+        0,
+        0,
+        195,
+        245,
+        200,
+        191
+      ],
+      "returnRel32Offset": 9,
+      "modifier": {
+        "id": "override_rotation_constant",
+        "name_source": "flameforger-intervention",
+        "function_rva": 2271136,
+        "effect": "Replace one actor_rotation scalar constant with -1.57f; the original variable name is unresolved.",
+        "attributes": {},
+        "scope": "all executions of this code site",
+        "callers": [],
+        "callers_source": "static-direct-call-paths-max-six-edges",
+        "complete_native_signature": false,
+        "engine_name": "actor_rotation"
+      },
+      "inlineReferences": [
+        {
+          "displacementOffset": 4,
+          "nextInstructionOffset": 8,
+          "dataOffset": 13,
+          "dataSize": 4
+        }
+      ]
+    }
+  },
+  "attributeCalculationModel": "attribute-command-v1",
+  "componentResolution": "live-registration"
+}

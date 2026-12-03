@@ -1,0 +1,3 @@
+[env]
+# tests : objets simulés dans des listes globales partagées -> un test à la fois
+RUST_TEST_THREADS = "1"

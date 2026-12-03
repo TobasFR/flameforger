@@ -1321,5 +1321,12 @@
 "Aucun endroit mémorisé pour ce monde : la destination est enregistrée à chaque collage, et chaque bloc destination trouvé (avec sa date).": "此世界没有记住的位置：每次粘贴都会记录目的地，以及找到的每个目标方块（附日期）。",
 "  ·  ⛔ un bloc ou un objet gêne à cette place": "  ·  ⛔ 此处有方块或物体阻挡",
 "Première action dans ce monde : Flameforger se prépare, cela peut prendre quelques secondes. Les suivantes seront rapides.": "此世界中的首次操作：Flameforger 正在准备，可能需要几秒钟。之后的操作会很快。",
-"Le fantôme texturé s'est arrêté 2 fois (pilote graphique) : fantôme en contours seulement pendant 24 h": "带纹理的虚影已停止 2 次（显卡驱动）：24 小时内仅显示轮廓虚影"
+"Le fantôme texturé s'est arrêté 2 fois (pilote graphique) : fantôme en contours seulement pendant 24 h": "带纹理的虚影已停止 2 次（显卡驱动）：24 小时内仅显示轮廓虚影",
+"nord": "北",
+"est": "东",
+"sud": "南",
+"ouest": "西",
+"📦 Prendre les ressources dans les coffres au collage en jeu : {0} (réglage : ⚙ Paramètres > Copier-coller)": "📦 在游戏中粘贴时从箱子中取用资源：{0} (⚙ 设置 > 复制粘贴)",
+"✘ manque {0} (en stock : {1})": "✘ 缺少 {0} (有库存：{1})",
+"tout décomposé jusqu'aux ressources à récolter ; « Bûches » = n'importe quel bois ; déjà déduit : blocs, objets et ingrédients fabriqués présents dans les coffres": "全部分解到需要采集的资源；“原木”= 任何木头 ;已扣除：箱子中已有的方块、物品和已制作的材料"
 }

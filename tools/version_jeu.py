@@ -27,9 +27,8 @@ from chemins import JEU_HABITUEL as JEU_DEFAUT   # 30/11 : tools/chemins.py
 EXE = 'enshrouded.exe'
 # 30/11 (demande : « message avec le lien nexus de mon mod pour télécharger le patch ») : vérification HORS LIGNE
 # seulement (choix : aucun accès internet) ; le lien est montré, ouvert par le bouton de l'appli.
-# PROVISOIRE : page Enshrouded de Nexus tant que la page du mod n'existe pas -> mettre
-# https://www.nexusmods.com/enshrouded/mods/<numéro> AVANT LA PUBLICATION (seul endroit à changer).
-NEXUS_URL = 'https://www.nexusmods.com/enshrouded'
+# Page Nexus de Flameforger (mod n° 472, brouillon créé le 03/12/2026) : seul endroit à changer.
+NEXUS_URL = 'https://www.nexusmods.com/enshrouded/mods/472'
 MESSAGE = ("Le jeu a été mis à jour : Flameforger n'est plus à jour, coller en jeu ne marchera pas. "
            "Télécharge la mise à jour de Flameforger sur Nexus Mods.")
 # bulle en jeu au lancement du jeu (pas de clic possible dans le jeu : le bouton est dans le menu Flameforger)

@@ -141,8 +141,9 @@ class VueIntegree:
         self._arreter_ancien()
         self.proc = subprocess.Popen(
             [exe, f'--app={url}', f'--user-data-dir={self.profil}', '--no-first-run', '--no-default-browser-check',
+            # 03/12 : plus de bulle « Traduire la page » d'Edge (page déjà traduite par l'appli)
              '--no-error-dialogs', '--disable-sync', '--disable-extensions', '--disable-background-networking',
-             '--disable-features=msEdgeSidebarV2,msHubApps,EdgeCollections,msImplicitSignin,msUndersideButton',
+             '--disable-features=msEdgeSidebarV2,msHubApps,EdgeCollections,msImplicitSignin,msUndersideButton,Translate,TranslateUI',
              '--window-position=-32000,-32000', '--window-size=800,500'],
             creationflags=BELOW_NORMAL | NO_WINDOW, close_fds=True)
         try:

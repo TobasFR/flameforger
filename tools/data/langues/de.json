@@ -1321,5 +1321,12 @@
 "Aucun endroit mémorisé pour ce monde : la destination est enregistrée à chaque collage, et chaque bloc destination trouvé (avec sa date).": "Kein gespeicherter Ort für diese Welt: Das Ziel wird bei jedem Einfügen gespeichert, ebenso jeder gefundene Zielblock (mit Datum).",
 "  ·  ⛔ un bloc ou un objet gêne à cette place": "  ·  ⛔ ein Block oder Objekt ist hier im Weg",
 "Première action dans ce monde : Flameforger se prépare, cela peut prendre quelques secondes. Les suivantes seront rapides.": "Erste Aktion in dieser Welt: Flameforger bereitet sich vor, das kann einige Sekunden dauern. Die nächsten gehen schnell.",
-"Le fantôme texturé s'est arrêté 2 fois (pilote graphique) : fantôme en contours seulement pendant 24 h": "Der texturierte Geist wurde zweimal beendet (Grafiktreiber): nur Umriss-Geist für 24 Std."
+"Le fantôme texturé s'est arrêté 2 fois (pilote graphique) : fantôme en contours seulement pendant 24 h": "Der texturierte Geist wurde zweimal beendet (Grafiktreiber): nur Umriss-Geist für 24 Std.",
+"nord": "Nord",
+"est": "Ost",
+"sud": "Süd",
+"ouest": "West",
+"📦 Prendre les ressources dans les coffres au collage en jeu : {0} (réglage : ⚙ Paramètres > Copier-coller)": "📦 Ressourcen beim Einfügen im Spiel aus den Truhen nehmen: {0} (⚙ Einstellungen > Kopieren und Einfügen)",
+"✘ manque {0} (en stock : {1})": "✘ fehlt {0} (vorrätig: {1})",
+"tout décomposé jusqu'aux ressources à récolter ; « Bûches » = n'importe quel bois ; déjà déduit : blocs, objets et ingrédients fabriqués présents dans les coffres": "alles bis auf die zu sammelnden Ressourcen aufgeschlüsselt; „Stämme“ = beliebiges Holz; bereits abgezogen: Blöcke, Objekte und hergestellte Zutaten, die in den Truhen liegen"
 }

@@ -202,7 +202,9 @@ def page(html):
                 d.update(json.load(open(os.path.join(DOSSIER, nom + '_vue3d.json'), encoding='utf-8')))
             except (OSError, ValueError):
                 pass
-        _page = sorted(((k, v) for k, v in d.items() if not k.startswith('_') and v), key=lambda kv: -len(kv[0]))
+        # 03/12 : « _ » = commentaire, mais « __TITLE__ — vue 3D</title> » est un vrai morceau (titre resté en français)
+        _page = sorted(((k, v) for k, v in d.items() if v and not (k.startswith('_') and not k.startswith('__'))),
+                       key=lambda kv: -len(kv[0]))
     for k, v in _page:
         html = html.replace(k, v)
     return html

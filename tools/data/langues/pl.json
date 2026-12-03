@@ -1321,5 +1321,12 @@
 "Aucun endroit mémorisé pour ce monde : la destination est enregistrée à chaque collage, et chaque bloc destination trouvé (avec sa date).": "Brak zapamiętanego miejsca dla tego świata: cel jest zapisywany przy każdym wklejeniu oraz dla każdego znalezionego bloku docelowego (z datą).",
 "  ·  ⛔ un bloc ou un objet gêne à cette place": "  ·  ⛔ tu przeszkadza blok lub obiekt",
 "Première action dans ce monde : Flameforger se prépare, cela peut prendre quelques secondes. Les suivantes seront rapides.": "Pierwsza akcja w tym świecie: Flameforger się przygotowuje, może to potrwać kilka sekund. Kolejne będą szybkie.",
-"Le fantôme texturé s'est arrêté 2 fois (pilote graphique) : fantôme en contours seulement pendant 24 h": "Teksturowany duch zatrzymał się 2 razy (sterownik grafiki): duch tylko z konturami przez 24 h"
+"Le fantôme texturé s'est arrêté 2 fois (pilote graphique) : fantôme en contours seulement pendant 24 h": "Teksturowany duch zatrzymał się 2 razy (sterownik grafiki): duch tylko z konturami przez 24 h",
+"nord": "północ",
+"est": "wschód",
+"sud": "południe",
+"ouest": "zachód",
+"📦 Prendre les ressources dans les coffres au collage en jeu : {0} (réglage : ⚙ Paramètres > Copier-coller)": "📦 Weź zasoby ze skrzyń przy wklejaniu w grze:  {0} (⚙ Ustawienia > Kopiuj-wklej)",
+"✘ manque {0} (en stock : {1})": "✘ brakuje {0} (w zapasie: {1})",
+"tout décomposé jusqu'aux ressources à récolter ; « Bûches » = n'importe quel bois ; déjà déduit : blocs, objets et ingrédients fabriqués présents dans les coffres": "wszystko rozłożone do zasobów do zebrania; „Kłody” = dowolne drewno ; już odjęto: wytworzone bloki, obiekty i składniki obecne w skrzyniach"
 }

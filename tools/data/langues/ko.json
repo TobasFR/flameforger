@@ -1321,5 +1321,12 @@
 "Aucun endroit mémorisé pour ce monde : la destination est enregistrée à chaque collage, et chaque bloc destination trouvé (avec sa date).": "이 월드에 기억된 위치가 없습니다: 목적지는 붙여넣을 때마다, 그리고 찾은 목적지 블록마다 (날짜와 함께) 저장됩니다.",
 "  ·  ⛔ un bloc ou un objet gêne à cette place": "  ·  ⛔ 여기는 블록이나 물건이 방해합니다",
 "Première action dans ce monde : Flameforger se prépare, cela peut prendre quelques secondes. Les suivantes seront rapides.": "이 월드의 첫 작업: Flameforger가 준비 중입니다. 몇 초 걸릴 수 있습니다. 다음부터는 빠릅니다.",
-"Le fantôme texturé s'est arrêté 2 fois (pilote graphique) : fantôme en contours seulement pendant 24 h": "텍스처 고스트가 2번 중지되었습니다 (그래픽 드라이버): 24시간 동안 윤곽선 고스트만 표시"
+"Le fantôme texturé s'est arrêté 2 fois (pilote graphique) : fantôme en contours seulement pendant 24 h": "텍스처 고스트가 2번 중지되었습니다 (그래픽 드라이버): 24시간 동안 윤곽선 고스트만 표시",
+"nord": "북",
+"est": "동",
+"sud": "남",
+"ouest": "서",
+"📦 Prendre les ressources dans les coffres au collage en jeu : {0} (réglage : ⚙ Paramètres > Copier-coller)": "📦 게임에서 붙여넣을 때 상자에서 자원 꺼내기: {0} (⚙ 설정 > 복사 & 붙여넣기)",
+"✘ manque {0} (en stock : {1})": "✘ {0} 부족 (재고 있음: {1})",
+"tout décomposé jusqu'aux ressources à récolter ; « Bûches » = n'importe quel bois ; déjà déduit : blocs, objets et ingrédients fabriqués présents dans les coffres": "수집할 자원까지 모두 분해함. “통나무” = 아무 나무; 이미 차감됨: 상자에 있는 제작된 블록, 오브젝트, 재료"
 }

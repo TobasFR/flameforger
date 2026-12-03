@@ -1194,7 +1194,7 @@ def _importmap(lien=False):
 
 
 HTML = r"""<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>__TITLE__ — vue 3D</title>
+<html lang="fr"><head><meta charset="utf-8"><meta name="google" content="notranslate"><title>__TITLE__ — vue 3D</title>
 <style>html,body{margin:0;height:100%;background:#1b1e24;color:#e6e3dc;font:13px 'Segoe UI',sans-serif;overflow:hidden}
 #info{position:absolute;left:12px;top:10px;background:#252a33cc;padding:8px 12px;border-radius:6px;line-height:1.5}
 #info b{font-size:15px}

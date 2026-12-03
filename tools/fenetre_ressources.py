@@ -6,6 +6,7 @@ import os
 import tkinter as tk
 from tkinter import ttk
 
+import langue
 import ressources
 
 BG, CARD, EDGE, INK, MUTED, ACCENT, FIELD, FONT = ('#1b1e24', '#252a33', '#343b47', '#e6e3dc', '#9aa1ad',
@@ -451,7 +452,9 @@ def ouvrir(root, pl, chemin_plan, log=print, chemin_monde=None, moteur=None, en_
             h = tk.Frame(inner, bg=CARD)
             h.pack(fill='x', pady=(14, 4))
             tk.Label(h, text=titre, font=(FONT, 11, 'bold'), fg=INK, bg=CARD).pack(side='left')
-            tk.Label(h, text=f'  ({len(lignes)}) · {aide}', font=(FONT, 9), fg=MUTED, bg=CARD).pack(side='left')
+            # 03/12 : aide traduite seule (ses « , » empêchaient la traduction du tout)
+            tk.Label(h, text=f'  ({len(lignes)}) · ' + langue.tr(aide), font=(FONT, 9), fg=MUTED,
+                     bg=CARD).pack(side='left')
             g = tk.Frame(inner, bg=CARD)
             g.pack(fill='x')
             st['grilles'] += [h, g]
@@ -467,7 +470,8 @@ def ouvrir(root, pl, chemin_plan, log=print, chemin_monde=None, moteur=None, en_
                     tk.Label(t, text='•', fg=MUTED, bg=TUILE, width=4, font=(FONT, 14)).pack(side='left', padx=(2, 4))
                 col = tk.Frame(t, bg=TUILE)
                 col.pack(side='left', fill='both', expand=True)
-                court = nom if len(nom) <= 30 else nom[:28] + '…'
+                nom_aff = langue.tr(nom)        # 03/12 : nom traduit ici (« 695 × Terre… » restait en français)
+                court = nom_aff if len(nom_aff) <= 30 else nom_aff[:28] + '…'
                 tk.Label(col, text=f'{q:,}'.replace(',', ' ') + ' × ' + court, font=(FONT, 9, 'bold'), fg=INK,
                          bg=TUILE, anchor='w').pack(fill='x', pady=(6, 0))
                 if det:

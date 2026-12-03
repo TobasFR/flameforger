@@ -1321,5 +1321,12 @@
 "Aucun endroit mémorisé pour ce monde : la destination est enregistrée à chaque collage, et chaque bloc destination trouvé (avec sa date).": "No remembered place for this world: the destination is saved at each paste, and each destination block found (with its date).",
 "  ·  ⛔ un bloc ou un objet gêne à cette place": "  ·  ⛔ a block or an object is in the way here",
 "Première action dans ce monde : Flameforger se prépare, cela peut prendre quelques secondes. Les suivantes seront rapides.": "First action in this world: Flameforger is getting ready, this can take a few seconds. The next ones will be fast.",
-"Le fantôme texturé s'est arrêté 2 fois (pilote graphique) : fantôme en contours seulement pendant 24 h": "The textured ghost stopped twice (graphics driver): outline-only ghost for 24 h"
+"Le fantôme texturé s'est arrêté 2 fois (pilote graphique) : fantôme en contours seulement pendant 24 h": "The textured ghost stopped twice (graphics driver): outline-only ghost for 24 h",
+"nord": "north",
+"est": "east",
+"sud": "south",
+"ouest": "west",
+"📦 Prendre les ressources dans les coffres au collage en jeu : {0} (réglage : ⚙ Paramètres > Copier-coller)": "📦 Take the resources from the chests when pasting in game: {0} (⚙ Settings > Copy and paste)",
+"✘ manque {0} (en stock : {1})": "✘ missing {0} (in stock: {1})",
+"tout décomposé jusqu'aux ressources à récolter ; « Bûches » = n'importe quel bois ; déjà déduit : blocs, objets et ingrédients fabriqués présents dans les coffres": "everything broken down to the resources to gather; “Logs” = any wood; already deducted: crafted blocks, objects and ingredients present in the chests"
 }

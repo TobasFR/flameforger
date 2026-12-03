@@ -1321,5 +1321,12 @@
 "Aucun endroit mémorisé pour ce monde : la destination est enregistrée à chaque collage, et chaque bloc destination trouvé (avec sa date).": "Nenhum lugar memorizado para este mundo: o destino é salvo a cada colagem, e cada bloco de destino encontrado (com sua data).",
 "  ·  ⛔ un bloc ou un objet gêne à cette place": "  ·  ⛔ um bloco ou objeto atrapalha aqui",
 "Première action dans ce monde : Flameforger se prépare, cela peut prendre quelques secondes. Les suivantes seront rapides.": "Primeira ação neste mundo: o Flameforger está se preparando, isso pode levar alguns segundos. As próximas serão rápidas.",
-"Le fantôme texturé s'est arrêté 2 fois (pilote graphique) : fantôme en contours seulement pendant 24 h": "O fantasma texturizado parou 2 vezes (driver gráfico): fantasma só com contornos por 24 h"
+"Le fantôme texturé s'est arrêté 2 fois (pilote graphique) : fantôme en contours seulement pendant 24 h": "O fantasma texturizado parou 2 vezes (driver gráfico): fantasma só com contornos por 24 h",
+"nord": "norte",
+"est": "leste",
+"sud": "sul",
+"ouest": "oeste",
+"📦 Prendre les ressources dans les coffres au collage en jeu : {0} (réglage : ⚙ Paramètres > Copier-coller)": "📦 Pegar os recursos nos baús ao colar no jogo: {0} (⚙ Configurações > Copiar e colar)",
+"✘ manque {0} (en stock : {1})": "✘ falta {0} (em estoque: {1})",
+"tout décomposé jusqu'aux ressources à récolter ; « Bûches » = n'importe quel bois ; déjà déduit : blocs, objets et ingrédients fabriqués présents dans les coffres": "tudo decomposto até os recursos a coletar; « Toras » = qualquer madeira ; já descontado: blocos, objetos e ingredientes fabricados presentes nos baús"
 }

@@ -1169,7 +1169,8 @@ def gui(engine):
     l_titre_page.pack(side='left')
     # choix du monde (nom exact affiché par le jeu) : changer = enregistrer le choix et relancer l'appli
     liste_mondes = mondes(engine.game_dir)
-    libelles = [f'{nm}   ({wid}, sauvé le {dt})' for wid, nm, dt in liste_mondes]
+    # 03/12 : valeurs d'une liste déroulante non traduites à l'affichage -> traduites ici (« sauvé le » en anglais)
+    libelles = [langue.tr(f'{nm}   ({wid}, sauvé le {dt})') for wid, nm, dt in liste_mondes]
     mf = tk.Frame(head, bg=BG)                         # 20/11 : sur sa propre ligne (fenêtre non plein écran)
     mf.pack(anchor='w', after=trow, pady=(2, 0))
     label(mf, '🌍  Monde :', 11, True, bg=BG).pack(side='left')
@@ -1401,7 +1402,7 @@ def gui(engine):
             import version_jeu
             ok_, url_ = version_jeu.ouvrir_page_maj(), version_jeu.NEXUS_URL
         except Exception:
-            ok_, url_ = False, 'https://www.nexusmods.com/enshrouded'
+            ok_, url_ = False, 'https://www.nexusmods.com/enshrouded/mods/472'
         if not ok_:
             messagebox.showinfo('Flameforger', 'Page de téléchargement : ' + url_)
     b_alerte_maj = button(f_alerte, 'Télécharger la mise à jour', ouvrir_page_maj, '#4a5262', 9)
@@ -5298,6 +5299,7 @@ def gui(engine):
         today = datetime.date.today()
         day = ("Aujourd'hui" if w.date() == today else 'Hier' if (today - w.date()).days == 1 else
                w.strftime('%d/%m/%Y'))
+        day = langue.tr(day)            # 03/12 : « Hier » restait en français dans la liste des mondes gardés
         return f'{day}  {w.strftime("%H:%M:%S")}'
 
     def refresh_backups():

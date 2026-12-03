@@ -1321,5 +1321,12 @@
 "Aucun endroit mémorisé pour ce monde : la destination est enregistrée à chaque collage, et chaque bloc destination trouvé (avec sa date).": "Для цього світу немає запам'ятованого місця: місце зберігається при кожному вставленні, а також кожен знайдений блок призначення (з датою).",
 "  ·  ⛔ un bloc ou un objet gêne à cette place": "  ·  ⛔ тут заважає блок або предмет",
 "Première action dans ce monde : Flameforger se prépare, cela peut prendre quelques secondes. Les suivantes seront rapides.": "Перша дія в цьому світі: Flameforger готується, це може тривати кілька секунд. Наступні будуть швидкими.",
-"Le fantôme texturé s'est arrêté 2 fois (pilote graphique) : fantôme en contours seulement pendant 24 h": "Текстурований привид зупинився 2 рази (графічний драйвер): лише контурний привид на 24 год"
+"Le fantôme texturé s'est arrêté 2 fois (pilote graphique) : fantôme en contours seulement pendant 24 h": "Текстурований привид зупинився 2 рази (графічний драйвер): лише контурний привид на 24 год",
+"nord": "північ",
+"est": "схід",
+"sud": "південь",
+"ouest": "захід",
+"📦 Prendre les ressources dans les coffres au collage en jeu : {0} (réglage : ⚙ Paramètres > Copier-coller)": "📦 Брати ресурси зі скринь під час вставлення в грі: {0} (⚙ Параметри > Копіювання й вставлення)",
+"✘ manque {0} (en stock : {1})": "✘ бракує {0} (на складі: {1})",
+"tout décomposé jusqu'aux ressources à récolter ; « Bûches » = n'importe quel bois ; déjà déduit : blocs, objets et ingrédients fabriqués présents dans les coffres": "усе розкладено до ресурсів, які треба зібрати; «Колоди» = будь-яке дерево ; уже віднято: блоки, об'єкти та інгредієнти, виготовлені й наявні у скринях"
 }

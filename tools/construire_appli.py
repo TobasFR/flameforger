@@ -84,7 +84,7 @@ OUTILS_DEV = ['capture.py', 'analyse_*.py', 'essai_*.py', 'diff_zones.py', 'pair
 # OUTILS_MAINTENANCE : fabriquer l'appli / refaire les données du mod après une mise à jour du jeu : dépôt seulement
 OUTILS_MAINTENANCE = ['construire_appli.py', 'contrat_ecs.py', 'recettes_objets.py', 'maj_profil.py',
                       'valeurs_deplacees.py', 'verifier_profil_jeu.py']
-VERSION = '1.0.0'
+VERSION = '1.0.1'                 # 04/12 : licence « tous droits réservés » (la 1.0.0 reste MIT)
 # 01/12 mod classique : flameforger\LISEZ-MOI.txt
 LISEZ_MOI = r"""Flameforger
 
@@ -130,7 +130,7 @@ def copier_python(dest, log=print):
     shutil.copytree(os.path.join(base, 'DLLs'), os.path.join(dest, 'DLLs'), ignore=_ignore(['*.pdb', '__pycache__']))
     if os.path.isdir(os.path.join(base, 'tcl')):
         shutil.copytree(os.path.join(base, 'tcl'), os.path.join(dest, 'tcl'),
-                        ignore=_ignore(['demos', '__pycache__', 'tzdata']))
+                        ignore=_ignore(['demos', '__pycache__', 'tzdata', 'nmake']))   # 04/12 : nmakehlp.exe (outil de compilation) signalé par Nexus
     shutil.copytree(os.path.join(base, 'Lib'), os.path.join(dest, 'Lib'), ignore=_ignore(LIB_EXCLUS))
     sp_src, sp = os.path.join(base, 'Lib', 'site-packages'), os.path.join(dest, 'Lib', 'site-packages')
     os.makedirs(sp)

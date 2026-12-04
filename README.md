@@ -43,4 +43,7 @@ Visual Studio 2022 (`flameforger/natif`).
 
 ## Licence
 
-MIT (see `LICENSE`). Third-party components: see `THIRD-PARTY.md`.
+**Source available, all rights reserved** (see `LICENSE`): you may install and play it, read the code and build
+it to check the release, but you may not copy, re-upload, modify or reuse it without the author's permission.
+Version 1.0.0 was published under MIT and stays under MIT. Third-party components keep their own licences: see
+`THIRD-PARTY.md`.

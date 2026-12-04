@@ -1,22 +1,40 @@
-MIT License
+Flameforger - Source-Available License (All Rights Reserved)
 
-Copyright (c) 2026 Tobas
-Portions (flameforger/natif, flameforger/leger) derived from ShroudForge, Copyright (c) 2026 bonsaibauer (MIT).
+Copyright (c) 2026 Tobas. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This applies to every version of Flameforger published after version 1.0.0.
+Version 1.0.0 and earlier stay available under the MIT License they were published with.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. You MAY download and install Flameforger from its official pages (Nexus Mods page of the mod and the
+   official GitHub repository) and use it for your own personal, non-commercial play.
+2. You MAY read the source code, build it yourself to check that it matches the published release, and
+   review it for security.
+3. You MAY NOT, without prior written permission from the author:
+   - copy, re-upload or redistribute Flameforger or any part of it, modified or not, on any website,
+     mod page, store, launcher or file host;
+   - publish a modified version, a fork, a port to another game or a derivative work;
+   - reuse its code, translations, blueprints or other assets in another project;
+   - sell it, or charge for access to it.
+   To ask for permission, contact the author on the Nexus Mods page of the mod.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Third-party parts keep their own licences (see THIRD-PARTY.md). In particular, the portions of
+flameforger/natif and flameforger/leger derived from ShroudForge remain under the MIT License, with the
+notice below; kfc-parser (GPL-3.0-or-later) is a separate program shipped unmodified with its source.
+
+    ShroudForge - Copyright (c) 2026 bonsaibauer - MIT License
+    Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+    associated documentation files (the "Software"), to deal in the Software without restriction,
+    including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so,
+    subject to the following conditions: The above copyright notice and this permission notice shall be
+    included in all copies or substantial portions of the Software.
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+    LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+    NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+    WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+FLAMEFORGER IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. THE AUTHOR IS NOT LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY (INCLUDING LOSS OF GAME SAVES) ARISING FROM ITS USE. Back up your worlds.
+
+Enshrouded and its assets belong to Keen Games. Flameforger is not affiliated with or endorsed by Keen Games.

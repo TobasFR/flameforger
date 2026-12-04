@@ -12,6 +12,7 @@
 #include "named-services/named_service_contract.h"
 #include "ecs/entity_session.h"
 #include "engine-context/lock_scene_access.h"
+#include "engine-context/snapping_layout.h"
 #include <windows.h>
 #include <algorithm>
 #include <cstdio>
@@ -60,15 +61,27 @@ bool garde_ok(const Garde& g) {
     } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
     return h == g.fnv;
 }
+// 04/12 : d'abord la section « flameforgerSnappingLayout » du PROFIL actif (une mise à jour du jeu = un nouveau
+// profil JSON, sans recompiler), puis la table VERSIONS (anciens profils sans cette section). Les 3 empreintes sont
+// contrôlées dans les deux cas. Seul un résultat trouvé est gardé (le profil peut arriver après un 1er appel).
 const Version* version() {
-    static int etat = 0;  // l'exe ne change pas pendant la partie : contrôle une fois
+    static std::mutex m;
+    static Version depuis_profil{};
     static const Version* trouvee = nullptr;
-    if (!etat) {
-        for (const auto& v : VERSIONS)
-            if (garde_ok(v.ajout) && garde_ok(v.retrait) && garde_ok(v.note)) { trouvee = &v; break; }
-        etat = 1;
+    std::scoped_lock lock(m);
+    if (trouvee) return trouvee;
+    EngineContext::SnappingLayout p;
+    if (EngineContext::ProfileSnappingLayout(p)) {
+        const Version v{p.build, {p.add.rva, p.add.size, p.add.fnv}, {p.remove.rva, p.remove.size, p.remove.fnv},
+                        {p.note.rva, p.note.size, p.note.fnv}};
+        if (garde_ok(v.ajout) && garde_ok(v.retrait) && garde_ok(v.note)) {
+            depuis_profil = v;
+            return trouvee = &depuis_profil;
+        }
     }
-    return trouvee;
+    for (const auto& v : VERSIONS)
+        if (garde_ok(v.ajout) && garde_ok(v.retrait) && garde_ok(v.note)) return trouvee = &v;
+    return nullptr;
 }
 bool code_ok() { return version() != nullptr; }
 

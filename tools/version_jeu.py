@@ -143,6 +143,26 @@ def etat(jeu=None, profils=None, cache=CACHE):
     return r
 
 
+def profil_actif():
+    """04/12 : contenu (dict) du profil installé qui correspond EXACTEMENT à l'exe du jeu, ou None (même règle que
+    etat ; sert aux réglages Flameforger rangés dans le profil, ex. flameforgerGhostLayout)"""
+    try:
+        e = etat()
+        if not e['connu']:
+            return None
+        dossier = os.path.join(e['jeu'], 'flameforger', 'runtime', 'profiles')
+        for f in glob.glob(os.path.join(dossier, '**', '*.json'), recursive=True):
+            try:
+                d = json.load(open(f, encoding='utf-8'))
+            except Exception:
+                continue
+            if str((d.get('image') or {}).get('sha256', '')).lower() == e['sha'] and                     str(d.get('target', '')).lower() == EXE:
+                return d
+    except Exception:
+        pass
+    return None
+
+
 def alerte(jeu=None, profils=None, cache=CACHE):
     """None si l'exe installé a un profil connu du mod (ou si on ne peut pas savoir) ; sinon un message court"""
     try:

@@ -1,8 +1,52 @@
 #include "engine-context/engine_context_state.h"
+#include "engine-context/snapping_layout.h"
 
 using namespace EngineContextImplementation;
 
+namespace {
+// Flameforger 04/12 : pièces de toit lues dans le profil (voir snapping_layout.h)
+std::mutex snapping_mutex;
+bool snapping_present = false;
+EngineContext::SnappingLayout snapping_layout;
+
+void read_snapping_layout(const nlohmann::json& profile, std::size_t image_size) {
+    std::scoped_lock lock(snapping_mutex);
+    snapping_present = false;
+    snapping_layout = {};
+    if (!profile.contains("flameforgerSnappingLayout")) return;
+    try {
+        const auto& model = profile.at("flameforgerSnappingLayout");
+        auto guard = [&](const char* key) {
+            const auto& g = model.at(key);
+            EngineContext::SnappingGuard out;
+            out.rva = g.at("rva").get<std::size_t>();
+            out.size = g.at("size").get<std::size_t>();
+            out.fnv = std::stoull(g.at("fnv").get<std::string>(), nullptr, 16);
+            if (!out.rva || !out.size || out.size > 0x10000 || out.rva >= image_size || out.size > image_size - out.rva)
+                throw std::runtime_error("invalid snapping guard");
+            return out;
+        };
+        EngineContext::SnappingLayout layout;
+        layout.build = model.value("build", std::uint32_t{});
+        layout.add = guard("add");
+        layout.remove = guard("remove");
+        layout.note = guard("note");
+        snapping_layout = layout;
+        snapping_present = true;
+    } catch (const std::exception&) {
+        // invalide : ignorée (repli sur la table de snapping_boxes.cpp), le reste du profil n'est pas touché
+    }
+}
+}
+
 namespace EngineContext {
+bool ProfileSnappingLayout(SnappingLayout& layout) {
+    std::scoped_lock lock(snapping_mutex);
+    if (!snapping_present) return false;
+    layout = snapping_layout;
+    return true;
+}
+
 bool Configure(const nlohmann::json& profile, std::string& error) {
     using namespace KfcRuntimeCompatibility::EnshroudedClient;
     try {
@@ -274,6 +318,7 @@ bool Configure(const nlohmann::json& profile, std::string& error) {
         if (!services.is_null() &&
             (!layout.write.enabled || !profile.at("provenance").value("servicePlainDataValidated", false)))
             throw std::runtime_error("named service data lacks original mutable/lifetime validation");
+        read_snapping_layout(profile, image_size);
         std::scoped_lock lock(context_mutex);
         active_layout = layout;
         system_dependency_layout = std::move(dependencies);

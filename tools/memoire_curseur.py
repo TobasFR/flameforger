@@ -173,6 +173,24 @@ def choisir_curseur(p, adr_cam, cands, duree=90.0, arret=None, log=print):
 
 
 ECART_CAMERA = -0x909C0      # aperçu = caméra − 592 320 o (mesuré sur 2 lancements du jeu, 21/11)
+# 04/12 (jeu 27093864, « le fantôme ne me suit pas ») : l'écart peut changer avec une mise à jour du jeu -> rangé dans le
+# PROFIL du mod (section flameforgerGhostLayout.cursorFromCamera, mesurée par tools/mesurer_curseur.py jeu lancé) ;
+# ECART_CAMERA = valeur par défaut (profils sans cette section)
+_ecart = None
+
+
+def ecart_camera():
+    global _ecart
+    if _ecart is None:
+        _ecart = ECART_CAMERA
+        try:
+            import version_jeu
+            v = ((version_jeu.profil_actif() or {}).get('flameforgerGhostLayout') or {}).get('cursorFromCamera')
+            if isinstance(v, int) and abs(v) < 1 << 32:
+                _ecart = v
+        except Exception:
+            pass
+    return _ecart
 
 
 def curseur(p, adr_cam, arret=None, log=print, complet=True):
@@ -181,8 +199,8 @@ def curseur(p, adr_cam, arret=None, log=print, complet=True):
     if adr_cam is None:
         return None
     for _ in range(25 if complet else 3):        # la structure est parfois en cours d'écriture (~1 lecture sur 25)
-        if (lire_curseur if complet else lire_point)(p, adr_cam + ECART_CAMERA) is not None:
-            return adr_cam + ECART_CAMERA
+        if (lire_curseur if complet else lire_point)(p, adr_cam + ecart_camera()) is not None:
+            return adr_cam + ecart_camera()
         time.sleep(0.04 if complet else 0.002)    # (fantôme : ne pas figer l'affichage)
     if not complet:                             # (fantôme) pas de longue recherche : il réessaiera
         return None

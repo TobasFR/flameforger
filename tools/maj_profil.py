@@ -13,8 +13,8 @@ copie COMPLÈTE du dernier profil, seules changent l'identité de l'exe et les v
    système qui le modifie par le NOM du système (descripteurs) ; contrôlé sur l'ancien exe d'abord ;
 4. adresse de diagnostic (systemDependencyLayout/recordBuilderRva) : candidat du rapport ;
 5. octets de garde (changeTrackerBytes) relus dans le nouvel exe ;
-6. fonctions des PIÈCES DE TOIT (snapping_boxes.cpp, adresses fixes) retrouvées (code identique hors déplacements)
-   -> nouvelles adresses + empreintes à ajouter dans snapping_boxes.cpp (puis recompiler kfc-runtime) ;
+6. fonctions des PIÈCES DE TOIT retrouvées (code identique hors déplacements) -> écrites dans le profil
+   (section flameforgerSnappingLayout, 04/12 : plus de recompilation de kfc-runtime) ;
 7. valeurs de mémoire non prouvées statiquement (même valeur qu'avant) : listées, À VÉRIFIER JEU LANCÉ
    (dev/profiles/capture/verify_live_profile_fields.py, lecture seule).
 
@@ -44,9 +44,16 @@ APPID = '1203620'
 SNAPPING = os.path.join(SOURCE, 'modules', 'game-runtime', 'native', 'ecs', 'snapping_boxes.cpp')
 
 
-def toit_base():
-    """02/12 : adresses de la DERNIÈRE ligne VERSIONS de snapping_boxes.cpp (= version de base) ; avant : écrites en
-    dur pour 26430625, donc fausses dès la 2e mise à jour"""
+CLES_TOIT = {'AJOUT': 'add', 'RETRAIT': 'remove', 'NOTE': 'note'}
+
+
+def toit_base(base=None, build_base=None):
+    """04/12 : d'abord la section « flameforgerSnappingLayout » du profil de base (le toit vit maintenant dans le
+    profil : une mise à jour du jeu = un nouveau JSON, sans recompiler la DLL) ; sinon (anciens profils) :
+    02/12 : adresses de la DERNIÈRE ligne VERSIONS de snapping_boxes.cpp (= version de base)"""
+    if base and 'flameforgerSnappingLayout' in base:
+        t = base['flameforgerSnappingLayout']
+        return int(t.get('build') or build_base or 0), {k: (t[c]['rva'], t[c]['size']) for k, c in CLES_TOIT.items()}
     lignes = re.findall(r'\{(\d+),\s*\{(0x[0-9a-f]+),\s*(0x[0-9a-f]+),[^}]*\},\s*\{(0x[0-9a-f]+),\s*(0x[0-9a-f]+),'
                         r'[^}]*\},\s*\{(0x[0-9a-f]+),\s*(0x[0-9a-f]+),', open(SNAPPING, encoding='utf-8').read())
     b, a, ta_, r, tr, n, tn_ = max(lignes, key=lambda l: int(l[0]))
@@ -242,7 +249,7 @@ def main():
         changes.append(('/ecsWriteLayout/changeTrackerBytes', ancien_o[:16] + '…', ew['changeTrackerBytes'][:16] + '…',
                         'relus à la nouvelle adresse'))
     toit = {}
-    build_toit, TOIT = toit_base()
+    build_toit, TOIT = toit_base(base, os.path.basename(base_f)[:-5])
     if str(build_toit) != os.path.basename(base_f)[:-5]:
         bilan.append(f'- ⚠ pièces de toit : dernière ligne VERSIONS = {build_toit}, profil de base = {os.path.basename(base_f)}')
     for nom, (rva, taille) in TOIT.items():
@@ -250,6 +257,16 @@ def main():
         toit[nom] = r
         bilan.append(f'- pièces de toit {nom} 0x{rva:x} -> ' + (f'0x{r[0]:x} (taille 0x{taille:x}, fnv 0x{fnv64(pn.read(r[0], taille)):016x})'
                                                              if len(r) == 1 else f'⚠ {len(r)} candidats'))
+    # 04/12 : toit écrit DANS le profil (lu par la DLL, empreintes contrôlées avant chaque appel) -> plus besoin
+    # d'ajouter une ligne à snapping_boxes.cpp ni de recompiler kfc-runtime
+    prof.pop('flameforgerSnappingLayout', None)
+    if all(len(v) == 1 for v in toit.values()):
+        prof['flameforgerSnappingLayout'] = {'build': int(build) if str(build).isdigit() else 0, **{
+            CLES_TOIT[nom]: {'rva': toit[nom][0], 'size': TOIT[nom][1],
+                             'fnv': f'{fnv64(pn.read(toit[nom][0], TOIT[nom][1])):016x}'} for nom in TOIT}}
+        bilan.append('- pièces de toit écrites dans le profil (flameforgerSnappingLayout) : pas de recompilation')
+    else:
+        bilan.append('- ⚠ pièces de toit NON écrites dans le profil (candidats ambigus) : toit inactif pour ce jeu')
     # 7. mémoire à vérifier jeu lancé
     # 01/12 : ces valeurs ne sont PAS forcément inchangées (8 avaient bougé avec le jeu 27054636) -> comparaison du
     # code ancien / nouveau (tools/valeurs_deplacees.py, ~4 min) ; les déplacées sûres sont appliquées.

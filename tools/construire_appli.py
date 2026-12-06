@@ -83,8 +83,8 @@ OUTILS_DEV = ['capture.py', 'analyse_*.py', 'essai_*.py', 'diff_zones.py', 'pair
               'planche_materiaux.py', 'retirer_objets_collage.py', 'preparer_depot.py']
 # OUTILS_MAINTENANCE : fabriquer l'appli / refaire les données du mod après une mise à jour du jeu : dépôt seulement
 OUTILS_MAINTENANCE = ['construire_appli.py', 'contrat_ecs.py', 'recettes_objets.py', 'maj_profil.py',
-                      'valeurs_deplacees.py', 'verifier_profil_jeu.py', 'mesurer_curseur.py']
-VERSION = '1.0.2'                 # 04/12 : jeu 27093864, toit dans le profil (plus de recompilation), fantôme (écart curseur dans le profil)
+                      'valeurs_deplacees.py', 'verifier_profil_jeu.py', 'mesurer_curseur.py', 'maj_jeu.py']
+VERSION = '1.0.3'                 # 06/12 : fantôme sur la visée du jeu (case + triangles), retrouvée seule après une MAJ
 # 01/12 mod classique : flameforger\LISEZ-MOI.txt
 LISEZ_MOI = r"""Flameforger
 

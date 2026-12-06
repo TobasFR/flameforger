@@ -1328,5 +1328,6 @@
 "ouest": "batı",
 "📦 Prendre les ressources dans les coffres au collage en jeu : {0} (réglage : ⚙ Paramètres > Copier-coller)": "📦 Oyunda yapıştırırken kaynakları sandıklardan al: {0} (⚙ Ayarlar > Kopyala-yapıştır)",
 "✘ manque {0} (en stock : {1})": "✘ {0} eksik (stokta: {1})",
-"tout décomposé jusqu'aux ressources à récolter ; « Bûches » = n'importe quel bois ; déjà déduit : blocs, objets et ingrédients fabriqués présents dans les coffres": "her şey toplanacak kaynaklara kadar ayrıştırıldı; “Kütükler” = herhangi bir odun ; zaten düşüldü: sandıklardaki üretilmiş bloklar, nesneler ve malzemeler"
+"tout décomposé jusqu'aux ressources à récolter ; « Bûches » = n'importe quel bois ; déjà déduit : blocs, objets et ingrédients fabriqués présents dans les coffres": "her şey toplanacak kaynaklara kadar ayrıştırıldı; “Kütükler” = herhangi bir odun ; zaten düşüldü: sandıklardaki üretilmiş bloklar, nesneler ve malzemeler",
+"Aperçu de construction : recherche de la visée (1 à 2 min, marteau en main, bouge la visée)": "İnşa önizlemesi: nişan noktası aranıyor (1-2 dk, çekiç elde, nişanı hareket ettir)"
 }

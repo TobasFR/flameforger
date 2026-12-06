@@ -342,6 +342,7 @@ class Fantome:
         self.curs_vox, self.curs_ecrit, self.apercu_fige = None, False, False
         self.curs_echec = 0
         self.curs_essai = 0.0
+        self.curs_rep, self.curs_ko, self.curs_rep_t, self.curs_rep_n = None, 0.0, 0.0, 0   # réparation (04/12)
         self.vox_fige = None                              # bloc visé au moment de F6 (figé sur place)
         self.ajust = np.zeros(3, dtype=int)              # ajustement (voxels) au bloc visé, mode « suit l'aperçu »
         self.acc_delta = None                             # Maj + flèches / Pg : changement de bloc d'accroche
@@ -564,6 +565,12 @@ class Fantome:
         ça bouge ») : l'aperçu du jeu reste sur sa case tant qu'on vise dedans ; ici on ne change de case que si le
         point (point visé + normale × 0,25, en voxels) est entré d'au moins `marge` voxel (0,05 m) dans la voisine"""
         u = (np.asarray(P, dtype=float) + np.asarray(N, dtype=float) * 0.25) * 2
+        # 06/12 (demande : « le carré bleu du mod doit être le même que celui du jeu ») : sur le TERRAIN (dessus hors
+        # de la grille de 0,5 m), le jeu pose son aperçu DANS la case du sol, pas au-dessus (mesuré 2 fois : point
+        # à 842,64 / 842,70 m -> aperçu 842,0-842,5) ; sur un bloc posé (dessus pile sur la grille) : au-dessus
+        # 06/12 (14) : RETIRÉ. Cette règle venait du point lu à caméra − 0x10040 (un sommet de triangle, pas la visée) ;
+        # avec la visée exacte (memoire_curseur.lire_case : rayon central × triangle), l'aperçu du jeu sur le terrain
+        # est bien la case AU-DESSUS du point touché (captures d8a, d8e : pile)
         v = np.floor(u).astype(int)
         cur = getattr(self, 'case_cur', None)
         # 21/11 (demande : « je suis sur la même hauteur mais le plan descend ») : la HAUTEUR ne change que si on vise
@@ -592,8 +599,17 @@ class Fantome:
             P, N = r
             d = P - C
             t = d @ F
-            if t > 0 and np.linalg.norm(d - t * F) < 0.5:   # le jeu suit la visée : on prend son point
+            # 06/12 (demande : « le plan n'est pas sur le bloc que je regarde », « trop au dessus ») : la visée du jeu
+            # passe ~5° AU-DESSUS du centre de l'écran (mesuré : 0,9 m à 10,5 m) ; avec 0,5 m fixe, son point était
+            # rejeté au-delà de ~6 m et remplacé par la visée prolongée à une hauteur périmée (fantôme plus haut et
+            # plus près que l'aperçu du jeu) -> tolérance en ANGLE (~7°), 0,5 m minimum de près
+            if t > 0 and np.linalg.norm(d - t * F) < max(0.5, 0.2 * t):   # le jeu suit la visée : son point
                 self.visee_du_jeu = True
+                # 06/12 (demande : fantôme 1 m au-dessus de l'aperçu) : le jeu donnait une normale (0, 0, 1) en visant
+                # un sol plat, tournée DOS à la caméra : impossible pour une face vue -> « côté » à tort, la hauteur
+                # restait figée sur l'ancienne case. Une normale qui ne regarde pas la caméra est ignorée.
+                if N is not None and float(np.asarray(N) @ F) > 0.05:
+                    N = None
                 if N is None:
                     N = getattr(self, 'normale_ok', np.array([0.0, 1.0, 0.0]))
                 else:
@@ -714,6 +730,45 @@ class Fantome:
         self.coffre_fin = 2 * (Pc - self.coffre_rel(p, int(p['rotation']) % 4))
         return P, N
 
+    CURS_RECHERCHE = 'Aperçu de construction : recherche de la visée (1 à 2 min, marteau en main, bouge la visée)'
+
+    def reparer_curseur(self):
+        """04/12 (jeu 27093864 : après une mise à jour du jeu, l'écart caméra -> aperçu avait changé et le fantôme
+        ne suivait plus, sans rien dire ; demande : « trouve un moyen de moins être embêté par les MAJ ») : à la bonne
+        adresse, le point se lit même sans marteau en main ; s'il reste illisible 20 s (caméra lisible), on le
+        RECHERCHE à part (memoire_curseur.py reparer, processus séparé : le fantôme reste fluide ; lecture seule),
+        puis l'écart trouvé est APPRIS pour cet exe. Au plus 3 essais par lancement, 10 min entre deux."""
+        import subprocess
+        import memoire_curseur as mc
+        now = time.time()
+        if self.curs_rep is not None:
+            if self.curs_rep.poll() is None:
+                self.curs_etat = self.CURS_RECHERCHE
+                return
+            self.curs_rep = None
+            mc.ecart_camera(recharger=True)
+            mc.ecarts_case(recharger=True)
+            self.curs_ko = now
+            return
+        if not self.curs_ko:
+            self.curs_ko = now
+            return
+        if now - self.curs_ko < 20 or self.curs_rep_n >= 3 or now - self.curs_rep_t < 600:
+            return
+        try:
+            import memoire_jeu as mj
+            if mj.lire_camera(self.proc, self.adr) is None:          # chargement, menu : pas maintenant
+                return
+            self.curs_rep = subprocess.Popen(
+                [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'memoire_curseur.py'),
+                 'reparer', str(self.proc.pid), hex(self.adr)],
+                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self.curs_rep_t, self.curs_rep_n = now, self.curs_rep_n + 1
+            self.curs_etat = self.CURS_RECHERCHE
+        except Exception:
+            self.curs_rep = None
+
     def suivre_apercu(self, cam=None):
         """option « Suivre l'aperçu de construction » (case de l'appli, décochée par défaut) : le plan se pose sur
         le bloc que le jeu va poser (point visé + normale de l'outil de construction, lu en mémoire), au même
@@ -736,6 +791,10 @@ class Fantome:
                 self.curs_etat = 'Aperçu de construction : en attente (passe en mode construction, un bloc en main)'
             elif self.curs_adr:
                 self.curs_etat = ''
+            if self.curs_adr is None:
+                self.reparer_curseur()
+            else:
+                self.curs_ko = 0.0
         dest = None
         coffre, bloque = bool(info.get('coffre')), False
         if actif and self.curs_adr:
@@ -858,8 +917,9 @@ class Fantome:
                 and '--avec-jeu' not in sys.argv):
             self.visible = not self.visible
         p, info = self.place, getattr(self, 'info', {}) or {}
-        if info.get('suivre_apercu') and self.touche('f6', False):
-            self.apercu_fige = not self.apercu_fige
+        if (info.get('suivre_apercu') and self.touche('f6', False)
+                and (self.apercu_fige or self.curs_vox)):  # 06/12 : figer sans rien de visé bloquait le fantôme
+            self.apercu_fige = not self.apercu_fige        # (« POSE UN BLOC DESTINATION » jusqu'au relancement)
             if self.apercu_fige:                          # figer SUR PLACE : le dernier bloc visé est gardé
                 self.vox_fige = self.curs_vox[0][0] if self.curs_vox else None
             else:

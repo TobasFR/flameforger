@@ -1328,5 +1328,6 @@
 "ouest": "ovest",
 "📦 Prendre les ressources dans les coffres au collage en jeu : {0} (réglage : ⚙ Paramètres > Copier-coller)": "📦 Preleva le risorse dai bauli all'incollaggio nel gioco: {0} (⚙ Impostazioni > Copia-incolla)",
 "✘ manque {0} (en stock : {1})": "✘ manca {0} (in magazzino: {1})",
-"tout décomposé jusqu'aux ressources à récolter ; « Bûches » = n'importe quel bois ; déjà déduit : blocs, objets et ingrédients fabriqués présents dans les coffres": "tutto scomposto fino alle risorse da raccogliere; « Ceppi » = qualsiasi legno ; già detratto: blocchi, oggetti e ingredienti fabbricati presenti nei bauli"
+"tout décomposé jusqu'aux ressources à récolter ; « Bûches » = n'importe quel bois ; déjà déduit : blocs, objets et ingrédients fabriqués présents dans les coffres": "tutto scomposto fino alle risorse da raccogliere; « Ceppi » = qualsiasi legno ; già detratto: blocchi, oggetti e ingredienti fabbricati presenti nei bauli",
+"Aperçu de construction : recherche de la visée (1 à 2 min, marteau en main, bouge la visée)": "Anteprima di costruzione: ricerca del punto di mira (da 1 a 2 min, martello in mano, muovi la mira)"
 }

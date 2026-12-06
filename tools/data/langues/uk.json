@@ -1328,5 +1328,6 @@
 "ouest": "захід",
 "📦 Prendre les ressources dans les coffres au collage en jeu : {0} (réglage : ⚙ Paramètres > Copier-coller)": "📦 Брати ресурси зі скринь під час вставлення в грі: {0} (⚙ Параметри > Копіювання й вставлення)",
 "✘ manque {0} (en stock : {1})": "✘ бракує {0} (на складі: {1})",
-"tout décomposé jusqu'aux ressources à récolter ; « Bûches » = n'importe quel bois ; déjà déduit : blocs, objets et ingrédients fabriqués présents dans les coffres": "усе розкладено до ресурсів, які треба зібрати; «Колоди» = будь-яке дерево ; уже віднято: блоки, об'єкти та інгредієнти, виготовлені й наявні у скринях"
+"tout décomposé jusqu'aux ressources à récolter ; « Bûches » = n'importe quel bois ; déjà déduit : blocs, objets et ingrédients fabriqués présents dans les coffres": "усе розкладено до ресурсів, які треба зібрати; «Колоди» = будь-яке дерево ; уже віднято: блоки, об'єкти та інгредієнти, виготовлені й наявні у скринях",
+"Aperçu de construction : recherche de la visée (1 à 2 min, marteau en main, bouge la visée)": "Попередній перегляд будівництва: пошук прицілу (1–2 хв, молот у руці, рухайте прицілом)"
 }

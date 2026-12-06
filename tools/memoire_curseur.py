@@ -111,8 +111,277 @@ def trouver_curseur(p, cam, log=print):
     return res
 
 
+# 06/12 (jeu 27093864, fantôme approximatif / faux près du joueur) : l'ancienne structure (point exact + normale)
+# n'existe plus (fouille complète en float32 / int32 / float64). La SEULE valeur qui suit la visée : caméra + 0x5200,
+# dans la structure de vue (taille 1280 × 672, position caméra, rotation, near 0,01 / far 10 000 / champ 1,396) :
+# [x, y, z, z', 1, 1, 1, 1] avec x, y, z = coin de la CASE TOUCHÉE + 0,1 m (grille de 0,5 m), sans normale.
+# La face et le point exact viennent de la LISTE DE TRIANGLES que le jeu garde autour de la visée (caméra − 0x12000
+# … − 0xe000 : 3 sommets puis un vecteur unitaire) : rayon central × triangle (captures d8a / d8d / d8e : pile).
+# 06/12 (demande : « à la prochaine mise à jour ça ne doit pas être aussi compliqué ») : les DEUX écarts se
+# retrouvent SEULS, par leur forme (chercher_case, chercher_triangles : quelques secondes, aucune séance guidée),
+# et sont appris pour l'exe (APPRIS) ; ordre : appris > profil (flameforgerGhostLayout.aimCellFromCamera /
+# aimTrianglesFromCamera) > valeurs ci-dessous.
+ECART_CASE = 0x5200
+TRIANGLES = (-0x12000, 0x4000)          # fenêtre (écart à la caméra, taille) de la liste de triangles
+_appris_case = None
+
+
+def _lire_appris():
+    try:
+        d = json.load(open(APPRIS, encoding='utf-8'))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _ecrire_appris(**val):
+    """range des valeurs apprises pour cet exe (APPRIS[sha] : ancien format = entier, nouveau = dict)"""
+    sha = _sha_jeu()
+    if not sha:
+        return
+    d = _lire_appris()
+    e = d.get(sha)
+    e = {'curseur': e} if isinstance(e, int) else (e if isinstance(e, dict) else {})
+    e.update(val)
+    d[sha] = e
+    try:
+        os.makedirs(mj.DOSSIER, exist_ok=True)
+        json.dump(d, open(APPRIS, 'w', encoding='utf-8'), indent=1)
+    except OSError:
+        pass
+
+
+def ecarts_case(recharger=False):
+    """(écart caméra -> case touchée, (écart caméra -> triangles, taille))"""
+    global _appris_case
+    if _appris_case is None or recharger:
+        c, t = ECART_CASE, TRIANGLES
+        try:
+            import version_jeu
+            g = (version_jeu.profil_actif() or {}).get('flameforgerGhostLayout') or {}
+            if isinstance(g.get('aimCellFromCamera'), int):
+                c = g['aimCellFromCamera']
+            v = g.get('aimTrianglesFromCamera')
+            if isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) for x in v):
+                t = tuple(v)
+        except Exception:
+            pass
+        e = _lire_appris().get(_sha_jeu() or '-')
+        if isinstance(e, dict):
+            if isinstance(e.get('case'), int):
+                c = e['case']
+            v = e.get('triangles')
+            if isinstance(v, list) and len(v) == 2:
+                t = tuple(int(x) for x in v)
+        _appris_case = (c, t)
+    return _appris_case
+
+
+def _forme_case(f):
+    """f (8 floats) a la forme [x, y, z, z', 1, 1, 1, 1], x, y, z = coin de case + 0,1 -> voxels, sinon None"""
+    P = f[:3]
+    if (not np.all(np.isfinite(P)) or not 50 < np.abs(P).max() < 1e5 or np.any(f[4:8] != 1.0)
+            or abs(f[3] - f[2]) > 0.1):
+        return None
+    r = P * 2 - np.floor(P * 2)
+    if np.abs(r - 0.2).max() > 0.02:
+        return None
+    return np.floor(P * 2).astype(int)
+
+
+def _case(p, adr):
+    """case touchée (voxels) lue à adr si la structure a la bonne forme, sinon None"""
+    b = p.lire(adr, 32)
+    if not b or len(b) < 32:
+        return None
+    return _forme_case(np.frombuffer(b, dtype=np.float32).astype(np.float64))
+
+
+def _triangles(b, c):
+    """triangles (sommets A, B, D, normale géométrique G, indice float) d'un bloc mémoire b, près du point c (< 2 m)"""
+    f = np.frombuffer(b[:len(b) // 4 * 4], dtype=np.float32).astype(np.float64)
+    if len(f) < 16:
+        return None
+    k = np.arange(len(f) - 12)
+    P0 = np.stack([f[k], f[k + 1], f[k + 2]], 1)
+    P1 = np.stack([f[k + 3], f[k + 4], f[k + 5]], 1)
+    P2 = np.stack([f[k + 6], f[k + 7], f[k + 8]], 1)
+    N0 = np.stack([f[k + 9], f[k + 10], f[k + 11]], 1)
+    with np.errstate(all='ignore'):
+        ok = ((np.abs(P0 - c).max(1) < 2) & (np.linalg.norm(P1 - P0, axis=1) < 1.5)
+              & (np.linalg.norm(P2 - P0, axis=1) < 1.5) & (np.abs(np.linalg.norm(N0, axis=1) - 1) < 0.03))
+        G = np.cross(P1 - P0, P2 - P0)
+        g = np.linalg.norm(G, axis=1)
+        ok &= np.isfinite(g) & (g > 1e-4)
+    if not ok.any():
+        return None
+    return P0[ok], P1[ok], P2[ok], G[ok] / g[ok][:, None], N0[ok], k[ok]
+
+
+_rate = {'n': 0, 't': 0.0}
+
+
+def _face(p, adr_cam, v):
+    """(point exact, normale d'axe) de la visée : rayon du CENTRE de l'écran (caméra) × triangles de la liste du jeu
+    proches de la case v (premier triangle touché) ; sinon triangle le plus proche de la case (point = None) ;
+    sinon (None, dessus). Liste introuvable longtemps -> recherchée seule (chercher_triangles, ≤ 1 fois / min)"""
+    haut = np.array([0.0, 1.0, 0.0])
+    t0, taille = ecarts_case()[1]
+    c = (v + 0.5) / 2
+    b = p.lire(adr_cam + t0, taille)
+    tr = _triangles(b, c) if b and len(b) >= 64 else None
+    if tr is not None and np.linalg.norm((tr[0] + tr[1] + tr[2]) / 3 - c, axis=1).min() <= 0.8:
+        _rate['n'] = 0
+    else:
+        _rate['n'] += 1
+        if _rate['n'] >= 20 and time.time() - _rate['t'] > 60:
+            _rate['t'] = time.time()
+            if chercher_triangles(p, adr_cam, v) is not None:
+                _rate['n'] = 0
+        if tr is None:
+            return None, haut
+    A, B, D, G, N0, _ = tr
+    M = (A + B + D) / 3
+    cam = mj.lire_camera(p, adr_cam)
+    # sens : face tournée vers la CAMÉRA (le 4e triplet n'est une normale que pour le terrain, pas pour les blocs)
+    if cam is not None:
+        C, F = np.asarray(cam['pos'], dtype=float), np.asarray(cam['regard'], dtype=float)
+        s = np.sign(np.sum(G * (C - M), 1))
+    else:
+        s = np.sign(np.sum(G * N0, 1))
+    G = G * np.where(s == 0, 1.0, s)[:, None]
+
+    def axe(n):
+        r = np.zeros(3)
+        a = int(np.argmax(np.abs(n)))
+        r[a] = 1.0 if n[a] >= 0 else -1.0
+        return r
+    if cam is not None:
+        with np.errstate(all='ignore'):
+            den = G @ F
+            t = np.sum(G * (A - C), 1) / den
+            H = C + t[:, None] * F
+            # dedans (coordonnées barycentriques, tolérance 2 cm de bord)
+            e0, e1, e2 = B - A, D - A, H - A
+            d00, d01, d11 = np.sum(e0 * e0, 1), np.sum(e0 * e1, 1), np.sum(e1 * e1, 1)
+            d20, d21 = np.sum(e2 * e0, 1), np.sum(e2 * e1, 1)
+            dn = d00 * d11 - d01 * d01
+            bv = (d11 * d20 - d01 * d21) / dn
+            bw = (d00 * d21 - d01 * d20) / dn
+            tol = 0.02 / np.sqrt(np.maximum(d00, d11))
+            dedans = (np.isfinite(t) & (t > 0.3) & (den < 0) & (bv >= -tol) & (bw >= -tol) & (bv + bw <= 1 + tol)
+                      & (np.abs(H - c).max(1) < 1.0))
+        if dedans.any():
+            j = int(np.flatnonzero(dedans)[np.argmin(t[dedans])])
+            return H[j], axe(G[j])
+    d = np.linalg.norm(M - c, axis=1)
+    j = int(np.argmin(d))
+    return (None, axe(G[j])) if d[j] <= 0.8 else (None, haut)
+
+
+def lire_case(p, adr):
+    """(point visé, normale d'axe) depuis la case touchée (adr = caméra + écart de la case) : point EXACT du rayon
+    central sur le triangle visé si trouvé, sinon milieu de la face de la case ; None si pas cette structure"""
+    v = _case(p, adr)
+    if v is None:
+        return None
+    H, n = _face(p, adr - ecarts_case()[0], v)
+    # aperçu du jeu = case TOUCHÉE (celle du point exact, prise juste sous la face) + 1 case selon la face (captures
+    # d8a / d8d / d8e) ; on rend le milieu de la face pour que floor((P + N / 4) × 2) donne cette case quelle que soit
+    # la hauteur du sol dans sa case (sol à 842,72 : case 842,5-843 touchée -> aperçu 843-843,5)
+    if H is not None:
+        v = np.floor(H * 2 - n * 0.02).astype(int)
+    return (v + 0.5) / 2 + n * 0.25, n
+
+
+def chercher_case(p, a, log=print, loin=64 << 20):
+    """écart caméra -> case touchée, retrouvé PAR SA FORME ([x, y, z, z', 1, 1, 1, 1], coin + 0,1) avec la case sur
+    la visée de la caméra (< 2,5 m du rayon central) ; d'abord ± 64 Mo autour de la caméra (quelques s), sinon toute
+    la mémoire. Le plus proche de la caméra gagne (il y a des copies). Appris pour cet exe. -> écart ou None"""
+    cam = mj.lire_camera(p, a)
+    if cam is None:
+        return None
+    C, F = np.asarray(cam['pos'], dtype=float), np.asarray(cam['regard'], dtype=float)
+    t0 = time.time()
+    for complet in (False, True):
+        res = []
+        for base, taille in p.regions():
+            if not complet and (base + taille < a - loin or base > a + loin):
+                continue
+            for o in range(0, taille, mj.MORCEAU):
+                b = p.lire(base + o, min(mj.MORCEAU, taille - o))
+                if not b or len(b) < 64:
+                    continue
+                f = np.frombuffer(b[:len(b) // 4 * 4], dtype=np.float32)
+                with np.errstate(all='ignore'):
+                    i = np.flatnonzero((f[4:-3] == 1.0) & (f[5:-2] == 1.0) & (f[6:-1] == 1.0) & (f[7:] == 1.0))
+                    if not len(i):
+                        continue
+                    i = i[(np.abs(f[i] - C[0]) < 60) & (np.abs(f[i + 1] - C[1]) < 60) & (np.abs(f[i + 2] - C[2]) < 60)]
+                for k in i:
+                    v = _forme_case(f[k:k + 8].astype(np.float64))
+                    if v is None:
+                        continue
+                    q = (v + 0.5) / 2 - C
+                    t = q @ F
+                    if t > 0.5 and np.linalg.norm(q - t * F) < max(2.5, 0.15 * t):
+                        res.append(base + o + 4 * int(k) - a)
+                time.sleep(0.001)
+        if res:
+            e = min(res, key=abs)
+            log(f'  case visée : écart {hex(e)} ({len(res)} trouvée(s), {time.time() - t0:.0f} s)')
+            _ecrire_appris(case=int(e))
+            ecarts_case(recharger=True)
+            return e
+    log(f'  case visée introuvable ({time.time() - t0:.0f} s)')
+    return None
+
+
+def chercher_triangles(p, a, v=None, rayon=4 << 20, log=lambda m: None):
+    """fenêtre (écart à la caméra, taille) de la liste de triangles autour de la visée : triangles à < 1 m de la case
+    touchée v, cherchés à ± 4 Mo de la caméra ; appris pour cet exe. -> (écart, taille) ou None"""
+    if v is None:
+        v = _case(p, a + ecarts_case()[0])
+        if v is None:
+            return None
+    c = (v + 0.5) / 2
+    trouves = []
+    for deb in range(a - rayon, a + rayon, 1 << 16):
+        b = p.lire(deb, (1 << 16) + 64)
+        if not b or len(b) < 64:
+            continue
+        tr = _triangles(b, c)
+        if tr is None:
+            continue
+        d = np.linalg.norm((tr[0] + tr[1] + tr[2]) / 3 - c, axis=1)
+        trouves += [deb + 4 * int(k) - a for k in tr[5][d < 1.0]]
+    if not trouves:
+        log('  liste de triangles introuvable')
+        return None
+    trouves.sort()
+    # le groupe le plus fourni (adresses à < 16 Ko les unes des autres), le plus proche de la caméra à égalité
+    groupes, g = [], [trouves[0]]
+    for x in trouves[1:]:
+        if x - g[-1] < 0x4000:
+            g.append(x)
+        else:
+            groupes.append(g)
+            g = [x]
+    groupes.append(g)
+    g = max(groupes, key=lambda g: (len(g), -min(abs(g[0]), abs(g[-1]))))
+    debut = (g[0] - 0x2000) // 0x1000 * 0x1000
+    taille = max(0x4000, (g[-1] + 0x2000 - debut + 0xfff) // 0x1000 * 0x1000)
+    log(f'  liste de triangles : écart {hex(debut)}, {hex(taille)} octets ({len(g)} triangles)')
+    _ecrire_appris(triangles=[int(debut), int(taille)])
+    ecarts_case(recharger=True)
+    return debut, taille
+
+
 def lire_curseur(p, adr):
     """(point visé m, normale, voxel du bloc qui serait posé) ou None"""
+    r = lire_case(p, adr)
+    if r is not None:
+        return r[0], r[1], np.floor((r[0] + r[1] * 0.25) * 2).astype(int)
     b = p.lire(adr - 16, 48)
     if not b or len(b) < 48:
         return None
@@ -130,6 +399,9 @@ def lire_curseur(p, adr):
 
 def lire_point(p, adr):
     """(point visé m, normale ou None si incohérente) — lecture la plus permissive (fantôme : ne jamais s'arrêter)"""
+    r = lire_case(p, adr)
+    if r is not None:
+        return r
     b = p.lire(adr - 16, 48)
     if not b or len(b) < 48:
         return None
@@ -179,9 +451,23 @@ ECART_CAMERA = -0x909C0      # aperçu = caméra − 592 320 o (mesuré sur 2 la
 _ecart = None
 
 
-def ecart_camera():
+# 04/12 (demande : « trouve un moyen de moins être embêté par les MAJ ») : écart APPRIS en jeu par le fantôme lui-même
+# (reparer(), lancé à part quand l'écart connu ne lit plus rien), rangé par exe (sha256) ; prioritaire sur le profil
+APPRIS = os.path.join(mj.DOSSIER, 'ecart_curseur.json')
+
+
+def _sha_jeu():
+    try:
+        import version_jeu
+        return version_jeu.etat().get('sha')
+    except Exception:
+        return None
+
+
+def ecart_camera(recharger=False):
+    """écart caméra -> aperçu : appris pour cet exe, sinon profil du mod, sinon ECART_CAMERA"""
     global _ecart
-    if _ecart is None:
+    if _ecart is None or recharger:
         _ecart = ECART_CAMERA
         try:
             import version_jeu
@@ -190,7 +476,77 @@ def ecart_camera():
                 _ecart = v
         except Exception:
             pass
+        try:
+            v = json.load(open(APPRIS, encoding='utf-8')).get(_sha_jeu() or '-')
+            v = v.get('curseur') if isinstance(v, dict) else v
+            if isinstance(v, int) and abs(v) < 1 << 32:
+                _ecart = v
+        except (OSError, ValueError, AttributeError):
+            pass
     return _ecart
+
+
+def chercher_ecart(p, a, duree=60.0, log=print):
+    """04/12 (jeu 27093864 : trouver_curseur, motif [a, a, 0, 0], ne la trouvait plus) : TOUS les triplets de floats
+    sur la ligne de visée (chercher, ~100 s), puis ceux qui RESTENT sur la visée et bougent avec elle pendant `duree` s
+    (le joueur, marteau en main, bouge la visée) ; gagnant = meilleur score parmi ceux qui ont la forme du curseur
+    (lire_curseur). A trouvé caméra − 0x10040 le 04/12 (score 114 / 119). -> écart (adresse − caméra) ou None"""
+    cam = mj.lire_camera(p, a)
+    if cam is None:
+        return None
+    af, _ = chercher(p, cam, log=log)
+    score, avant = {int(x): 0 for x in af}, {}
+    fin = time.time() + duree
+    while time.time() < fin and score:
+        cam = mj.lire_camera(p, a)
+        if cam is None:
+            return None
+        for x in list(score):
+            b = p.lire(x, 12)
+            P = np.frombuffer(b, dtype=np.float32).astype(np.float64) if b and len(b) == 12 else None
+            if P is None or not np.all(np.isfinite(P)):
+                del score[x]
+                continue
+            if not sur_la_visee(P[None, :], cam, 2.0, 60.0)[0]:
+                score[x] -= 1
+                if score[x] < -8:
+                    del score[x]
+                    continue
+            elif x in avant and np.linalg.norm(P - avant[x]) > 0.3:
+                score[x] += 1
+            avant[x] = P
+        time.sleep(0.25)
+    bons = sorted(((s, x) for x, s in score.items() if s >= 6 and lire_curseur(p, x) is not None), reverse=True)
+    for s, x in bons[:5]:
+        log(f'  candidat {hex(x)} score {s} écart {x - a}')
+    return bons[0][1] - a if bons else None
+
+
+def reparer(pid, adr_cam, log=print):
+    """lancé À PART par le fantôme (python memoire_curseur.py reparer <pid> <caméra hex>) : retrouve l'écart et
+    l'APPREND pour cet exe (APPRIS). Lecture seule de la mémoire du jeu. Code 0 = appris."""
+    mj.priorite_basse()
+    p = mj.Processus(pid)
+    try:
+        # 06/12 : d'abord la case visée (jeu ≥ 27093864) : par sa forme, puis la liste de triangles (aucune action
+        # du joueur : il suffit de regarder un sol / un mur proche)
+        e = chercher_case(p, adr_cam, log=log)
+        if e is not None:
+            v = _case(p, adr_cam + e)
+            if chercher_triangles(p, adr_cam, v, log=log) is None:
+                log('liste de triangles introuvable (le fantôme prendra la face de la case)')
+            return 0
+        if not _sha_jeu():
+            return 1
+        e = chercher_ecart(p, adr_cam, log=log)
+        if e is None or lire_point(p, adr_cam + e) is None:
+            log('aperçu de construction introuvable')
+            return 1
+        _ecrire_appris(curseur=int(e))
+        log(f'écart appris : {e} ({hex(e)})')
+        return 0
+    finally:
+        p.fermer()
 
 
 def curseur(p, adr_cam, arret=None, log=print, complet=True):
@@ -198,6 +554,9 @@ def curseur(p, adr_cam, arret=None, log=print, complet=True):
     sinon retrouvée (forme + visée)"""
     if adr_cam is None:
         return None
+    e = ecarts_case()[0]
+    if _case(p, adr_cam + e) is not None:                      # 06/12 : visée du jeu en case (jeu ≥ 27093864)
+        return adr_cam + e
     for _ in range(25 if complet else 3):        # la structure est parfois en cours d'écriture (~1 lecture sur 25)
         if (lire_curseur if complet else lire_point)(p, adr_cam + ecart_camera()) is not None:
             return adr_cam + ecart_camera()
@@ -281,6 +640,8 @@ def guide(log=mj.journal):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['reparer'] and len(sys.argv) == 4:      # (lancé par le fantôme, sans console)
+        sys.exit(reparer(int(sys.argv[2]), int(sys.argv[3], 16), log=lambda m: None))
     mj.priorite_basse()
     mj.console_sans_selection()
     if sys.argv[1:2] == ['guide']:

@@ -315,6 +315,11 @@
     }
   },
   "flameforgerGhostLayout": {
-    "cursorFromCamera": -65600
+    "cursorFromCamera": -65600,
+    "aimCellFromCamera": 20992,
+    "aimTrianglesFromCamera": [
+      -77824,
+      28672
+    ]
   }
 }

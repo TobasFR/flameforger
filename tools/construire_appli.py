@@ -84,7 +84,7 @@ OUTILS_DEV = ['capture.py', 'analyse_*.py', 'essai_*.py', 'diff_zones.py', 'pair
 # OUTILS_MAINTENANCE : fabriquer l'appli / refaire les données du mod après une mise à jour du jeu : dépôt seulement
 OUTILS_MAINTENANCE = ['construire_appli.py', 'contrat_ecs.py', 'recettes_objets.py', 'maj_profil.py',
                       'valeurs_deplacees.py', 'verifier_profil_jeu.py', 'mesurer_curseur.py', 'maj_jeu.py']
-VERSION = '1.0.4'                 # 07/12 : carré bleu = aperçu du jeu, overlay Steam, fonctions choisies
+VERSION = '1.0.5'                 # 07/12 : 7 plans d'exemple simples en anglais (au lieu des plans)
 # 01/12 mod classique : flameforger\LISEZ-MOI.txt
 LISEZ_MOI = r"""Flameforger
 
@@ -218,7 +218,10 @@ def dossier_app(sortie):
 # 01/12 (demande : « mettre le marché, la grange et la ferme dans les plans à coller ») : plans d'exemple livrés
 # dans app\compagnon\plans. PAS de bibliotheque.json (l'installateur recopie par-dessus à chaque mise à jour : il
 # écraserait les catégories du joueur) ; seuls ces fichiers-là sont recopiés.
-PLANS_EXEMPLES = ('marche_arc', 'etable', 'ferme')
+# 07/12 (1.0.5, demande : « seulement quelques modèles de base, pas les miens, en anglais ») : 7 plans simples, palier T1,
+# générés par constructions/starter_pack.py
+PLANS_EXEMPLES = ('starter_cabin', 'stone_house', 'farm_field', 'market_stall', 'watchtower', 'wall_gate',
+                  'open_workshop')
 
 
 def copier_plans_exemples(app, log=print):

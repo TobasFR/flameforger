@@ -43,14 +43,23 @@ _actif = None               # le Bloqueur de ce processus (un seul)
 
 
 def bas(vk):
-    """touche enfoncée ? (GetAsyncKeyState, ou avalée par le crochet et pas encore relâchée)"""
-    if not vk:
+    """touche enfoncée ? (GetAsyncKeyState, ou avalée par le crochet et pas encore relâchée) ; jamais quand l'overlay
+    Steam prend le clavier (07/12 : « Maj + Tab, j'écris à quelqu'un, les raccourcis s'activent dans le jeu »)"""
+    if not vk or _overlay():
         return False
     if vk in TENUES:
         if time.time() - TENUES[vk] < 30:              # sécurité : relâchement jamais vu
             return True
         TENUES.pop(vk, None)
     return bool(u32.GetAsyncKeyState(vk) & 0x8000)
+
+
+def _overlay():
+    try:
+        import overlay_steam
+        return overlay_steam.ouvert()
+    except Exception:
+        return False
 
 
 def a_bloquer(vk, raccourcis, mod_bas):
@@ -94,7 +103,7 @@ class Bloqueur:
                 return suite
             if vk in TENUES:                                   # répétition automatique
                 return 1
-            if self._jeu_devant() and a_bloquer(vk, self.raccourcis() or [],
+            if self._jeu_devant() and not _overlay() and a_bloquer(vk, self.raccourcis() or [],
                                                 lambda m: bool(u32.GetAsyncKeyState(m) & 0x8000)):
                 TENUES[vk] = time.time()
                 return 1

@@ -179,22 +179,49 @@ def ecarts_case(recharger=False):
 
 def _forme_case(f):
     """f (8 floats) a la forme [x, y, z, z', 1, 1, 1, 1], x, y, z = coin de case + 0,1 -> voxels, sinon None"""
+    r = _forme_case_detail(f)
+    return None if r is None else r[0]
+
+
+def _forme_case_detail(f):
+    """(voxels de la case TOUCHÉE, forme 1 ou 2) ; None si f n'a aucune des deux formes"""
     P = f[:3]
-    if (not np.all(np.isfinite(P)) or not 50 < np.abs(P).max() < 1e5 or np.any(f[4:8] != 1.0)
-            or abs(f[3] - f[2]) > 0.1):
+    if not np.all(np.isfinite(f)) or not 50 < np.abs(P).max() < 1e5 or abs(f[3] - f[2]) > 0.1:
+        return None
+    # 06/12 (tournage, bloc de mur 0,5 m en main) : 2e forme [P - 0,1, z', P + 0,1, z'] = petite boîte autour d'un
+    # COIN de la grille = origine de la case touchée (07/12 : vérifié en jeu, l'aperçu du jeu est posé dessus)
+    Q = (f[:3] + f[4:7]) / 2
+    if np.abs(f[4:7] - f[:3] - 0.2).max() < 0.02 and abs(f[7] - f[6]) < 0.1:
+        if np.abs(Q * 2 - np.round(Q * 2)).max() > 0.02:
+            return None
+        return np.round(Q * 2).astype(int), 2
+    if np.any(f[4:8] != 1.0):
         return None
     r = P * 2 - np.floor(P * 2)
     if np.abs(r - 0.2).max() > 0.02:
         return None
-    return np.floor(P * 2).astype(int)
+    return np.floor(P * 2).astype(int), 1
 
 
-def _case(p, adr):
-    """case touchée (voxels) lue à adr si la structure a la bonne forme, sinon None"""
+def _case(p, adr, forme=False):
+    """case touchée (voxels) lue à adr si la structure a la bonne forme, sinon None ; forme=True -> (voxels, forme).
+    07/12 : visée en mouvement, ~20 % des lectures trouvent une AUTRE structure à cette adresse (zone réutilisée par
+    le jeu ; relire n'y change rien) -> la dernière bonne case si elle a moins de 0,5 s (le fantôme ne saute plus)"""
     b = p.lire(adr, 32)
-    if not b or len(b) < 32:
+    r = _forme_case_detail(np.frombuffer(b, dtype=np.float32).astype(np.float64)) if b and len(b) == 32 else None
+    cle, t = (getattr(p, 'pid', None), adr), time.time()
+    if r is not None:
+        _case_bonne[cle] = (t, r)
+    else:
+        d = _case_bonne.get(cle)
+        r = d[1] if d and t - d[0] < 0.5 else None
+    if r is None:
         return None
-    return _forme_case(np.frombuffer(b, dtype=np.float32).astype(np.float64))
+    return r if forme else r[0]
+
+
+_case_bonne = {}
+source = None           # 'case' | 'ancien' : d'où vient la dernière lecture de lire_point
 
 
 def _triangles(b, c):
@@ -282,10 +309,18 @@ def _face(p, adr_cam, v):
 def lire_case(p, adr):
     """(point visé, normale d'axe) depuis la case touchée (adr = caméra + écart de la case) : point EXACT du rayon
     central sur le triangle visé si trouvé, sinon milieu de la face de la case ; None si pas cette structure"""
-    v = _case(p, adr)
-    if v is None:
+    r = _case(p, adr, forme=True)
+    if r is None:
         return None
+    v, forme = r
     H, n = _face(p, adr - ecarts_case()[0], v)
+    # 07/12 (demande : « le carré bleu n'est pas encore totalement stable avec le carré bleu du jeu », vérifié en jeu
+    # par Claude, bloc de mur et bloc de terrain) : 2e forme = coin d'origine de la case TOUCHÉE (comme la 1re) ;
+    # l'aperçu du jeu est la case voisine selon la face. La case reste CELLE DU JEU : notre rayon (centre de l'écran)
+    # n'est pas celui du jeu (~5° plus haut, portée limitée : 3 lectures sur 4 sans point) et le point qu'il donnait
+    # basculait la case sur sa voisine (fantôme qui sautait d'une case) -> le point ne sert plus qu'à la face
+    if forme == 2:
+        return (v + 0.5) / 2 + n * 0.25, n
     # aperçu du jeu = case TOUCHÉE (celle du point exact, prise juste sous la face) + 1 case selon la face (captures
     # d8a / d8d / d8e) ; on rend le milieu de la face pour que floor((P + N / 4) × 2) donne cette case quelle que soit
     # la hauteur du sol dans sa case (sol à 842,72 : case 842,5-843 touchée -> aperçu 843-843,5)
@@ -398,10 +433,15 @@ def lire_curseur(p, adr):
 
 
 def lire_point(p, adr):
-    """(point visé m, normale ou None si incohérente) — lecture la plus permissive (fantôme : ne jamais s'arrêter)"""
+    """(point visé m, normale ou None si incohérente) — lecture la plus permissive (fantôme : ne jamais s'arrêter).
+    07/12 : `source` = 'case' quand la lecture vient de la case visée du jeu (jeu ≥ 27093864) : c'est la case de
+    l'aperçu DU JEU, à suivre telle quelle (même hors du rayon de la caméra : le jeu limite la portée)"""
+    global source
     r = lire_case(p, adr)
     if r is not None:
+        source = 'case'
         return r
+    source = 'ancien'
     b = p.lire(adr - 16, 48)
     if not b or len(b) < 48:
         return None
@@ -409,7 +449,12 @@ def lire_point(p, adr):
     P, N = f[4:7], f[9:12]
     if not np.all(np.isfinite(P)) or not 50 < np.abs(P).max() < 1e5:
         return None
-    return P, (N if np.all(np.isfinite(N)) and abs(np.linalg.norm(N) - 1) < 0.03 else None)
+    N = N if np.all(np.isfinite(N)) and abs(np.linalg.norm(N) - 1) < 0.03 else None
+    # 07/12 : la case visée du jeu (x, y, z, z' ...) illisible un instant ne doit PAS être prise pour un point
+    # (coin de case + 0,1 sans normale : le fantôme sautait d'une case) -> rien, le fantôme garde sa place
+    if N is None and abs(f[7] - f[6]) < 0.1:
+        return None
+    return P, N
 
 
 def choisir_curseur(p, adr_cam, cands, duree=90.0, arret=None, log=print):
@@ -555,8 +600,13 @@ def curseur(p, adr_cam, arret=None, log=print, complet=True):
     if adr_cam is None:
         return None
     e = ecarts_case()[0]
-    if _case(p, adr_cam + e) is not None:                      # 06/12 : visée du jeu en case (jeu ≥ 27093864)
-        return adr_cam + e
+    # 06/12 : visée du jeu en case (jeu ≥ 27093864). 07/12 : ~1 lecture sur 5 tombe sur une autre structure (zone
+    # réutilisée par le jeu) -> plusieurs essais AVANT l'ancienne adresse (sinon le fantôme s'y accrochait et suivait
+    # une visée approchée, une case à côté de l'aperçu du jeu)
+    for _ in range(12):
+        if _case(p, adr_cam + e) is not None:
+            return adr_cam + e
+        time.sleep(0.002)
     for _ in range(25 if complet else 3):        # la structure est parfois en cours d'écriture (~1 lecture sur 25)
         if (lire_curseur if complet else lire_point)(p, adr_cam + ecart_camera()) is not None:
             return adr_cam + ecart_camera()

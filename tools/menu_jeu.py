@@ -398,7 +398,9 @@ class Menu:
             os.replace(f + '.tmp', f)
         except OSError:
             pass
-        if actif and not INVISIBLE and (self.fantome is None or self.fantome.poll() is not None):
+        import fonctions                    # 07/12 : aucune fonction qui se sert du fantôme -> jamais lancé
+        if (actif and not INVISIBLE and fonctions.fantome_utile()
+                and (self.fantome is None or self.fantome.poll() is not None)):
             import subprocess
             pyw = os.path.join(os.path.dirname(sys.executable), 'pythonw.exe')
             self.fantome = subprocess.Popen([pyw if os.path.exists(pyw) else sys.executable,
@@ -450,7 +452,8 @@ class Menu:
     def touche(self, nom):
         """vrai une fois par appui (front montant)"""
         vk = VK.get(str(self.r.get(nom, '')).upper())
-        bas = bool(vk and u32.GetAsyncKeyState(vk) & 0x8000)
+        import bloque_touches                 # 07/12 : rien quand l'overlay Steam prend le clavier
+        bas = bool(vk and bloque_touches.bas(vk))
         if bas and nom not in self.appuyees:
             self.appuyees.add(nom)
             return True

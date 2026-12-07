@@ -55,6 +55,10 @@ MOVED_14.update({
 })
 
 
+# un objet d'un ancien plan à replacer est TOUJOURS un décor court (section 18a91d40, rest de 1 ou 5 o)
+OLD_DECOR_SECTION = bytes.fromhex('18a91d40')
+
+
 class Rec(bytes):
     """enregistrement lu au nouveau format, converti à l'ancienne disposition ; garde ses octets d'origine (`orig`),
     réécrits tels quels tant que l'enregistrement n'est pas refait (découpage / concaténation -> bytes ordinaire)"""
@@ -493,17 +497,22 @@ class EntityChunk:
         return out
 
     def _relocate_moved(self):
-        """nouveau format : objets (d'anciens plans) dont le modèle a changé de section -> section et rest du jeu actuel"""
+        """nouveau format : objets (d'anciens plans) dont le modèle a changé de section -> section et rest du jeu actuel.
+        Jamais un enregistrement lu dans la sauvegarde (Rec) ni un objet avec des données : le jeu range parfois ces
+        modèles ailleurs, et les replacer effaçait leurs données (07/12 : 52 o perdus)."""
         by_hash = {s['hash']: s for s in self.sections}
         moved = []
         for sec in self.sections:
+            if sec['hash'] != OLD_DECOR_SECTION:
+                continue
             for g in sec['groups']:
                 if g['special']:
                     continue
                 keep = []
                 for r in g['records']:
-                    m = MOVED_14.get(self.templates[template_index(r)].hex())
-                    if m and bytes.fromhex(m[0]) != sec['hash'] and bytes.fromhex(m[0]) in by_hash:
+                    m = None if isinstance(r, Rec) or len(r) > 20 else MOVED_14.get(
+                        self.templates[template_index(r)].hex())
+                    if m and bytes.fromhex(m[0]) in by_hash:
                         moved.append((g['cell'], by_hash[bytes.fromhex(m[0])],
                                       bytes(r[:15]) + bytes.fromhex(m[1])))
                     else:

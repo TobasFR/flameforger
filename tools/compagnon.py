@@ -1277,7 +1277,7 @@ def gui(engine):
     root._page_coffres_ui = page_coffres
 
     def ouvrir_coffres():
-        """25/11 : raccourci « Ouvrir Chercher dans les coffres » (F11 par défaut) ; 30/11 : page « Coffres »,
+        """25/11 : raccourci « Ouvrir Chercher dans les coffres » (Ctrl + F par défaut, comme « Rechercher » partout ; F11 avant le 07/12) ; 30/11 : page « Coffres »,
         onglet « Chercher »"""
         inventaire_ui('chercher')
         if not os.environ.get('COMPAGNON_INVISIBLE'):
@@ -1512,6 +1512,73 @@ def gui(engine):
             PARAM[cle_].pack(fill='x', padx=16, pady=(0, 10))
         root._win_param, root._param = win_param, PARAM          # tests invisibles
 
+        # 07/12 (demande : « qu'ils puissent choisir les fonctionnalités ») : fonctions choisies à l'installation,
+        # re-cochables ; effet immédiat (raccourcis, onglets, fantôme relus en direct), sans redémarrer.
+        # 07/12 (demande : « une petite fenêtre où on peut cliquer sur les fonctions », avec la RAM de chacune) :
+        # fenêtre « Fonctions » à part (bouton à côté de ⚙), mémoire sous chaque case + total estimé en direct
+        import fonctions as _fct
+        win_fct = tk.Toplevel(root)
+        win_fct.withdraw()
+        win_fct.title('Fonctions')
+        win_fct.configure(bg=BG, padx=14, pady=12)
+        win_fct.resizable(False, False)
+        win_fct.protocol('WM_DELETE_WINDOW', win_fct.withdraw)
+        label(win_fct, 'Fonctions', 13, True, bg=BG).pack(anchor='w')
+        label(win_fct, "Une fonction décochée ne prend plus de mémoire : elle n'est pas lancée, ses raccourcis ne "
+                       "font rien et elle est cachée. Effet immédiat.", 9, fg=MUTED, bg=BG,
+              wraplength=430).pack(anchor='w', pady=(2, 8))
+        cadre_fct = tk.Frame(win_fct, bg=CARD, highlightbackground=EDGE, highlightthickness=1, padx=12, pady=8)
+        cadre_fct.pack(fill='x')
+        fct_vars = {}
+        l_total = label(win_fct, '', 10, True, bg=BG)
+        l_total.pack(anchor='w', pady=(10, 0))
+        l_total_d = label(win_fct, '', 9, fg=MUTED, bg=BG, wraplength=430)
+        l_total_d.pack(anchor='w')
+
+        def fct_total():
+            mo_ = _fct.memoire({n_: v_.get() for n_, v_ in fct_vars.items()})
+            l_total.config(text=f'Mémoire estimée : environ {mo_} Mo')
+            l_total_d.config(text=f'Dont le menu en jeu, toujours actif : environ {_fct.MO_SOCLE} Mo. Valeurs '
+                                  'moyennes, elles varient selon le PC et le monde.')
+
+        def fct_changee(n_):
+            try:
+                _fct.ecrire({n_: fct_vars[n_].get()})
+                log(f"fonction « {n_} » {'cochée' if fct_vars[n_].get() else 'décochée'}")
+            except OSError as e_:
+                messagebox.showerror('Fonctions', f"Impossible d'enregistrer : {e_}", parent=win_fct)
+            fct_total()
+        for n_, txt_, det_ in _fct.LISTE:
+            fct_vars[n_] = tk.BooleanVar(value=_fct.active(n_))
+            cb_ = tk.Checkbutton(cadre_fct, text=txt_, variable=fct_vars[n_],
+                                 command=lambda n_=n_: fct_changee(n_), bg=CARD, font=(FONT, 10, 'bold'),
+                                 activebackground=CARD, fg=INK, activeforeground=INK, selectcolor=FIELD,
+                                 cursor='hand2', anchor='w')
+            cb_.pack(anchor='w', pady=(4, 0))
+            cb_._tip_fixe, cb_._tip_delai = det_, 500          # détail au survol (0,5 s), comme les autres cases
+            add_tip(cb_, 500, wrap=440)
+            label(cadre_fct, _fct.TEXTE_MEMOIRE[n_], 9, fg=MUTED, wraplength=400).pack(anchor='w', padx=(26, 0))
+        fct_total()
+
+        def fct_relire():
+            for n_, v_ in _fct.actives().items():       # changées ailleurs (installateur) : cases à jour
+                if fct_vars[n_].get() != v_:
+                    fct_vars[n_].set(v_)
+            fct_total()
+
+        def ouvrir_fonctions():
+            fct_relire()
+            if os.environ.get('COMPAGNON_INVISIBLE'):
+                return
+            win_fct.transient(root)
+            if EN_JEU['pid']:
+                win_fct.attributes('-topmost', True)
+            win_fct.deiconify()
+            win_fct.lift()
+            win_fct.focus_force()
+        root._fct_vars, root._win_fct, root._ouvrir_fonctions = fct_vars, win_fct, ouvrir_fonctions   # tests
+        root._fct_total = l_total
+
         # 25/11 : « Faire le ménage » (tools/menage.py) : 1re boîte = ce qui partirait (tailles), 2e =
         # confirmation finale ; tout va à la Corbeille Windows ; ce qui sert encore est gardé (voir menage.py)
         def menage_ui():
@@ -1698,6 +1765,14 @@ def gui(engine):
                            cursor='hand2')
         b_roue.pack(side='right', padx=(4, 0), before=st_game)   # placée en 1er : jamais rognée
         root._b_roue = b_roue
+        b_fct = tk.Button(status, text='Fonctions', command=ouvrir_fonctions, font=(FONT, 9), fg=INK,
+                          bg='#2a3140', activebackground=EDGE, activeforeground=INK, relief='flat', bd=0, padx=8,
+                          pady=3, cursor='hand2')
+        b_fct.pack(side='right', padx=(4, 0), before=st_game)
+        b_fct._tip_fixe, b_fct._tip_delai = ("Choisir les fonctions actives et voir la mémoire que chacune "
+                                             "utilise."), 500
+        add_tip(b_fct, 500)
+        root._b_fct = b_fct
 
     # ---------------------------------------------------------- 1. point de départ
     b1 = card('Point de départ', 1,
@@ -4584,7 +4659,8 @@ def gui(engine):
         try:
             ej_ = getattr(root, '_en_jeu', None)
             # 26/11 : seulement l'appli qui répond aux touches (menu en jeu OU appli normale avec un plan en cours)
-            if ej_ is not None and ej_.pid and getattr(ej_, 'en_service', True):
+            import fonctions as _fct            # 07/12 : fantôme lancé d'avance seulement s'il sert (plans, zone, coffre)
+            if ej_ is not None and ej_.pid and getattr(ej_, 'en_service', True) and _fct.fantome_utile():
                 pr_ = fantome_p['p']
                 if pr_ is None or pr_.poll() is not None:
                     activer_lien(muet=True)
@@ -5636,7 +5712,33 @@ def gui(engine):
             p0 = 3
     except (OSError, ValueError, AttributeError, TypeError):
         p0 = 0
-    montrer_page(p0 if 0 <= p0 < len(PAGES) else 0, garder=False)
+    # 07/12 (fonctions choisies, tools/fonctions.py) : onglet caché si sa fonction est décochée (relu toutes les 1,5 s :
+    # une case cochée dans ⚙ le fait revenir sans redémarrer) ; « Mondes sauvegardés » toujours là
+    FONCTIONS_PAGES = {0: ('zone',), 1: ('plans',), 2: ('chercher', 'suivis')}
+
+    def pages_visibles():
+        import fonctions as _fct
+        a_ = _fct.actives()
+        return [k for k in range(len(PAGES)) if any(a_[n] for n in FONCTIONS_PAGES.get(k, ())) or k not in FONCTIONS_PAGES]
+
+    def maj_onglets(repeter=True):
+        try:
+            vis_ = pages_visibles()
+            if vis_ != getattr(maj_onglets, 'vus', None):
+                maj_onglets.vus = vis_
+                for b_ in b_onglets:
+                    b_.pack_forget()
+                for k in vis_:
+                    b_onglets[k].pack(side='left', padx=(0, 2))
+                if page_cour['i'] not in vis_:
+                    montrer_page(vis_[0], garder=False)
+        except Exception as e_:
+            log(f'onglets : {e_!r}')
+        if repeter:
+            root.after(1500, maj_onglets)
+    vis0 = pages_visibles()
+    montrer_page(p0 if p0 in vis0 else vis0[0], garder=False)
+    maj_onglets()
     root._pages = (montrer_page, page_cour)      # tests invisibles
 
     plier_placement(False)

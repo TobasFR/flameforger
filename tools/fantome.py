@@ -521,7 +521,11 @@ class Fantome:
         ANORMAL (code de sortie non nul : plantage, pilote, contexte OpenGL perdu) est compté ; au 2e, plus de
         relance : fantôme en contours seulement, pendant ARRET_RENDU_DUREE (fantome_rendu_coupe.json, gardé si le
         jeu ou l'appli redémarre)"""
-        if self.test or os.environ.get('COMPAGNON_INVISIBLE') or time.time() - self.rendu_lance < 5:
+        if self.test or os.environ.get('COMPAGNON_INVISIBLE'):
+            return
+        if not self.fonctions_ok():
+            return
+        if time.time() - self.rendu_lance < 5:
             return
         if self.rendu is not None and self.rendu.poll() is None:
             return
@@ -545,6 +549,36 @@ class Fantome:
                                            str(os.getpid())], creationflags=0x08000000 | 0x4000)
         except Exception as ex:
             self.dire(f'Rendu texturé impossible : {ex}')
+
+    def fonctions_ok(self):
+        """07/12 (fonctions choisies, tools/fonctions.py ; relu 1 fois / s) : « Fantôme réaliste » décoché -> rendu
+        texturé arrêté (contours seulement) ; plus aucune fonction qui a besoin du fantôme (plans, zone, coffre
+        déplacé) et aucun coffre montré par la recherche -> le fantôme se ferme (mémoire rendue). False = pas de rendu"""
+        now = time.time()
+        if now - getattr(self, '_fonctions_vu', 0) < 1:
+            return getattr(self, '_realiste', True)
+        self._fonctions_vu = now
+        import fonctions
+        if not fonctions.fantome_utile() and not self.boite_coffre():
+            self.log('plus aucune fonction ne se sert du fantôme : fermé')
+            if self.rendu is not None and self.rendu.poll() is None:
+                self._rendu_compte = True
+                self.rendu.terminate()
+            self.root.after(0, self.root.destroy)
+            return False
+        self._realiste = fonctions.active('fantome_realiste')
+        if not self._realiste and self.rendu is not None and self.rendu.poll() is None:
+            self._rendu_compte = True                     # arrêt voulu : jamais compté comme un plantage
+            self.rendu.terminate()
+            self.log('fantôme réaliste décoché : rendu texturé arrêté')
+        return self._realiste
+
+    def log(self, m):
+        try:
+            with open(os.path.join(TRAVAIL, 'fantome_fonctions.txt'), 'a', encoding='utf-8') as fh:
+                fh.write(time.strftime('%d/%m %H:%M:%S ') + m + chr(10))
+        except OSError:
+            pass
 
     def codes_bloques(self):
         """[(vk, [mods])] des touches du fantôme réglées dans la roue ⚙ (vues ici même si le jeu ne les reçoit pas)"""
@@ -804,7 +838,26 @@ class Fantome:
                 if r is not None:
                     break
             brut = r
-            r = self.visee_sure(r, cam)                    # jamais d'arrêt : visée prolongée si le jeu fige le point
+            # 07/12 : accroché à l'ANCIENNE adresse (case du jeu illisible à l'instant de la recherche) alors que la
+            # case est lisible -> on repasse sur la case (vérifié au plus toutes les 2 s)
+            if (getattr(mc, 'source', None) == 'ancien' and isinstance(self.adr, int)
+                    and time.time() - getattr(self, 'case_verif', 0) > 2):
+                self.case_verif = time.time()
+                a_case = self.adr + mc.ecarts_case()[0]
+                if a_case != self.curs_adr and mc._case(self.proc, a_case) is not None:
+                    self.curs_adr = a_case
+                    r = brut = mc.lire_point(self.proc, a_case)
+            # 07/12 (demande : « le carré bleu n'est pas encore totalement stable avec celui du jeu ») : lu dans la
+            # CASE VISÉE du jeu = l'aperçu du jeu lui-même -> suivi tel quel : ni visée prolongée (elle partait plus
+            # loin que l'aperçu quand on vise au-delà de la portée du jeu), ni retard d'une case (case_stable)
+            exacte = r is not None and r[1] is not None and getattr(mc, 'source', None) == 'case' and not coffre
+            if not exacte:
+                r = self.visee_sure(r, cam)                # jamais d'arrêt : visée prolongée si le jeu fige le point
+            else:
+                self.visee_du_jeu = True
+                self.normale_ok = r[1]
+                if r[1][1] > 0.7:
+                    self.y_ok = r[0][1]
             if brut is None:                               # adresse peut-être périmée (jeu relancé) : 3 s -> retrouvée
                 if not self.curs_echec:
                     self.curs_echec = time.time()
@@ -841,7 +894,12 @@ class Fantome:
                 if self.coffre_gene(p, fin):              # 02/12 : un bloc dans le coffre -> rouge, Maj + V refuse
                     bloque = True
             else:
-                v = self.case_stable(r[0], r[1])
+                if exacte:
+                    v = np.floor((np.asarray(r[0], dtype=float) + np.asarray(r[1], dtype=float) * 0.25) * 2
+                                 ).astype(int)
+                    self.case_cur = tuple(int(x) for x in v)
+                else:
+                    v = self.case_stable(r[0], r[1])
                 cle = (tuple(int(c) for c in v), p['rotation'], tuple(int(c) for c in self.ajust))
                 if self.curs_vox is None or cle != self.curs_vox[0]:
                     self.curs_vox = (cle, p['rotation'],

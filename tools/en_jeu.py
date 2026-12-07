@@ -38,7 +38,7 @@ GWL_EXSTYLE_, WS_EX_TOOLWINDOW_, WS_EX_APPWINDOW_ = -20, 0x80, 0x40000
 DEFAUT = {'touche_menu': 'F10', 'touche_coller': 'F8', 'touche_annuler': 'F9', 'touche_masquer': 'F4',
           'touche_tourner': 'F7', 'touche_zero': 'F5', 'touche_figer': 'F6',
           'touche_prendre_coffre': 'MAJ+X', 'touche_poser_coffre': 'MAJ+V', 'touche_zone': 'MAJ+C',
-          'touche_coffres': 'F11', 'touche_fabrication': 'F3', 'touche_souris_liste': 'MAJ+F2',
+          'touche_coffres': 'CTRL+F', 'touche_fabrication': 'F3', 'touche_souris_liste': 'MAJ+F2',
           'touche_aide': 'F2', 'touche_suivis': 'MAJ+F3'}   # 30/11 : Maj + F3 = objets suivis ;
 # 25/11 (demande : « sur F2 simple, F1 déjà utilisé en jeu ») ; Maj + F2 = souris
 # roue crantée (22/11) : raccourcis réglables, dans l'ordre affiché
@@ -119,8 +119,10 @@ def ecrire_bloquer(oui):
 
 
 def raccourcis_codes(t):
-    """{rôle: 'MAJ+X'…} -> [(vk, [modificateurs])] (touches à cacher au jeu)"""
-    return [c for c in (mj_.decoder(v) for v in t.values()) if c[0]]
+    """{rôle: 'MAJ+X'…} -> [(vk, [modificateurs])] (touches à cacher au jeu) ; 07/12 : sans les rôles des fonctions
+    décochées (le jeu reçoit alors ces touches normalement)"""
+    import fonctions
+    return [c for c in (mj_.decoder(v) for k, v in t.items() if fonctions.role_actif(k)) if c[0]]
 
 
 def ecrire_theme(oui):
@@ -591,10 +593,17 @@ class EnJeu:
         """24/11 : crochet clavier qui cache au jeu les touches des raccourcis (seulement si la case est cochée,
         si je suis l'appli qui répond et si le jeu est au 1er plan)"""
         import bloque_touches
-        b = bloque_touches.demarrer(lambda: self.codes if (self.bloquer and self.en_service) else [],
+        b = bloque_touches.demarrer(lambda: self.codes_vivants() if (self.bloquer and self.en_service) else [],
                                     lambda: self.pid)
         if b.erreur:
             self.log(f'bloque_touches : {b.erreur}')
+
+    def codes_vivants(self):
+        """07/12 : touches à cacher, recalculées (1 fois / s) si les fonctions cochées changent dans ⚙"""
+        if time.time() - getattr(self, 'codes_t', 0) > 1:
+            self.codes_t = time.time()
+            self.codes = raccourcis_codes(self.t)
+        return self.codes
 
     def en_cours(self):
         """26/11 : un plan, une zone, une copie du cadre ou un coffre pris attend une touche dans CETTE appli"""
@@ -664,6 +673,10 @@ class EnJeu:
                   f"{self.t['touche_masquer']} masquer · {self.t['touche_annuler']} annuler", 5000)
 
     def touche(self, nom):
+        import fonctions
+        if not fonctions.role_actif(nom):                  # 07/12 : fonction décochée -> raccourci sans effet
+            self.appuyees.discard(nom)
+            return False
         bas = mj_.touche_bas(self.t.get(nom, ''))          # « F8 », « MAJ+A », « CTRL+MAJ+5 »…
         if bas and nom not in self.appuyees:
             self.appuyees.add(nom)
@@ -1433,7 +1446,10 @@ class EnJeu:
         def travail():
             import inventaire
             v, p, cam = self.lire_visee()
-            liste = [c for c in self.coffres_connus() if c.get('pos_m')]
+            import fonctions
+            # 07/12 : « Déplacer un coffre » décoché -> Maj + X ne prend que des coins de zone
+            liste = ([c for c in self.coffres_connus() if c.get('pos_m')]
+                     if fonctions.active('coffre_deplacer') else [])
             c = self.coffre_vise(liste, p, cam)
             if c is None:
                 # 25/11 : pas un coffre visé -> 1er coin d'une zone sans bloc (2e appui : coin opposé)

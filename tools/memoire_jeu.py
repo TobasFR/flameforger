@@ -210,8 +210,27 @@ def trouver_camera(p, log=print):
     return res
 
 
-def lire_camera(p, adr):
-    """{'pos', 'droite', 'haut', 'regard', 'p00', 'p11'} ou None si l'adresse n'est plus une caméra"""
+_camera_bonne = {}
+GARDE = 1.0           # s : une lecture ratée rend la dernière bonne pendant ce temps
+
+
+def lire_camera(p, adr, garde=GARDE):
+    """{'pos', 'droite', 'haut', 'regard', 'p00', 'p11'} ou None si l'adresse n'est plus une caméra.
+    07/12 (demande : « le carré bleu n'est pas encore totalement stable avec celui du jeu ») : caméra en mouvement,
+    ~30 % des lectures trouvent à cette adresse une AUTRE structure (zone réutilisée par le jeu d'une image à
+    l'autre ; relire aussitôt n'y change rien) : le fantôme perdait sa caméra et sautait. Lecture ratée -> la
+    dernière bonne si elle a moins de `garde` s ; None seulement si ça dure (vraiment plus une caméra)."""
+    c = _lire_camera(p, adr)
+    cle = (getattr(p, 'pid', None), adr)
+    t = time.time()
+    if c is not None:
+        _camera_bonne[cle] = (t, c)
+        return c
+    d = _camera_bonne.get(cle)
+    return d[1] if d and t - d[0] < garde else None
+
+
+def _lire_camera(p, adr):
     b = p.lire(adr, 192) or p.lire(adr, 128)
     if not b or len(b) < 128:
         return None

@@ -33,7 +33,7 @@ FICHIERS_UI = ('compagnon', 'en_jeu', 'moteur', 'fenetre_inventaire', 'fantome',
                'menu_jeu', 'menage', 'fabrication_en_jeu', 'ressources', 'regrouper', 'niveaux',
                'vers_flameforger', 'memoire_jeu', 'theme_enshrouded', 'aide_touches', 'carte_base', 'inventaire',
                'plans', 'version_jeu', 'batir', 'vue3d', 'fantome_rendu', 'vers_shroudforge', 'capture_directe', 'maj_icones', 'fenetre_coffres',
-               'suivis_en_jeu', 'stock_direct', 'installation_mod')
+               'suivis_en_jeu', 'stock_direct', 'installation_mod', 'fonctions')
 
 _langue = None
 _table = {}

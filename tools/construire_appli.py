@@ -80,11 +80,11 @@ TOOLS_EXCLUS = ['__pycache__', '*.pyc', '*.bak', '*.avant', '*.tmp', 'lancer_tes
 # 30/11 : scripts que l'appli n'utilise jamais (graphe des imports depuis compagnon.py) : hors de l'appli publiée.
 # OUTILS_DEV : essais / décodage des sauvegardes, ni dans le zip ni dans le dépôt GitHub.
 OUTILS_DEV = ['capture.py', 'analyse_*.py', 'essai_*.py', 'diff_zones.py', 'paires_v5_v6.py', 'memoire_case.py',
-              'planche_materiaux.py', 'retirer_objets_collage.py', 'preparer_depot.py']
+              'planche_materiaux.py', 'retirer_objets_collage.py', 'preparer_depot.py', 'diag_visee.py', 'verif_carre_bleu.py']
 # OUTILS_MAINTENANCE : fabriquer l'appli / refaire les données du mod après une mise à jour du jeu : dépôt seulement
 OUTILS_MAINTENANCE = ['construire_appli.py', 'contrat_ecs.py', 'recettes_objets.py', 'maj_profil.py',
                       'valeurs_deplacees.py', 'verifier_profil_jeu.py', 'mesurer_curseur.py', 'maj_jeu.py']
-VERSION = '1.0.3'                 # 06/12 : fantôme sur la visée du jeu (case + triangles), retrouvée seule après une MAJ
+VERSION = '1.0.4'                 # 07/12 : carré bleu = aperçu du jeu, overlay Steam, fonctions choisies
 # 01/12 mod classique : flameforger\LISEZ-MOI.txt
 LISEZ_MOI = r"""Flameforger
 

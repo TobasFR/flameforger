@@ -14,8 +14,11 @@ import struct
 import time
 from ctypes import wintypes
 
-k32 = ctypes.windll.kernel32
-ps = ctypes.windll.psapi
+# 07/12 : copies PRIVÉES de kernel32 / psapi. ctypes.windll.kernel32 est partagé par tout le processus : dans le
+# compagnon, vue_integree.py et memoire_jeu.py y posent d'autres argtypes (Process32FirstW, ReadProcessMemory) ->
+# ArgumentError avalée -> « overlay fermé » -> raccourcis actifs pendant Maj + Tab (retour le joueur, Maj+1 au menu).
+k32 = ctypes.WinDLL('kernel32')
+ps = ctypes.WinDLL('psapi')
 k32.OpenProcess.restype = wintypes.HANDLE
 k32.ReadProcessMemory.argtypes = [wintypes.HANDLE, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t,
                                   ctypes.POINTER(ctypes.c_size_t)]
@@ -35,6 +38,9 @@ class PROCESSENTRY32W(ctypes.Structure):
                 ('th32DefaultHeapID', ctypes.c_size_t), ('th32ModuleID', wintypes.DWORD),
                 ('cntThreads', wintypes.DWORD), ('th32ParentProcessID', wintypes.DWORD),
                 ('pcPriClassBase', ctypes.c_long), ('dwFlags', wintypes.DWORD), ('szExeFile', ctypes.c_wchar * 260)]
+
+
+k32.Process32FirstW.argtypes = k32.Process32NextW.argtypes = [wintypes.HANDLE, ctypes.POINTER(PROCESSENTRY32W)]
 
 
 def analyser(rva_export, code_export, rva_f, code_f):

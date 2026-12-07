@@ -27,8 +27,12 @@ Pas copié : compagnon\\ (réglages et mondes de l'utilisateur), kfc\\ (fichiers
 Raccourcis\\, docs\\, sauvegardes. Données tirées du jeu (tools\\data : icônes, modèles 3D, noms, recettes…) : PAS
 copiées par défaut (on ne peut pas les distribuer ; à extraire au 1er lancement, étape suivante) ; --avec-donnees-jeu
 les copie (essais sur ce PC seulement, jamais pour publier).
-Usage : py tools/construire_appli.py [--avec-donnees-jeu] [--sortie DOSSIER] [--zip]
---zip : écrit aussi dist/Flameforger-<VERSION>.zip (à publier ; refusé avec --avec-donnees-jeu)
+Usage : py tools/construire_appli.py [--avec-donnees-jeu] [--sortie DOSSIER] [--zip] [--nexus]
+--zip : écrit aussi dist/github/Flameforger-<VERSION>.zip (à publier ; refusé avec --avec-donnees-jeu)
+--nexus : 07/12 (demande : « sur Nexus, seulement ce qu'il faut pour pas qu'il soit bloqué ; sur GitHub on laisse le
+  fichier classique ») ÉDITION NEXUS dans dist/Flameforger-nexus (+ dist/nexus/Flameforger-<VERSION>-nexus.zip avec --zip) :
+  comme ShroudForge (accepté sur Nexus) -> AUCUNE archive imbriquée (source de kfc-parser en DOSSIER), AUCUN script
+  (.bat / .ps1 : pas d'installateur, on extrait dans le dossier du jeu ; fonctions choisies par le bouton Fonctions)
 """
 import fnmatch
 import os
@@ -84,7 +88,7 @@ OUTILS_DEV = ['capture.py', 'analyse_*.py', 'essai_*.py', 'diff_zones.py', 'pair
 # OUTILS_MAINTENANCE : fabriquer l'appli / refaire les données du mod après une mise à jour du jeu : dépôt seulement
 OUTILS_MAINTENANCE = ['construire_appli.py', 'contrat_ecs.py', 'recettes_objets.py', 'maj_profil.py',
                       'valeurs_deplacees.py', 'verifier_profil_jeu.py', 'mesurer_curseur.py', 'maj_jeu.py']
-VERSION = '1.0.5'                 # 07/12 : 7 plans d'exemple simples en anglais (au lieu des plans)
+VERSION = '1.0.6'                 # 07/12 : raccourcis ignorés pour de bon pendant l'overlay Steam (Maj + Tab) + édition Nexus
 # 01/12 mod classique : flameforger\LISEZ-MOI.txt
 LISEZ_MOI = r"""Flameforger
 
@@ -108,6 +112,29 @@ Documents\Flameforger - plans). Or: delete winmm.dll and the flameforger folder 
 Another mod loader using winmm.dll (ShroudForge) is set aside by the installer, not deleted
 (flameforger-anciens-mods folder), and put back by the uninstaller.
 """
+# 07/12 édition Nexus : pas d'installateur (aucun script dans le zip)
+LISEZ_MOI_NEXUS = r"""Flameforger
+
+INSTALLATION (jeu fermé) : décompresse le zip DANS le dossier du jeu (celui qui contient enshrouded.exe ; Steam :
+clic droit sur Enshrouded > Gérer > Parcourir les fichiers locaux), en remplaçant les fichiers. Lance le jeu : le
+menu Flameforger démarre tout seul. Premier lancement : préparation des données du jeu (environ une minute, ~1 Go
+dans flameforger\app). Choix des fonctions (mémoire) : bouton « Fonctions » à côté des Paramètres.
+MISE À JOUR : même chose avec la nouvelle version (jeu fermé). Tes réglages et tes plans sont gardés.
+DÉSINSTALLATION (jeu fermé) : copie d'abord tes plans (flameforger\app\compagnon\plans) si tu veux les garder,
+puis supprime winmm.dll et le dossier flameforger du dossier du jeu.
+Ne peut pas tourner en même temps qu'un autre chargeur de mods qui utilise winmm.dll (ShroudForge) : retire-le avant.
+
+INSTALL (game closed): extract the zip INTO the game folder (the one with enshrouded.exe; Steam: right-click
+Enshrouded > Manage > Browse local files), replacing files. Start the game: the Flameforger menu starts by itself.
+First launch: game data preparation (about a minute, ~1 GB in flameforger\app). Choose the features (memory):
+"Features" button next to Settings.
+UPDATE: same with the new version (game closed). Your settings and blueprints are kept.
+UNINSTALL (game closed): first copy your blueprints (flameforger\app\compagnon\plans) if you want to keep them,
+then delete winmm.dll and the flameforger folder from the game folder.
+Cannot run together with another mod loader that uses winmm.dll (ShroudForge): remove it first.
+"""
+# extensions refusées dans l'édition Nexus (scripts, archives) : contrôle final
+NEXUS_INTERDITS = ('.bat', '.cmd', '.ps1', '.vbs', '.zip', '.7z', '.rar', '.gz', '.msi')
 # 01/12 (demande : « quelque chose qui aille direct se mettre au bon endroit ») : installateur dans le zip
 INSTALLATEUR = os.path.join(RACINE, 'tools', 'installateur')
 
@@ -143,10 +170,14 @@ def copier_python(dest, log=print):
     log(f'Python {sys.version.split()[0]} copié depuis {base}')
 
 
-def archiver(sortie, log=print):
+def archiver(sortie, log=print, suffixe=''):
     """dist/Flameforger-<version>.zip (01/12 : winmm.dll + flameforger\\ à la racine) ; renvoie son chemin"""
     import zipfile
-    z = os.path.join(os.path.dirname(sortie), f'Flameforger-{VERSION}.zip')
+    # 07/12 (demande : « range correctement les zip ») : dist/github/ (zip complet, Release GitHub) et dist/nexus/
+    # (édition Nexus) ; anciennes versions à la main dans dist/github/anciennes
+    rang = os.path.join(os.path.dirname(sortie), 'nexus' if suffixe == '-nexus' else 'github')
+    os.makedirs(rang, exist_ok=True)
+    z = os.path.join(rang, f'Flameforger-{VERSION}{suffixe}.zip')
     if os.path.exists(z):
         os.remove(z)
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as a:
@@ -242,7 +273,7 @@ def copier_plans_exemples(app, log=print):
     log(f'Plans d\'exemple : {", ".join(PLANS_EXEMPLES)} ({n} fichiers)')
 
 
-def construire(sortie=SORTIE, avec_donnees_jeu=False, log=print):
+def construire(sortie=SORTIE, avec_donnees_jeu=False, log=print, nexus=False):
     """construit le contenu du dossier du jeu (mod classique) dans `sortie` ; renvoie `sortie`"""
     t0 = time.time()
     if os.path.isdir(sortie):
@@ -261,20 +292,27 @@ def construire(sortie=SORTIE, avec_donnees_jeu=False, log=print):
     os.makedirs(kp)
     shutil.copy2(KFC_PARSER, os.path.join(kp, 'kfc-parser.exe'))
     shutil.copy2(KFC_PARSER_LICENCE, os.path.join(kp, 'LICENSE.txt'))
-    shutil.copy2(KFC_PARSER_SOURCE, kp)                     # source complet du même 0.2.0 (GPL)
+    if nexus:                                               # source complet du même 0.2.0 (GPL), en DOSSIER
+        import zipfile
+        zipfile.ZipFile(KFC_PARSER_SOURCE).extractall(os.path.join(kp, 'source'))
+        origine = KFC_PARSER_ORIGINE.replace('kfc-parser-0.2.0-source.zip (here)', 'folder source (here)')
+    else:
+        shutil.copy2(KFC_PARSER_SOURCE, kp)                 # source complet du même 0.2.0 (GPL)
+        origine = KFC_PARSER_ORIGINE
     with open(os.path.join(kp, 'LISEZ-MOI.txt'), 'w', encoding='utf-8', newline='\r\n') as x:
-        x.write(KFC_PARSER_ORIGINE)
+        x.write(origine)
     with open(os.path.join(sortie, 'flameforger', 'LISEZ-MOI.txt'), 'w', encoding='utf-8', newline='\r\n') as x:
-        x.write(LISEZ_MOI)
+        x.write(LISEZ_MOI_NEXUS if nexus else LISEZ_MOI)
     # installateur : script + textes dans flameforger\installation, deux .bat à la racine (fins de ligne Windows)
-    inst = os.path.join(sortie, 'flameforger', 'installation')
-    os.makedirs(inst)
-    for f in ('installer.ps1', 'textes.json'):
-        shutil.copy2(os.path.join(INSTALLATEUR, f), inst)
-    for f in ('Installer Flameforger.bat', 'Desinstaller Flameforger.bat'):
-        t = open(os.path.join(INSTALLATEUR, f), encoding='ascii').read()
-        with open(os.path.join(sortie, f), 'w', encoding='ascii', newline='\r\n') as x:
-            x.write(t)
+    if not nexus:
+        inst = os.path.join(sortie, 'flameforger', 'installation')
+        os.makedirs(inst)
+        for f in ('installer.ps1', 'textes.json'):
+            shutil.copy2(os.path.join(INSTALLATEUR, f), inst)
+        for f in ('Installer Flameforger.bat', 'Desinstaller Flameforger.bat'):
+            t = open(os.path.join(INSTALLATEUR, f), encoding='ascii').read()
+            with open(os.path.join(sortie, f), 'w', encoding='ascii', newline='\r\n') as x:
+                x.write(t)
     # 01/12 (vérification avant publication) : licence de Flameforger + liste des tiers aussi dans le zip (avant :
     # seulement dans le dépôt GitHub) ; mêmes textes que le dépôt
     import preparer_depot
@@ -284,6 +322,12 @@ def construire(sortie=SORTIE, avec_donnees_jeu=False, log=print):
             x.write(texte)
     copier_plans_exemples(app, log)
     remplacer_prenom(sortie, log=log)                     # pseudo d'auteur dans la copie publiée
+    if nexus:                                               # aucun script ni archive (ex. fetch_macholib.bat de Python)
+        for d, _, fs in os.walk(sortie):
+            for f in fs:
+                if f.lower().endswith(NEXUS_INTERDITS):
+                    os.remove(os.path.join(d, f))
+                    log(f'Édition Nexus : retiré {os.path.relpath(os.path.join(d, f), sortie)}')
     if avec_donnees_jeu:
         log('⚠ DONNÉES DU JEU COPIÉES (--avec-donnees-jeu) : essai sur ce PC seulement, NE PAS PUBLIER')
     log(f'Appli autonome : {sortie} ({taille(sortie) / 1e6:.0f} Mo, {time.time() - t0:.0f} s)')
@@ -292,9 +336,10 @@ def construire(sortie=SORTIE, avec_donnees_jeu=False, log=print):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    s = a[a.index('--sortie') + 1] if '--sortie' in a else SORTIE
-    d = construire(s, '--avec-donnees-jeu' in a)
+    nx = '--nexus' in a
+    s = a[a.index('--sortie') + 1] if '--sortie' in a else (SORTIE + '-nexus' if nx else SORTIE)
+    d = construire(s, '--avec-donnees-jeu' in a, nexus=nx)
     if '--zip' in a:
         if '--avec-donnees-jeu' in a:
             sys.exit("refus : pas d'archive avec les données du jeu (on ne peut pas les distribuer)")
-        archiver(d)
+        archiver(d, suffixe='-nexus' if nx else '')

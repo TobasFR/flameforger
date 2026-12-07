@@ -1,7 +1,9 @@
-[center][size=4][b]DOWNLOAD[/b][/size]
-Nexus is still reviewing the file (quarantine), so for now Flameforger is downloaded from GitHub:
+[center][size=4][b]DOWNLOAD - two ways[/b][/size]
+[b]From Nexus[/b] ([b]Files[/b] tab): extract the archive [b]into the game folder[/b] (see Installation below).
+[b]Faster: from GitHub[/b], with an installer that finds the game folder for you:
 [size=4][b][url=https://github.com/TobasFR/flameforger/releases/latest]Download Flameforger on GitHub[/url][/b][/size]
-Unzip, then double-click "Installer Flameforger". Same file, same content, source code included.[/center]
+Unzip, then double-click "Installer Flameforger". Same mod, source code included.
+[i]If the Nexus file is still under review, use the GitHub download.[/i][/center]
 [line]
 
 [center][size=6][b]FLAMEFORGER[/b][/size]
@@ -42,6 +44,7 @@ Copy a house and paste it somewhere else. Move a whole workshop with all its che
 [size=4][b]Blueprints[/b][/size]
 [list]
 [*]Save any build as a blueprint file ([b].ecplan[/b]) and share it.
+[*][b]Starter pack[/b]: 7 simple example blueprints to start with - Starter Cabin, Stone House, Farm Field, Market Stall, Watchtower, Wall with Gate, Open Workshop - all buildable from the beginning of the game.
 [*]Categories with icons, rename chests inside a blueprint, change the [b]materials[/b] of a blueprint.
 [*][b]Import[/b] a friend's blueprint, or a [b]MagicaVoxel .vox[/b] model (palettes provided: one colour = one game material).
 [*][b]3D view[/b] of the blueprint, with the real models and textures of the game.
@@ -99,21 +102,31 @@ Copy a house and paste it somewhere else. Move a whole workshop with all its che
 
 [size=5][b]Installation[/b][/size]
 
+[size=4][b]From Nexus[/b][/size]
 [list=1]
 [*][b]Close Enshrouded.[/b]
-[*]Download the archive, extract it anywhere and double-click [b]Installer Flameforger[/b]: it finds the game folder by itself (Steam, any library) and copies the mod next to the game. A small window first lets you choose the features you want (all checked by default; the RAM cost is shown for each). If another mod loader using [i]winmm.dll[/i] (ShroudForge) is there, it is set aside, not deleted.
-Manual install also works: extract the archive [b]into the game folder[/b] (the one that contains [i]enshrouded.exe[/i]; in Steam: right-click Enshrouded > Manage > Browse local files).
+[*]Download the file from the [b]Files[/b] tab.
+[*]Open the game folder: in Steam, right-click Enshrouded > Manage > Browse local files (the folder that contains [i]enshrouded.exe[/i]).
+[*]Extract the archive [b]into that folder[/b], replacing files. You should now see [i]winmm.dll[/i] and a [i]flameforger[/i] folder next to [i]enshrouded.exe[/i].
 [*]Start Enshrouded: the Flameforger menu starts by itself. On the first launch it reads what it needs from your own game files (icons, names, recipes): about a minute, only once.
-[*]Load your world and press [b]F10[/b].
+[*]Load your world and press [b]F10[/b]. All features are on; to save memory, uncheck the ones you don't need with the [b]Features[/b] button next to Settings.
+[/list]
+If another mod loader using [i]winmm.dll[/i] (ShroudForge) is installed, remove it first.
+
+[size=4][b]Faster: from GitHub, with the installer[/b][/size]
+[list=1]
+[*][b]Close Enshrouded.[/b]
+[*][url=https://github.com/TobasFR/flameforger/releases/latest]Download the zip on GitHub[/url], extract it anywhere and double-click [b]Installer Flameforger[/b]: it finds the game folder by itself (Steam, any library) and copies the mod next to the game. A small window first lets you choose the features you want (the RAM cost is shown for each). Another mod loader using [i]winmm.dll[/i] (ShroudForge) is set aside, not deleted.
+[*]Start Enshrouded, load your world and press [b]F10[/b].
 [/list]
 
 Nothing else to install: Python is included, and the 3D view uses Microsoft Edge, which is part of Windows.
-[b]Update[/b]: game closed, same as installing (double-click [b]Installer Flameforger[/b] of the new version). Your settings, blueprints and chosen features are kept.
+[b]Update[/b]: game closed, same as installing, with the new version (extract into the game folder again, or double-click [b]Installer Flameforger[/b] of the new GitHub version). Your settings, blueprints and chosen features are kept.
 Play the game in [b]windowed or borderless[/b] mode so the ghost and the lists can be drawn on top of it.
 
 [size=5][b]Uninstall[/b][/size]
 
-Close the game, then double-click [b]Desinstaller Flameforger[/b]: your blueprints are first copied to [i]Documents\Flameforger - plans[/i], the mod goes to the Recycle Bin, and a mod loader set aside at install is put back. Or delete [i]winmm.dll[/i] and the [i]flameforger[/i] folder from the game folder by hand. Your worlds are not touched.
+Close the game. Copy your blueprints first if you want to keep them ([i]flameforger\app\compagnon\plans[/i]), then delete [i]winmm.dll[/i] and the [i]flameforger[/i] folder from the game folder. With the GitHub version you can instead double-click [b]Desinstaller Flameforger[/b]: it copies your blueprints to [i]Documents\Flameforger - plans[/i], sends the mod to the Recycle Bin and puts back a mod loader set aside at install. Your worlds are not touched.
 
 [line]
 
@@ -174,6 +187,7 @@ Flameforger est un compagnon de construction et de gestion de base pour Enshroud
 
 [list]
 [*][b]Copier, coller, déplacer[/b] des constructions (blocs, meubles, coffres avec leur contenu, toits), avec [b]Annuler[/b]. Aperçu en [b]fantôme[/b] transparent qui suit la visée, à tourner, figer ou masquer.
+[*][b]7 plans d'exemple[/b] simples pour commencer (cabane, maison, champ, étal, tour de guet, mur avec portail, atelier).
 [*][b]Plans[/b] (.ecplan) à garder et partager, import MagicaVoxel, vue 3D réaliste, changement de matériaux, liste des [b]ressources[/b] comparée à tes coffres, [b]construction avec une IA[/b] d'après une photo ou une description, à ton niveau.
 [*][b]Coffres et ateliers[/b] : prendre / poser un coffre ou un atelier avec son contenu, [b]objets suivis[/b] en direct par base, [b]recherche[/b] d'un objet avec carte de la base, [b]regroupement[/b] des coffres en jeu.
 [*][b]Liste de fabrication[/b] par-dessus le jeu.
@@ -181,7 +195,8 @@ Flameforger est un compagnon de construction et de gestion de base pour Enshroud
 [*][b]Fonctions au choix[/b] : à l'installation ou avec le bouton [b]Fonctions[/b] à côté des Paramètres. Une fonction décochée n'est jamais lancée et ne prend pas de mémoire (coût moyen affiché pour chacune) : pratique sur les petits PC.
 [/list]
 
-[b]Installation[/b] : jeu fermé, extraire l'archive n'importe où et double-cliquer sur « Installer Flameforger » (il trouve tout seul le dossier du jeu et te laisse choisir les fonctions ; ou extraire l'archive DANS le dossier du jeu), lancer le jeu (le menu Flameforger démarre tout seul) et appuyer sur F10. Jouer en fenêtré ou plein écran fenêtré.
+[b]Installation depuis Nexus[/b] : jeu fermé, télécharger le fichier de l'onglet Files et l'extraire DANS le dossier du jeu (Steam : clic droit sur Enshrouded > Gérer > Parcourir les fichiers locaux) ; winmm.dll et le dossier flameforger doivent être à côté de enshrouded.exe. Lancer le jeu (le menu Flameforger démarre tout seul) et appuyer sur F10. Jouer en fenêtré ou plein écran fenêtré.
+[b]Plus rapide, depuis GitHub[/b] : [url=https://github.com/TobasFR/flameforger/releases/latest]télécharger le zip sur GitHub[/url], l'extraire n'importe où et double-cliquer sur « Installer Flameforger » : il trouve tout seul le dossier du jeu et te laisse choisir les fonctions.
 
 [b]Licence[/b] : le code est public pour que chacun puisse vérifier ce que fait le mod, mais Flameforger n'est [b]pas libre[/b] (tous droits réservés depuis la version qui suit la 1.0.0) : ne pas le republier, le copier, le modifier ni le réutiliser sans me demander.
 

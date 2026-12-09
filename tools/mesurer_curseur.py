@@ -13,6 +13,7 @@ import glob
 import json
 import os
 import sys
+import time
 
 import memoire_curseur as mc
 import memoire_jeu as mj
@@ -21,7 +22,7 @@ import version_jeu
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def ecrire(ecart, case=None, triangles=None):
+def ecrire(ecart, case=None, triangles=None, pointeur=None):
     e = version_jeu.etat()
     if not e['connu']:
         print('profil de cet exe introuvable : rien écrit')
@@ -38,8 +39,10 @@ def ecrire(ecart, case=None, triangles=None):
             if not isinstance(p, dict) or str((p.get('image') or {}).get('sha256', '')).lower() != e['sha']:
                 continue
             g = {'cursorFromCamera': int(ecart)}
-            if case is not None:
+            if case is not None and abs(case) <= 64 << 20:     # 09/12 : un écart géant change à chaque partie
                 g['aimCellFromCamera'] = int(case)
+            if pointeur:
+                g['aimCellPointerFromCamera'] = [int(x) for x in pointeur]
             if triangles is not None:
                 g['aimTrianglesFromCamera'] = [int(x) for x in triangles]
             p['flameforgerGhostLayout'] = g
@@ -60,20 +63,27 @@ def main():
         print('caméra introuvable (monde chargé ?)')
         return 1
     case, tri = mc.ecarts_case()
-    v = mc._case(p, a + case)
+    ptr = mc.pointeur_case()
+    # 09/12 : une seule lecture ratée (~7 %, zone réutilisée par le jeu) faisait croire l'écart perdu -> 25 essais
+    for _ in range(25):
+        v = mc._case(p, mc.adr_case(p, a))
+        if v is not None:
+            break
+        time.sleep(0.04)
     if v is not None:
-        print(f'case visée : écart {hex(case)} : BON')
+        print(f'case visée : écart {hex(case)}, pointeur {[hex(x) for x in ptr] if ptr else None} : BON')
     else:
         print(f'case visée : écart {hex(case)} illisible -> recherche par la forme')
         case = mc.chercher_case(p, a)
-        v = mc._case(p, a + case) if case is not None else None
+        ptr = mc.pointeur_case()
+        v = mc._case(p, mc.adr_case(p, a)) if case is not None else None
     if v is not None:
         t = mc.chercher_triangles(p, a, v, log=print)
         tri = t if t is not None else tri
         if t is None:
             print('liste de triangles introuvable : le fantôme prendra la face de la case')
         if '--ecrire' in sys.argv:
-            ecrire(mc.ecart_camera(), case, tri)
+            ecrire(mc.ecart_camera(), case, tri, ptr)
         return 0
     actuel = mc.ecart_camera()
     if mc.lire_curseur(p, a + actuel) is not None:

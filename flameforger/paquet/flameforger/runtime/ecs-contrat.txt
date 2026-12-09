@@ -195,6 +195,7 @@ keen::ecs::ClientInteractionOffer	12
 keen::ecs::ClientInteractionQuery	8
 keen::ecs::ClientLineOfSightState	1
 keen::ecs::ClientLocomotion	112
+keen::ecs::ClientLogicLauncher	40
 keen::ecs::ClientNoBuildZone	8
 keen::ecs::ClientNpcBed	4
 keen::ecs::ClientOnlyPlayerDigitalInput	16

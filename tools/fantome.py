@@ -782,6 +782,7 @@ class Fantome:
             self.curs_rep = None
             mc.ecart_camera(recharger=True)
             mc.ecarts_case(recharger=True)
+            mc.pointeur_case(recharger=True)
             self.curs_ko = now
             return
         if not self.curs_ko:
@@ -843,7 +844,7 @@ class Fantome:
             if (getattr(mc, 'source', None) == 'ancien' and isinstance(self.adr, int)
                     and time.time() - getattr(self, 'case_verif', 0) > 2):
                 self.case_verif = time.time()
-                a_case = self.adr + mc.ecarts_case()[0]
+                a_case = mc.adr_case(self.proc, self.adr)
                 if a_case != self.curs_adr and mc._case(self.proc, a_case) is not None:
                     self.curs_adr = a_case
                     r = brut = mc.lire_point(self.proc, a_case)

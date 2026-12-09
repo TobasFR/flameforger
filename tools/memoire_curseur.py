@@ -177,6 +177,70 @@ def ecarts_case(recharger=False):
     return _appris_case
 
 
+# 09/12 (jeu 27234833) : la case visée n'est plus près de la caméra (caméra + 0x5200 = autre chose) mais dans la
+# grande réserve du jeu (0x300…) ; un POINTEUR près de la caméra y mène : [caméra − 0x1db0] + 0x910. Rangé comme
+# (écart du pointeur à la caméra, écart pointé -> case) : appris > profil (aimCellPointerFromCamera) ; sans pointeur
+# connu, ancien écart fixe (ecarts_case()[0]).
+_appris_ptr = None
+_cam_de = {}                  # adresse de case -> adresse de caméra (lire_case retrouve la caméra)
+
+
+def pointeur_case(recharger=False):
+    """(écart caméra -> pointeur, écart pointé -> case) ou None"""
+    global _appris_ptr
+    if _appris_ptr is None or recharger:
+        r = None
+        try:
+            import version_jeu
+            g = (version_jeu.profil_actif() or {}).get('flameforgerGhostLayout') or {}
+            v = g.get('aimCellPointerFromCamera')
+            if isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) for x in v):
+                r = tuple(v)
+        except Exception:
+            pass
+        e = _lire_appris().get(_sha_jeu() or '-')
+        if isinstance(e, dict) and isinstance(e.get('case_ptr'), list) and len(e['case_ptr']) == 2:
+            r = tuple(int(x) for x in e['case_ptr'])
+        _appris_ptr = r or False
+    return _appris_ptr or None
+
+
+def adr_case(p, a):
+    """adresse de la case visée du jeu pour la caméra a (par le pointeur s'il est connu, sinon écart fixe)"""
+    if a is None:
+        return None
+    ptr = pointeur_case()
+    if ptr:
+        b = p.lire(a + ptr[0], 8)
+        q = int.from_bytes(b, 'little') if b and len(b) == 8 else 0
+        if 0x10000 < q < 1 << 47:
+            r = q + ptr[1]
+            if len(_cam_de) > 64:
+                _cam_de.clear()
+            _cam_de[r] = a
+            return r
+    return a + ecarts_case()[0]
+
+
+def chercher_pointeur(p, a, adr, rayon=0x10000, recul=0x10000):
+    """pointeur près de la caméra (± rayon) vers le début de la structure de la case (adr − recul .. adr) : le plus
+    proche de la caméra ; appris pour cet exe. -> (écart caméra -> pointeur, écart pointé -> case) ou None"""
+    res = []
+    for d in range(-rayon, rayon, 0x1000):
+        b = p.lire(a + d, 0x1000)
+        if not b or len(b) < 8:
+            continue
+        q = np.frombuffer(b[:len(b) // 8 * 8], np.uint64)
+        for k in np.flatnonzero((q >= np.uint64(adr - recul)) & (q <= np.uint64(adr))):
+            res.append((d + 8 * int(k), adr - int(q[k])))
+    if not res:
+        return None
+    po, o2 = min(res, key=lambda x: (abs(x[0]), x[1]))
+    _ecrire_appris(case_ptr=[int(po), int(o2)])
+    pointeur_case(recharger=True)
+    return po, o2
+
+
 def _forme_case(f):
     """f (8 floats) a la forme [x, y, z, z', 1, 1, 1, 1], x, y, z = coin de case + 0,1 -> voxels, sinon None"""
     r = _forme_case_detail(f)
@@ -313,7 +377,7 @@ def lire_case(p, adr):
     if r is None:
         return None
     v, forme = r
-    H, n = _face(p, adr - ecarts_case()[0], v)
+    H, n = _face(p, _cam_de.get(adr, adr - ecarts_case()[0]), v)
     # 07/12 (demande : « le carré bleu n'est pas encore totalement stable avec le carré bleu du jeu », vérifié en jeu
     # par Claude, bloc de mur et bloc de terrain) : 2e forme = coin d'origine de la case TOUCHÉE (comme la 1re) ;
     # l'aperçu du jeu est la case voisine selon la face. La case reste CELLE DU JEU : notre rayon (centre de l'écran)
@@ -338,7 +402,10 @@ def chercher_case(p, a, log=print, loin=64 << 20):
         return None
     C, F = np.asarray(cam['pos'], dtype=float), np.asarray(cam['regard'], dtype=float)
     t0 = time.time()
-    for complet in (False, True):
+    # 09/12 (jeu 27234833) : ~7 % des lectures de la case tombent sur autre chose (zone réutilisée) ; une recherche
+    # proche ratée partait dans toute la mémoire et y trouvait une COPIE lointaine (écart géant, faux à la partie
+    # suivante) -> la recherche proche est refaite 3 fois avant la grande
+    for complet in (False, False, False, True):
         res = []
         for base, taille in p.regions():
             if not complet and (base + taille < a - loin or base > a + loin):
@@ -367,6 +434,10 @@ def chercher_case(p, a, log=print, loin=64 << 20):
             log(f'  case visée : écart {hex(e)} ({len(res)} trouvée(s), {time.time() - t0:.0f} s)')
             _ecrire_appris(case=int(e))
             ecarts_case(recharger=True)
+            # 09/12 : loin de la caméra (autre zone mémoire, écart différent à chaque partie) -> pointeur
+            if abs(e) > loin:
+                ptr = chercher_pointeur(p, a, a + e)
+                log(f'  pointeur vers la case : {[hex(x) for x in ptr]}' if ptr else '  pointeur vers la case : aucun')
             return e
     log(f'  case visée introuvable ({time.time() - t0:.0f} s)')
     return None
@@ -376,7 +447,7 @@ def chercher_triangles(p, a, v=None, rayon=4 << 20, log=lambda m: None):
     """fenêtre (écart à la caméra, taille) de la liste de triangles autour de la visée : triangles à < 1 m de la case
     touchée v, cherchés à ± 4 Mo de la caméra ; appris pour cet exe. -> (écart, taille) ou None"""
     if v is None:
-        v = _case(p, a + ecarts_case()[0])
+        v = _case(p, adr_case(p, a))
         if v is None:
             return None
     c = (v + 0.5) / 2
@@ -577,7 +648,7 @@ def reparer(pid, adr_cam, log=print):
         # du joueur : il suffit de regarder un sol / un mur proche)
         e = chercher_case(p, adr_cam, log=log)
         if e is not None:
-            v = _case(p, adr_cam + e)
+            v = _case(p, adr_case(p, adr_cam))
             if chercher_triangles(p, adr_cam, v, log=log) is None:
                 log('liste de triangles introuvable (le fantôme prendra la face de la case)')
             return 0
@@ -599,13 +670,13 @@ def curseur(p, adr_cam, arret=None, log=print, complet=True):
     sinon retrouvée (forme + visée)"""
     if adr_cam is None:
         return None
-    e = ecarts_case()[0]
     # 06/12 : visée du jeu en case (jeu ≥ 27093864). 07/12 : ~1 lecture sur 5 tombe sur une autre structure (zone
     # réutilisée par le jeu) -> plusieurs essais AVANT l'ancienne adresse (sinon le fantôme s'y accrochait et suivait
-    # une visée approchée, une case à côté de l'aperçu du jeu)
+    # une visée approchée, une case à côté de l'aperçu du jeu). 09/12 : par le pointeur s'il est connu (adr_case)
     for _ in range(12):
-        if _case(p, adr_cam + e) is not None:
-            return adr_cam + e
+        ac = adr_case(p, adr_cam)
+        if _case(p, ac) is not None:
+            return ac
         time.sleep(0.002)
     for _ in range(25 if complet else 3):        # la structure est parfois en cours d'écriture (~1 lecture sur 25)
         if (lire_curseur if complet else lire_point)(p, adr_cam + ecart_camera()) is not None:

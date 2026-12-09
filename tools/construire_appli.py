@@ -88,7 +88,7 @@ OUTILS_DEV = ['capture.py', 'analyse_*.py', 'essai_*.py', 'diff_zones.py', 'pair
 # OUTILS_MAINTENANCE : fabriquer l'appli / refaire les données du mod après une mise à jour du jeu : dépôt seulement
 OUTILS_MAINTENANCE = ['construire_appli.py', 'contrat_ecs.py', 'recettes_objets.py', 'maj_profil.py',
                       'valeurs_deplacees.py', 'verifier_profil_jeu.py', 'mesurer_curseur.py', 'maj_jeu.py']
-VERSION = '1.0.6'                 # 07/12 : raccourcis ignorés pour de bon pendant l'overlay Steam (Maj + Tab) + édition Nexus
+VERSION = '1.0.7'                 # 09/12 : jeu 27234833 (tools/maj_jeu.py)
 # 01/12 mod classique : flameforger\LISEZ-MOI.txt
 LISEZ_MOI = r"""Flameforger
 

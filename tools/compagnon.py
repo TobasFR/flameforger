@@ -1996,6 +1996,24 @@ def gui(engine):
                    command=lambda: sauver_reglage_fantome(retirer_ressources=retirer_var.get()), bg=CARD,
                    font=(FONT, 9), activebackground=CARD, fg=INK, activeforeground=INK, selectcolor=FIELD,
                    cursor='hand2', wraplength=640, justify='left').pack(anchor='w', pady=2)
+    # 14/12 (demande : « juste une commande pour trier ») : bouton « Trier la banque en jeu » (page Chercher dans
+    # les coffres), DÉCOCHÉ par défaut
+    tri_var = tk.BooleanVar(value=bool(_rgc.get('tri_banque', False)))
+
+    def tri_change():
+        sauver_reglage_fantome(tri_banque=tri_var.get())
+        try:
+            getattr(root, '_maj_tri_banque', lambda: None)()
+        except tk.TclError:
+            pass
+    cb_tri = tk.Checkbutton(PARAM['copier'], text='Bouton « Trier la banque en jeu »', variable=tri_var,
+                            command=tri_change, bg=CARD, font=(FONT, 9), activebackground=CARD, fg=INK,
+                            activeforeground=INK, selectcolor=FIELD, cursor='hand2', anchor='w')
+    if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tri_en_jeu.py')):
+        cb_tri.pack(anchor='w', pady=2)                 # mod perso seulement (absent du paquet publié)
+    add_tip(cb_tri, 500, "Ajoute « Trier la banque en jeu » dans Chercher dans les coffres : en un clic, jeu lancé, "
+                         "les autres coffres de la base (butin…) sont vidés dans les coffres triés « SECTION - BRUT » "
+                         "/ « SECTION - FABRIQUÉ », les plus proches de l'entrée d'abord. Annuler le défait.")
     import en_jeu as _ej0
     theme_var = tk.BooleanVar(value=_ej0.theme_voulu())
     tk.Checkbutton(PARAM['appli'], text='Couleurs façon Enshrouded (appli et menu en jeu, au prochain lancement)',
@@ -4369,6 +4387,30 @@ def gui(engine):
             win.destroy()
         bar = tk.Frame(win, bg='#20242c')
         bar.pack(fill='x', pady=(10, 0))
+
+        def nommer_monde():
+            """09/12 : plan déjà posé en jeu (coffres sans nom) -> noms du plan écrits dans le monde"""
+            if state['dirty']:
+                messagebox.showinfo('Coffres', "Enregistre d'abord les noms dans le plan.", parent=win)
+                return
+            if not messagebox.askyesno(
+                    'Coffres', "Donner aux coffres de ce plan, déjà posé dans ton monde, les noms du plan ? Le jeu "
+                    "doit être au menu principal ou fermé. Le monde actuel est gardé avant (« Annuler la dernière "
+                    "copie » le remet).", parent=win):
+                return
+            try:
+                r_ = engine.nommer_coffres(path)
+            except Exception as e:      # noqa: BLE001
+                messagebox.showwarning('Coffres', f'Impossible :\n{e}', parent=win)
+                log(f'noms des coffres : {e}')
+                return
+            messagebox.showinfo('Coffres', f"Coffres nommés : {r_['nommes']} (déjà nommés : {r_['deja']}, "
+                                f"retrouvés : {r_['trouves']} sur {r_['plan']}).\n\nRelance ton monde dans le jeu.",
+                                parent=win)
+        b_nm = button(bar, 'Nommer ces coffres dans mon monde', nommer_monde, '#4a5262', 9)
+        b_nm.pack(side='left', padx=(12, 0), pady=10)
+        add_tip(b_nm, 500, "Le plan est déjà posé en jeu (coffres sans nom) : retrouve ses coffres dans la sauvegarde "
+                           "et leur donne les noms du plan. Jeu au menu principal ou fermé.", wrap=420)
         button(bar, 'Enregistrer dans le plan', write, OKBTN, 9).pack(side='right', padx=(0, 12), pady=10)
         button(bar, 'Enregistrer comme nouveau plan…', lambda: write(True), '#4a5262', 9).pack(side='right',
                                                                                                padx=(0, 8))
@@ -4868,6 +4910,11 @@ def gui(engine):
                                       "Copie aussi les meubles, coffres (avec leur contenu) et pièces du cadre ou du "
                                       "plan. Décoché : seuls les blocs sont copiés. Vaut aussi pour « Coller » en jeu."),
         'Vider la zone': ("Vider la zone d'arrivée", None),
+        'Bouton « Trier la banque en jeu »': ('Bouton « Trier la banque en jeu »',
+                                            "Ajoute « Trier la banque en jeu » dans Chercher dans les coffres : en un clic, "
+                                            "jeu lancé, les autres coffres de la base (butin…) sont vidés dans les coffres "
+                                            "triés « SECTION - BRUT » / « SECTION - FABRIQUÉ », les plus proches de "
+                                            "l'entrée d'abord. Annuler le défait."),
         'Coller sans le vide': ('Coller sans le vide', None),
         '📦  Retirer les ressources': ('📦  Prendre les ressources dans les coffres',
                                       "Au collage en jeu, les ressources du plan sont retirées des coffres de la base "

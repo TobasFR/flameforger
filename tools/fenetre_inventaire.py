@@ -130,6 +130,20 @@ AIDE_REGROUPER = ('Carte : VERT = coffre où tout rassembler (conseillé : celui
 REGROUPER_COURT = 'Carte : VERT = où tout rassembler · ORANGE = coffres à vider.'
 
 
+REGLAGES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'compagnon',
+                        'fantome_reglages.json')
+
+
+def tri_voulu():
+    """14/12 : case « Bouton Trier la banque en jeu » (Paramètres, DÉCOCHÉE par défaut)"""
+    if not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tri_en_jeu.py')):
+        return False                                   # mod perso seulement (absent du paquet publié)
+    try:
+        return bool(json.load(open(REGLAGES, encoding='utf-8')).get('tri_banque', False))
+    except (OSError, ValueError):
+        return False
+
+
 def _noms_bases():
     try:
         return json.load(open(NOMS_BASES, encoding='utf-8'))
@@ -266,6 +280,28 @@ def construire(win, root, chemin, texte='', log=print, montrer=None, onglet=None
     b_reg = tk.Button(row_b, text='Regrouper les coffres', font=(FONT, 9), bg='#4a5262', fg=INK, relief='flat',
                       activebackground=ACCENT, activeforeground=INK, cursor='hand2', padx=8)
     b_reg.pack(side='left', padx=(12, 4))
+    # 14/12 (demande : « juste une commande pour trier ») : coffres de la base vidés dans les coffres triés, EN
+    # DIRECT par le mod (tri_en_jeu.py) ; bouton montré seulement si la case des Paramètres est cochée
+    b_tri = tk.Button(row_b, text='Trier la banque en jeu', font=(FONT, 9), bg='#4a5262', fg=INK, relief='flat',
+                      activebackground=ACCENT, activeforeground=INK, cursor='hand2', padx=8,
+                      command=lambda: trier_banque())
+    _bulle(b_tri, "Vide les autres coffres de la base (butin…) dans les coffres triés « SECTION - BRUT » / "
+                  "« SECTION - FABRIQUÉ », les plus proches de l'entrée d'abord. Jeu lancé, près de la base. "
+                  "Objets empilables seulement ; Annuler le défait.")
+
+    def maj_bouton_tri():
+        if tri_voulu():
+            if not b_tri.winfo_ismapped():
+                b_tri.pack(side='left', padx=(4, 4), after=b_reg)
+        else:
+            b_tri.pack_forget()
+    maj_bouton_tri()
+    root._maj_tri_banque = maj_bouton_tri               # case des Paramètres : bouton montré / caché tout de suite
+
+    def trier_banque():
+        import tri_en_jeu
+        if not tri_en_jeu.lancer(root, chemin, log=log):
+            l_info.config(text='Patiente : une opération du mod est déjà en cours.')
     l_info = tk.Label(top, text='', font=(FONT, 9), fg=MUTED, bg=CARD)
     l_info.pack(anchor='w', pady=(6, 0))
 

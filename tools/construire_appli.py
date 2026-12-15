@@ -86,9 +86,11 @@ TOOLS_EXCLUS = ['__pycache__', '*.pyc', '*.bak', '*.avant', '*.tmp', 'lancer_tes
 OUTILS_DEV = ['capture.py', 'analyse_*.py', 'essai_*.py', 'diff_zones.py', 'paires_v5_v6.py', 'memoire_case.py',
               'planche_materiaux.py', 'retirer_objets_collage.py', 'preparer_depot.py', 'diag_visee.py', 'verif_carre_bleu.py']
 # OUTILS_MAINTENANCE : fabriquer l'appli / refaire les données du mod après une mise à jour du jeu : dépôt seulement
+# 14/12 (demande : « ça doit être que pour mon mod perso ») : tri de SA banque, jamais dans le paquet publié
+OUTILS_PERSO = ['tri_en_jeu.py', 'trier_coffres.py', 'tri_banque.json']
 OUTILS_MAINTENANCE = ['construire_appli.py', 'contrat_ecs.py', 'recettes_objets.py', 'maj_profil.py',
                       'valeurs_deplacees.py', 'verifier_profil_jeu.py', 'mesurer_curseur.py', 'maj_jeu.py']
-VERSION = '1.0.7'                 # 09/12 : jeu 27234833 (tools/maj_jeu.py)
+VERSION = '1.0.8'                 # 15/12 : jeu 27410447 (tools/maj_jeu.py)
 # 01/12 mod classique : flameforger\LISEZ-MOI.txt
 LISEZ_MOI = r"""Flameforger
 
@@ -286,7 +288,7 @@ def construire(sortie=SORTIE, avec_donnees_jeu=False, log=print, nexus=False):
     app = dossier_app(sortie)
     os.makedirs(app)
     copier_python(os.path.join(app, 'python'), log)
-    exclus = TOOLS_EXCLUS + OUTILS_DEV + OUTILS_MAINTENANCE + ([] if avec_donnees_jeu else [os.path.basename(m) for m in DONNEES_JEU])
+    exclus = TOOLS_EXCLUS + OUTILS_DEV + OUTILS_MAINTENANCE + OUTILS_PERSO + ([] if avec_donnees_jeu else [os.path.basename(m) for m in DONNEES_JEU])
     shutil.copytree(os.path.join(RACINE, 'tools'), os.path.join(app, 'tools'), ignore=_ignore(exclus))
     kp = os.path.join(app, 'outils', 'kfc-parser')        # programme À PART (GPL-3.0), non modifié
     os.makedirs(kp)

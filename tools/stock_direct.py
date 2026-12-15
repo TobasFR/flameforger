@@ -152,7 +152,8 @@ def conteneurs(releve, sauvegarde=()):
                or ('Atelier' if atelier else 'Coffre'))
         objets = [(noms_jeu.item_name(i) or f'Objet {i}', q) for i, q in cases]
         c = {'nom': None, 'type': typ, 'pos': (round(pos[0], 1), round(pos[1], 1), round(pos[2], 1)),
-             'n': len(objets), 'objets': objets, 'item': item, 'pos_m': tuple(pos)}
+             'n': len(objets), 'objets': objets, 'item': item, 'pos_m': tuple(pos),
+             'ids': [tuple(x) for x in cases], 'tpl': tpl}     # 14/12 : tri_en_jeu (identifiants des objets)
         if atelier:
             c['atelier'] = True
         out.append(c)

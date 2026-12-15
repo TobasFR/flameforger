@@ -418,9 +418,13 @@ class Fantome:
                 and not getattr(self, 'bloqueur', None)):     # 24/11 : touches avalées par le crochet de l'appli
             self.bloqueur = bloque_touches.demarrer(self.codes_bloques, lambda: self.pid)
         if not d.get('plan_file'):
+            if self.place is not None:
+                self.liberer()                            # 09/12 : plan collé / annulé / quitté -> plus figé
             self.place = None
             return
         p = self.place
+        if p and p['plan_file'] != d['plan_file']:
+            self.liberer()                                # 09/12 : autre plan -> repart en suivi, sans ajustement
         if p and p.get('tourne') and time.time() - p['tourne'] < 30 and p['rotation'] != int(d.get('rotation') or 0) % 4:
             return                                        # rotation demandée en jeu : on attend le calcul de l'appli
         if p and p.get('tourne'):
@@ -442,6 +446,15 @@ class Fantome:
             self.calculer_forme()
         p['dest'] = np.array(d['dest']) if d.get('dest') else None
         p['etat'] = d.get('etat', 'attente')
+
+    def liberer(self):
+        """09/12 (demande : « quand j'annule, ça doit pas rester sur figé quand je reprends un autre plan » ; la
+        banque s'est posée ailleurs que là où il croyait la voir) : figé (F6), bloc figé et ajustement (flèches,
+        Pg) remis à zéro quand le plan change ou est lâché."""
+        if self.apercu_fige or self.ajust.any():
+            self.dire("Le plan suit l'aperçu de construction")
+        self.apercu_fige, self.vox_fige = False, None
+        self.ajust = np.zeros(3, dtype=int)
 
     def calculer_forme(self):
         p = self.place

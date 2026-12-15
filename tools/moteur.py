@@ -1436,6 +1436,29 @@ class Engine:
         self.list_backups(n_hist)
         return self._backup_rows
 
+    def nommer_coffres(self, chemin_plan):
+        """09/12 : donne aux coffres d'un plan déjà posé en jeu (mod, sans nom) les noms du plan.
+        Jeu fermé ou au menu ; le monde d'avant est gardé dans avant_copie/. Renvoie le résumé."""
+        import nommer_coffres
+        ok, why = self.can_write()
+        if not ok:
+            raise RuntimeError(why)
+        out, res = nommer_coffres.preparer(self.path, chemin_plan, log=self.log)
+        if out is None:
+            return res
+        stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
+        bak = os.path.join(self.bak, f'{self.world}_{stamp}_avant_noms_coffres.ksd')
+        os.makedirs(self.bak, exist_ok=True)
+        shutil.copy2(self.path, bak)
+        self._write_game(out)
+        self.written.add(md5(out))
+        self.last_apply = (bak, md5(out))
+        self.plan = None
+        self.blocks = None
+        self.last_data = None
+        self.log(f"COFFRES NOMMÉS : {res['nommes']} (plan {os.path.basename(chemin_plan)}). Monde d'avant gardé : {bak}")
+        return res
+
     def restore(self, path):
         """Remet ce monde dans le jeu ; le monde actuel est gardé dans avant_copie/ (et « Annuler » le remet)."""
         ok, why = self.can_write()

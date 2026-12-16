@@ -55,6 +55,8 @@
 //!     est EFFACÉE (pas rangée dans faits\ : l'appli en envoie une toutes les quelques secondes). Rien n'est écrit dans
 //!     le jeu. Jeu occupé (recherche refusée ~0,1 s) / plus de BUDGET_STOCK -> ERREUR courte, sans attendre.
 
+mod telechargement;
+
 use std::ffi::{c_char, c_void};
 use std::fs;
 use std::io::Write;
@@ -2422,10 +2424,23 @@ impl RuntimeHandle {
                 Ok(n) => self.journal('I', &format!("catalogue d'objets donné au moteur ({n} objets)")),
                 Err(e) => self.journal('E', &format!("catalogue d'objets : {e}")),
             }
-            match lancer_menu(&self.dossier) {
-                Ok(t) => self.journal('I', &t),
-                Err(e) => self.journal('W', &e),
-            }
+            // 16/12 édition Nexus sans exécutable : Python et kfc-parser téléchargés (SHA-256 vérifié) au
+            // 1er lancement, À CÔTÉ du jeu (fil séparé : le jeu n'attend pas), puis l'appli est lancée
+            let dossier = self.dossier.clone();
+            std::thread::spawn(move || {
+                match telechargement::preparer_appli(&dossier) {
+                    Ok(Some(t)) => journal(&dossier, 'I', &t),
+                    Ok(None) => {}
+                    Err(e) => {
+                        journal(&dossier, 'E', &format!("téléchargement de l'appli (relancer le jeu pour réessayer) : {e}"));
+                        return;
+                    }
+                }
+                match lancer_menu(&dossier) {
+                    Ok(t) => journal(&dossier, 'I', &t),
+                    Err(e) => journal(&dossier, 'W', &e),
+                }
+            });
         }
         if self.natif.is_none() {
             self.natif = Natif::charger();

@@ -119,8 +119,9 @@ LISEZ_MOI_NEXUS = r"""Flameforger
 
 INSTALLATION (jeu fermé) : décompresse le zip DANS le dossier du jeu (celui qui contient enshrouded.exe ; Steam :
 clic droit sur Enshrouded > Gérer > Parcourir les fichiers locaux), en remplaçant les fichiers. Lance le jeu : le
-menu Flameforger démarre tout seul. Premier lancement : préparation des données du jeu (environ une minute, ~1 Go
-dans flameforger\app). Choix des fonctions (mémoire) : bouton « Fonctions » à côté des Paramètres.
+menu Flameforger démarre tout seul. Premier lancement : le mod télécharge Python (python.org, ~35 Mo), numpy
+(PyPI) et kfc-parser (GitHub de son auteur), vérifie leur empreinte SHA-256, puis prépare les données du jeu
+(quelques minutes en tout, ~1 Go dans flameforger\app ; Internet nécessaire une seule fois). Choix des fonctions (mémoire) : bouton « Fonctions » à côté des Paramètres.
 MISE À JOUR : même chose avec la nouvelle version (jeu fermé). Tes réglages et tes plans sont gardés.
 DÉSINSTALLATION (jeu fermé) : copie d'abord tes plans (flameforger\app\compagnon\plans) si tu veux les garder,
 puis supprime winmm.dll et le dossier flameforger du dossier du jeu.
@@ -128,7 +129,9 @@ Ne peut pas tourner en même temps qu'un autre chargeur de mods qui utilise winm
 
 INSTALL (game closed): extract the zip INTO the game folder (the one with enshrouded.exe; Steam: right-click
 Enshrouded > Manage > Browse local files), replacing files. Start the game: the Flameforger menu starts by itself.
-First launch: game data preparation (about a minute, ~1 GB in flameforger\app). Choose the features (memory):
+First launch: the mod downloads Python (python.org, ~35 MB), numpy (PyPI) and kfc-parser (its author's GitHub),
+checks their SHA-256, then prepares the game data (a few minutes in total, ~1 GB in flameforger\app; Internet
+needed once). Choose the features (memory):
 "Features" button next to Settings.
 UPDATE: same with the new version (game closed). Your settings and blueprints are kept.
 UNINSTALL (game closed): first copy your blueprints (flameforger\app\compagnon\plans) if you want to keep them,
@@ -136,7 +139,24 @@ then delete winmm.dll and the flameforger folder from the game folder.
 Cannot run together with another mod loader that uses winmm.dll (ShroudForge): remove it first.
 """
 # extensions refusées dans l'édition Nexus (scripts, archives) : contrôle final
-NEXUS_INTERDITS = ('.bat', '.cmd', '.ps1', '.vbs', '.zip', '.7z', '.rar', '.gz', '.msi')
+# 16/12 : + aucun exécutable ni module natif (Python et kfc-parser téléchargés au 1er lancement, voir TELECHARGEMENTS)
+NEXUS_INTERDITS = ('.bat', '.cmd', '.ps1', '.vbs', '.zip', '.7z', '.rar', '.gz', '.msi', '.exe', '.pyd')
+# 16/12 (demande : « si ça marche sans exe fait le ») : le scan de Nexus signalait le zip (3 .exe + ~60 binaires de
+# Python) alors que Craft Anywhere (une DLL) passe. Édition Nexus = DLL du mod + scripts ; au 1er lancement la DLL
+# télécharge ces fichiers OFFICIELS, vérifie le SHA-256 puis décompresse (flameforger/leger/src/telechargement.rs).
+# Python 3.14.3 = la version copiée jusqu'ici (Tcl/Tk 8.6) ; empreintes : index-windows-recent.json de python.org,
+# JSON de PyPI, kfc-parser.exe identique à kfc/bin (b5384a92…).
+TELECHARGEMENTS = [
+    ('ec781bb03f9638d136b24da7c83b4db1652ce767848aa856a30bb87cfdb1abe4',
+     'https://www.python.org/ftp/python/3.14.3/python-3.14.3-amd64.zip', 'python', 'zip',
+     'Doc include libs Lib/test Lib/idlelib Lib/turtledemo tcl/nmake'),
+    ('715d1c092715954784bc79e1174fc2a90093dc4dc84ea15eb14dad8abdcdeb74',
+     'https://files.pythonhosted.org/packages/fa/22/4cc31a62a6c7b74a8730e31a4274c5dc80e005751e277a2ce38e675e4923/'
+     'numpy-2.4.4-cp314-cp314-win_amd64.whl', 'python\\Lib\\site-packages', 'zip', ''),
+    ('b5384a926885a0b59da0a2475ff1fd1c2a0679156e2dbcdb52d1899aabc85b75',
+     'https://github.com/Brabb3l/kfc-parser/releases/download/v0.2.0/kfc-parser.exe',
+     'outils\\kfc-parser\\kfc-parser.exe', 'fichier', ''),
+]
 # 01/12 (demande : « quelque chose qui aille direct se mettre au bon endroit ») : installateur dans le zip
 INSTALLATEUR = os.path.join(RACINE, 'tools', 'installateur')
 
@@ -166,10 +186,16 @@ def copier_python(dest, log=print):
     for n in os.listdir(sp_src):
         if any(fnmatch.fnmatch(n, m) for m in PAQUETS):
             shutil.copytree(os.path.join(sp_src, n), os.path.join(sp, n), ignore=_ignore(['__pycache__', 'tests']))
-    # chemins FIXES (relatifs à ce dossier) : mode isolé, rien du PC n'est lu ; ..\tools = scripts de l'appli
+    ecrire_pth(dest)
+    log(f'Python {sys.version.split()[0]} copié depuis {base}')
+
+
+def ecrire_pth(dest):
+    """chemins FIXES (relatifs à ce dossier) : mode isolé, rien du PC n'est lu ; ..\\tools = scripts de l'appli"""
+    os.makedirs(dest, exist_ok=True)
+    ver = f'python{sys.version_info.major}{sys.version_info.minor}'
     with open(os.path.join(dest, ver + '._pth'), 'w', encoding='utf-8', newline='\r\n') as x:
         x.write('Lib\nLib\\site-packages\nDLLs\n..\\tools\n')   # sans « import site » : aucun paquet du PC
-    log(f'Python {sys.version.split()[0]} copié depuis {base}')
 
 
 def archiver(sortie, log=print, suffixe=''):
@@ -287,12 +313,19 @@ def construire(sortie=SORTIE, avec_donnees_jeu=False, log=print, nexus=False):
     os.remove(os.path.join(sortie, 'flameforger', 'config', 'menu-jeu.txt'))
     app = dossier_app(sortie)
     os.makedirs(app)
-    copier_python(os.path.join(app, 'python'), log)
+    if nexus:                                               # 16/12 : Python téléchargé au 1er lancement
+        ecrire_pth(os.path.join(app, 'python'))
+        with open(os.path.join(app, 'telechargements.txt'), 'w', encoding='utf-8', newline='\r\n') as x:
+            x.write('# Téléchargé par le mod au 1er lancement, SHA-256 vérifié : sha256|url|destination|genre|exclusions\n')
+            x.writelines('|'.join(t) + '\n' for t in TELECHARGEMENTS)
+    else:
+        copier_python(os.path.join(app, 'python'), log)
     exclus = TOOLS_EXCLUS + OUTILS_DEV + OUTILS_MAINTENANCE + OUTILS_PERSO + ([] if avec_donnees_jeu else [os.path.basename(m) for m in DONNEES_JEU])
     shutil.copytree(os.path.join(RACINE, 'tools'), os.path.join(app, 'tools'), ignore=_ignore(exclus))
     kp = os.path.join(app, 'outils', 'kfc-parser')        # programme À PART (GPL-3.0), non modifié
     os.makedirs(kp)
-    shutil.copy2(KFC_PARSER, os.path.join(kp, 'kfc-parser.exe'))
+    if not nexus:                                           # Nexus : téléchargé depuis le GitHub de l'auteur
+        shutil.copy2(KFC_PARSER, os.path.join(kp, 'kfc-parser.exe'))
     shutil.copy2(KFC_PARSER_LICENCE, os.path.join(kp, 'LICENSE.txt'))
     if nexus:                                               # source complet du même 0.2.0 (GPL), en DOSSIER
         import zipfile

@@ -108,7 +108,7 @@ Copy a house and paste it somewhere else. Move a whole workshop with all its che
 [*]Download the file from the [b]Files[/b] tab.
 [*]Open the game folder: in Steam, right-click Enshrouded > Manage > Browse local files (the folder that contains [i]enshrouded.exe[/i]).
 [*]Extract the archive [b]into that folder[/b], replacing files. You should now see [i]winmm.dll[/i] and a [i]flameforger[/i] folder next to [i]enshrouded.exe[/i].
-[*]Start Enshrouded: the Flameforger menu starts by itself. On the first launch it reads what it needs from your own game files (icons, names, recipes): about a minute, only once.
+[*]Start Enshrouded: the Flameforger menu starts by itself. On the first launch (Internet needed once) the mod downloads the official Python 3.14 from python.org, numpy from PyPI and kfc-parser from its author's GitHub (about 50 MB, each file checked with its SHA-256), then reads what it needs from your own game files (icons, names, recipes): a few minutes, only once. This keeps the Nexus file small and free of executables.
 [*]Load your world and press [b]F10[/b]. All features are on; to save memory, uncheck the ones you don't need with the [b]Features[/b] button next to Settings.
 [/list]
 If another mod loader using [i]winmm.dll[/i] (ShroudForge) is installed, remove it first.
@@ -195,7 +195,7 @@ Flameforger est un compagnon de construction et de gestion de base pour Enshroud
 [*][b]Fonctions au choix[/b] : à l'installation ou avec le bouton [b]Fonctions[/b] à côté des Paramètres. Une fonction décochée n'est jamais lancée et ne prend pas de mémoire (coût moyen affiché pour chacune) : pratique sur les petits PC.
 [/list]
 
-[b]Installation depuis Nexus[/b] : jeu fermé, télécharger le fichier de l'onglet Files et l'extraire DANS le dossier du jeu (Steam : clic droit sur Enshrouded > Gérer > Parcourir les fichiers locaux) ; winmm.dll et le dossier flameforger doivent être à côté de enshrouded.exe. Lancer le jeu (le menu Flameforger démarre tout seul) et appuyer sur F10. Jouer en fenêtré ou plein écran fenêtré.
+[b]Installation depuis Nexus[/b] : jeu fermé, télécharger le fichier de l'onglet Files et l'extraire DANS le dossier du jeu (Steam : clic droit sur Enshrouded > Gérer > Parcourir les fichiers locaux) ; winmm.dll et le dossier flameforger doivent être à côté de enshrouded.exe. Lancer le jeu (le menu Flameforger démarre tout seul) et appuyer sur F10. Au premier lancement (Internet une seule fois), le mod télécharge Python 3.14 officiel (python.org), numpy (PyPI) et kfc-parser (GitHub de son auteur), environ 50 Mo vérifiés par SHA-256, puis prépare les données du jeu : quelques minutes, une seule fois. Jouer en fenêtré ou plein écran fenêtré.
 [b]Plus rapide, depuis GitHub[/b] : [url=https://github.com/TobasFR/flameforger/releases/latest]télécharger le zip sur GitHub[/url], l'extraire n'importe où et double-cliquer sur « Installer Flameforger » : il trouve tout seul le dossier du jeu et te laisse choisir les fonctions.
 
 [b]Licence[/b] : le code est public pour que chacun puisse vérifier ce que fait le mod, mais Flameforger n'est [b]pas libre[/b] (tous droits réservés depuis la version qui suit la 1.0.0) : ne pas le republier, le copier, le modifier ni le réutiliser sans me demander.

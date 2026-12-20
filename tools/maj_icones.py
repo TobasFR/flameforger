@@ -373,6 +373,10 @@ def donnees(log=print):
     for p in sauve.values():
         if os.path.exists(p + '.avant'):
             os.remove(p + '.avant')
+    try:                                            # 20/12 : refait ici (arrière-plan), pas au 1er affichage du pinceau
+        batir._ITEMS_BLOCS = batir._items_blocs_charger() or None
+    except Exception as e:
+        log(f'cache des blocs : sera refait au prochain besoin ({e!r})')
     log(f"données du jeu : à jour ({len(db['objets'])} objets nommés)")
     return True
 

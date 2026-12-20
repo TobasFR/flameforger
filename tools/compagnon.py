@@ -333,12 +333,25 @@ def gui(engine):
 
     # ---------------------------------------------------------- infobulles (souris immobile 2 s sur un bouton)
     TIPS = {
+        # 17/12 : pinceau de terrain (tools/pinceau_terrain.py), case des Paramètres + cadre de la page Copier
+        'Pinceau de terrain': "Modifie le terrain là où l'on vise, en mode construction : Monter, Creuser, Aplanir, "
+                              "Lisser, Peindre (change la matière sans changer la forme) et Pipette (lit la matière "
+                              "visée). Mode allumé : ses propres raccourcis appliquent l'outil et défont le dernier "
+                              "coup, les matières s'affichent en bas de l'écran du jeu. Créatif : gratuit. Pinceau "
+                              "(coffres) : la matière est prise dans les coffres de la base et celle qui est enlevée y "
+                              "est rendue. Les constructions ne sont jamais touchées.",
+        # 17/12 (demande : vue au-dessus « comme un city builder ») : bouton de la page Copier, case des Paramètres
+        'Vue de dessus': "En mode construction, la touche du jeu qui éloigne la caméra la fait reculer loin au-dessus "
+                         "de la base (jusqu'à 120 m), et la caméra peut regarder presque droit vers le bas. Réglé "
+                         "seulement dans la mémoire du jeu en marche : rien n'est écrit sur le disque, et tout revient "
+                         "d'origine au bouton, à la fermeture de l'appli ou du jeu. Raccourcis « Vue plus haute » / "
+                         "« Vue plus basse » pour changer la hauteur.",
         '📡  Copier en direct': "Au moment où « Coller » pose la copie du cadre, le mod Flameforger relit la zone DANS LE JEU "
                                "(blocs et objets tels qu'ils sont maintenant) au lieu de la dernière sauvegarde : ce "
                                "que tu viens de construire est copié tout de suite. Le cadre (2 blocs) doit quand "
                                "même avoir été vu dans une sauvegarde. Sans réponse du mod : copie de la sauvegarde. "
                                "Les pièces de toit sont relues aussi.",
-        '👻  Voir la copie en fantôme': "Dès que les 2 blocs cadre sont trouvés, la copie s'affiche en transparence "
+        'Voir la copie en fantôme': "Dès que les 2 blocs cadre sont trouvés, la copie s'affiche en transparence "
                                        "par-dessus le jeu et suit le bloc que tu vises (Maj + flèches : bloc "
                                        "d'accroche). En jeu, « Coller » la pose en direct (en mode Déplacer : "
                                        "colle ET retire l'original ; les coffres restent à leur place), « Annuler » "
@@ -504,7 +517,7 @@ def gui(engine):
                           "fermé.",
         'Dossier du jeu…': "Le dossier du jeu est trouvé tout seul (Steam). S'il ne l'est pas, choisis ici le dossier "
                            "qui contient enshrouded.exe.",
-        '🧹  Faire le ménage…': "Libère de la place : vieux fichiers du mod dans le dossier du jeu (commandes déjà "
+        'Faire le ménage…': "Libère de la place : vieux fichiers du mod dans le dossier du jeu (commandes déjà "
                                "faites, anciennes annulations), caches de la vue 3D, mondes d'avant les anciennes "
                                "copies, anciennes sauvegardes vues. Toujours gardés : les 30 dernières annulations "
                                "(« Annuler » marche toujours), les collages en attente, de quoi « Annuler la dernière "
@@ -1312,10 +1325,18 @@ def gui(engine):
         "L'appli garde les dernières sauvegardes du jeu.\n\n"
         "Pour revenir en arrière : choisis un monde puis « Remettre ce monde dans le jeu » (jeu fermé ou au menu "
         "principal). Le monde actuel est gardé avant d'être remplacé.",
+        "Comment ça marche ?\n\n"
+        "Choisis l'outil, la taille et le mode, puis « Allumer le mode Terrain ». En jeu, marteau en main : vise le "
+        "sol et applique l'outil avec son raccourci ; « Défaire le dernier coup » le retire.\n\n"
+        "Pendant le mode, les matières s'affichent en bas de l'écran du jeu (clic ou raccourcis pour en changer) et "
+        "la caméra recule un peu au-dessus. Coller et Annuler gardent leur rôle habituel.\n\n"
+        "Créatif : gratuit, toutes les matières. Pinceau (coffres) : la matière posée est prise dans les coffres de "
+        "la base et celle qui est enlevée y est rendue. Les constructions ne sont jamais touchées.",
     ]
     aides_pages = [help_icon(trow, t_, bg=BG, caption='ⓘ  Comment ça marche ?') for t_ in AIDES_PAGES]
     aides_pages[0].pack(side='right', before=l_titre_page)
-    TITRES_PAGES = ['Copier-coller de constructions', 'Plans et import', 'Coffres', 'Mondes sauvegardés']
+    TITRES_PAGES = ['Copier-coller de constructions', 'Plans et import', 'Coffres', 'Mondes sauvegardés',
+                    'Mode Terrain']
     # 21/11 : barre d'état FIXE en haut de la fenêtre (ne défile pas) : jeu, copie, « Appliquer »
     # bandeau fixe = barre d'état + onglets des pages (21/11 : « la barre des pages qui reste quand je descends »)
     bandeau = tk.Frame(root, bg='#161a20')
@@ -1498,12 +1519,13 @@ def gui(engine):
         win_param.protocol('WM_DELETE_WINDOW', win_param.withdraw)
         hp_ = tk.Frame(win_param, bg=BG)
         hp_.pack(fill='x', pady=(0, 8))
-        label(hp_, '⚙  Paramètres', 13, True, bg=BG).pack(side='left')
-        button(hp_, '⌨  Raccourcis clavier…', raccourcis_ui, '#4a5262', 9).pack(side='right')
+        label(hp_, 'Paramètres', 13, True, bg=BG).pack(side='left')
+        button(hp_, 'Raccourcis clavier…', raccourcis_ui, '#4a5262', 9).pack(side='right')
         PARAM = {}
-        for cle_, titre_ in (('copier', '📋  Copier-coller'), ('fantome', '👻  Fantôme en jeu'),
-                             ('vue', '🧊  Vue 3D'), ('appli', '🎨  Affichage et notifications'),
-                             ('mod', 'Mod en jeu'), ('entretien', '🧹  Entretien')):
+        for cle_, titre_ in (('copier', 'Copier-coller'), ('terrain', 'Terrain'),   # 17/12 : terrain à part
+                             ('fantome', 'Fantôme en jeu'),
+                             ('vue', 'Vue 3D'), ('appli', 'Affichage et notifications'),
+                             ('mod', 'Mod en jeu'), ('entretien', 'Entretien')):
             sec_ = tk.Frame(win_param, bg=CARD, highlightbackground=EDGE, highlightthickness=1)
             sec_.pack(fill='x', pady=(0, 10))
             tk.Frame(sec_, bg=ACCENT, height=3).pack(fill='x')
@@ -1604,7 +1626,7 @@ def gui(engine):
                                        f"({menage.lisible(bil_['total'])}) à la Corbeille ?",
                                        icon='warning', default='no', parent=win_param):
                 return
-            b_menage.config(state='disabled', text='🧹  Ménage en cours…')
+            b_menage.config(state='disabled', text='Ménage en cours…')
             res_ = {}
 
             def fil_():
@@ -1618,7 +1640,7 @@ def gui(engine):
                     win_param.after(200, attendre_)
                     return
                 r_ = res_['r']
-                b_menage.config(state='normal', text='🧹  Faire le ménage…')
+                b_menage.config(state='normal', text='Faire le ménage…')
                 t_ = f"{r_['n']} élément(s), {menage.lisible(r_['octets'])} mis à la Corbeille."
                 if r_['refus']:
                     t_ += '\n\nNon touché (lancé entre-temps) : ' + ', '.join(r_['refus'])
@@ -1629,12 +1651,12 @@ def gui(engine):
                     messagebox.showinfo('Faire le ménage', t_, parent=win_param)
             threading.Thread(target=fil_, daemon=True).start()
             win_param.after(200, attendre_)
-        b_menage = button(PARAM['entretien'], '🧹  Faire le ménage…', menage_ui, '#4a5262', 9)
+        b_menage = button(PARAM['entretien'], 'Faire le ménage…', menage_ui, '#4a5262', 9)
         b_menage.pack(side='left')
         l_menage = label(PARAM['entretien'], 'Libère de la place ; garde ce qui sert encore.', 9, fg=MUTED)
         l_menage.pack(side='left', padx=(10, 0))
         for w_ in (b_menage, l_menage):                     # détail au survol (0,5 s), comme les autres Paramètres
-            w_._tip_fixe, w_._tip_delai = TIPS['🧹  Faire le ménage…'], 500
+            w_._tip_fixe, w_._tip_delai = TIPS['Faire le ménage…'], 500
             add_tip(w_, 500, wrap=440)
         root._menage_ui, root._b_menage = menage_ui, b_menage   # tests invisibles
 
@@ -1725,7 +1747,7 @@ def gui(engine):
         # prise en compte au prochain lancement ; noms des langues jamais traduits (« English » reste « English »)
         f_lg = tk.Frame(PARAM['appli'], bg=CARD)
         f_lg.pack(fill='x', pady=(0, 6))
-        label(f_lg, '🌐  Langue / Language', 9, bg=CARD).pack(side='left')
+        label(f_lg, 'Langue / Language', 9, bg=CARD).pack(side='left')
         v_lg = tk.StringVar(value=langue.langue())
 
         # 28/11 : 15 langues (celles du jeu) -> liste déroulante au lieu des boutons ronds
@@ -1874,8 +1896,8 @@ def gui(engine):
             _js.dump(d_, open(f_, 'w', encoding='utf-8'))
         except OSError:
             pass
-    tk.Checkbutton(PARAM['fantome'], text='👻  Voir la copie en fantôme dès que le cadre est trouvé (elle suit le bloc '
-                                          'que tu vises ; en jeu, F8 la colle)', variable=copie_var,
+    tk.Checkbutton(PARAM['fantome'], text='Voir la copie en fantôme dès que le cadre est trouvé (elle suit le bloc '
+                                          'que tu vises ; en jeu, « Coller » la pose)', variable=copie_var,
                    command=lambda: sauver_reglage_fantome(copie_fantome=copie_var.get()), bg=CARD, font=(FONT, 9),
                    activebackground=CARD, fg=INK, activeforeground=INK, selectcolor=FIELD,
                    cursor='hand2').pack(anchor='w', pady=2)
@@ -1990,9 +2012,9 @@ def gui(engine):
         add_tip(cb_, 1000, TIPS[key_])
     # 25/11 : 📦 retrait des ressources au F8 (était seulement dans la roue, page 2) et couleurs du thème
     retirer_var = tk.BooleanVar(value=bool(_rgc.get('retirer_ressources', False)))
-    tk.Checkbutton(PARAM['copier'], text="📦  Retirer les ressources des coffres au collage : F8 prend les "
+    tk.Checkbutton(PARAM['copier'], text="Retirer les ressources des coffres au collage : « Coller » prend les "
                                          "ressources du plan dans les coffres de la base (rien collé s'il en "
-                                         "manque), F9 les rend", variable=retirer_var,
+                                         "manque), « Annuler » les rend", variable=retirer_var,
                    command=lambda: sauver_reglage_fantome(retirer_ressources=retirer_var.get()), bg=CARD,
                    font=(FONT, 9), activebackground=CARD, fg=INK, activeforeground=INK, selectcolor=FIELD,
                    cursor='hand2', wraplength=640, justify='left').pack(anchor='w', pady=2)
@@ -2014,12 +2036,104 @@ def gui(engine):
     add_tip(cb_tri, 500, "Ajoute « Trier la banque en jeu » dans Chercher dans les coffres : en un clic, jeu lancé, "
                          "les autres coffres de la base (butin…) sont vidés dans les coffres triés « SECTION - BRUT » "
                          "/ « SECTION - FABRIQUÉ », les plus proches de l'entrée d'abord. Annuler le défait.")
-    import en_jeu as _ej0
-    theme_var = tk.BooleanVar(value=_ej0.theme_voulu())
-    tk.Checkbutton(PARAM['appli'], text='Couleurs façon Enshrouded (appli et menu en jeu, au prochain lancement)',
-                   variable=theme_var, command=lambda: _ej0.ecrire_theme(theme_var.get()), bg=CARD,
-                   font=(FONT, 9), activebackground=CARD, fg=INK, activeforeground=INK, selectcolor=FIELD,
-                   cursor='hand2').pack(anchor='w', pady=2)
+    # 17/12 (demande : « une vue au-dessus, un peu comme un city builder ») : case DÉCOCHÉE par défaut ; cochée, la
+    # page Copier (= menu en jeu) montre le bouton « Activer la vue de dessus » ; décochée : caméras d'origine remises
+    vue_var = tk.BooleanVar(value=bool(_rgc.get('vue_dessus', False)))
+
+    def vue_change():
+        sauver_reglage_fantome(vue_dessus=vue_var.get())
+        if not vue_var.get():
+            vue_dessus_basculer(False)
+        try:
+            getattr(root, '_maj_vue_dessus', lambda: None)()
+        except tk.TclError:
+            pass
+    cb_vue = tk.Checkbutton(PARAM['appli'], text='Vue de dessus', variable=vue_var, command=vue_change, bg=CARD,
+                            font=(FONT, 9), activebackground=CARD, fg=INK, activeforeground=INK, selectcolor=FIELD,
+                            cursor='hand2', anchor='w')
+    cb_vue.pack(anchor='w', pady=2)
+    cb_vue._tip_fixe = ("Ajoute le bouton « Activer la vue de dessus » en haut de la page Copier (aussi dans le menu "
+                        "en jeu). " + TIPS['Vue de dessus'])
+    cb_vue._tip_delai = 500
+    add_tip(cb_vue, 500, cb_vue._tip_fixe)
+
+    # 17/12 : pinceau de terrain, case DÉCOCHÉE par défaut ; cochée : cadre « Pinceau de terrain » de la page
+    # Copier (= menu en jeu) + raccourci « Pinceau de terrain » (aucune touche par défaut)
+    pinceau_var = tk.BooleanVar(value=bool(_rgc.get('pinceau_terrain', False)))
+
+    def pinceau_change():
+        sauver_reglage_fantome(pinceau_terrain=pinceau_var.get())
+        if not pinceau_var.get():
+            try:
+                import pinceau_terrain as pt_
+                pt_.ecrire_etat(actif=False)
+            except Exception:
+                pass
+        try:
+            getattr(root, '_maj_pinceau', lambda: None)()
+            getattr(root, '_maj_onglets', lambda r=False: None)(False)
+            ej_ = getattr(root, '_en_jeu', None)
+            if ej_ is not None and not pinceau_var.get():
+                ej_.terrain_camera(False)
+                ej_.barre_terrain_maj(False)
+        except tk.TclError:
+            pass
+    cb_pinceau = tk.Checkbutton(PARAM['terrain'], text='Pinceau de terrain', variable=pinceau_var,
+                                command=pinceau_change, bg=CARD, font=(FONT, 9), activebackground=CARD, fg=INK,
+                                activeforeground=INK, selectcolor=FIELD, cursor='hand2', anchor='w')
+    cb_pinceau.pack(anchor='w', pady=2)
+    cb_pinceau._tip_fixe = ("Ajoute la page « Terrain » à l'appli (aussi dans le menu en jeu) et ses raccourcis. "
+                            + TIPS['Pinceau de terrain'])
+    cb_pinceau._tip_delai = 500
+    add_tip(cb_pinceau, 500, cb_pinceau._tip_fixe)
+    root._pinceau_var = pinceau_var                     # tests invisibles
+
+    def vue_dessus_pid():
+        if EN_JEU['pid']:
+            return EN_JEU['pid']
+        try:
+            import memoire_jeu as _mj
+            return _mj.trouver_pid()
+        except Exception:
+            return None
+
+    def vue_dessus_basculer(oui=None):
+        """active (oui=True) / désactive (False) / bascule (None) la vue de dessus du jeu en marche, en tâche de fond"""
+        import vue_dessus
+        pid_ = vue_dessus_pid()
+        if not pid_:
+            if oui:
+                log('vue de dessus : jeu introuvable')
+            return
+        v_ = vue_dessus.vue(pid_, log=log)
+        if oui is None:
+            oui = not v_.actif()
+        if not oui and not v_.actif():
+            return
+        try:
+            root._b_vue_dessus.config(text='Recherche de la caméra du jeu…' if oui else 'Retour à la caméra normale…')
+        except (AttributeError, tk.TclError):
+            pass
+
+        def travail():
+            try:
+                return v_.activer() if oui else v_.desactiver()
+            except OSError as e_:
+                if not oui:
+                    return True                     # jeu fermé : sa caméra est déjà d'origine
+                raise e_
+
+        def fini(r_):
+            if isinstance(r_, Exception) or not r_:
+                log(f'vue de dessus : échec ({r_!r})')
+            root.after(0, lambda: getattr(root, '_maj_vue_dessus', lambda: None)())
+        vue_dessus.en_fond(travail, fini)
+    root._vue_dessus_basculer = vue_dessus_basculer     # tests invisibles
+
+    def vue_dessus_fermeture():
+        import vue_dessus
+        vue_dessus.restaurer_tout(log)
+    A_FERMER.append(vue_dessus_fermeture)
     # 30/11 : plus d'option « Icônes dessinées par l'appli » : toujours les icônes d'origine du jeu (icones_jeu.py)
 
     # ---------------------------------------------------------- 4. appliquer
@@ -4916,21 +5030,18 @@ def gui(engine):
                                             "triés « SECTION - BRUT » / « SECTION - FABRIQUÉ », les plus proches de "
                                             "l'entrée d'abord. Annuler le défait."),
         'Coller sans le vide': ('Coller sans le vide', None),
-        '📦  Retirer les ressources': ('📦  Prendre les ressources dans les coffres',
+        'Retirer les ressources': ('Prendre les ressources dans les coffres',
                                       "Au collage en jeu, les ressources du plan sont retirées des coffres de la base "
                                       "(rien n'est collé s'il en manque). « Annuler » les remet dans les coffres."),
-        '👻  Voir la copie en fantôme': ('👻  Voir la copie en fantôme', None),
+        'Voir la copie en fantôme': ('Voir la copie en fantôme', None),
         "Suivre l'aperçu de construction": ("Suivre l'aperçu de construction", None),
         'Objets (le fantôme': ('Objets dans le fantôme', None),
         'Montrer les alentours': ('Montrer les alentours', None),
         'Rendu réaliste': ('Rendu réaliste', None),
         'Notifications': ('Notifications', None),
-        'Couleurs façon Enshrouded': ('Couleurs façon Enshrouded',
-                                      "Boutons, cases et couleurs comme dans le jeu, pour l'appli et le menu en jeu. "
-                                      "Pris en compte au prochain lancement."),
     }
     details_param = {'Vider la zone': 'Vider la zone', 'Coller sans le vide': 'Coller sans le vide',
-                     '👻  Voir la copie en fantôme': '👻  Voir la copie en fantôme',
+                     'Voir la copie en fantôme': 'Voir la copie en fantôme',
                      "Suivre l'aperçu de construction": "Suivre l'aperçu de construction (le plan suit le bloc que tu vises)",
                      'Objets (le fantôme': 'Objets', 'Montrer les alentours': 'Montrer les alentours',
                      'Rendu réaliste': 'Rendu réaliste', 'Notifications': 'Me prévenir'}
@@ -5606,7 +5717,8 @@ def gui(engine):
     PAGES = [('✂  Copier / couper-coller', [1, 2, 4]),
              ('📚  Plans et import', [5, 4]),
              ('📦  Coffres', []),             # 30/11 : avant « Mondes sauvegardés », avec son icône
-             ('💾  Mondes sauvegardés', [6])]
+             ('💾  Mondes sauvegardés', [6]),
+             ('Terrain', [])]                # 17/12 (2) (demande : « une partie à part ») : case Pinceau de terrain
     PREF_PAGE = os.path.join(engine.work, 'page.json')
     onglets = tk.Frame(bandeau, bg='#161a20')      # dans le bandeau fixe : toujours visibles
     onglets.pack(side='top', fill='x', padx=8, pady=(0, 6))
@@ -5623,6 +5735,166 @@ def gui(engine):
     for w_ in [l_mode, seg_mode] + list(getattr(seg_mode, 'btns', {}).values()):
         add_tip(w_, 600, "Copier : l'original reste en place. Déplacer : l'original est retiré (blocs construits, "
                          "meubles, coffres avec leur contenu, pièces) ; la terre et la roche naturelles restent.")
+    # 17/12 : bouton « Activer / Désactiver la vue de dessus » (case « Vue de dessus » des Paramètres cochée)
+    b_vue = tk.Button(mode_haut, text='Activer la vue de dessus', font=(FONT, 9), bg='#4a5262', fg=INK,
+                      relief='flat', activebackground=ACCENT, activeforeground=INK, cursor='hand2', padx=8,
+                      command=lambda: vue_dessus_basculer(None))
+    add_tip(b_vue, 600, TIPS['Vue de dessus'])
+    root._b_vue_dessus = b_vue
+
+    def maj_vue_dessus():
+        import vue_dessus
+        if not vue_var.get():
+            b_vue.pack_forget()
+            return
+        pid_ = vue_dessus_pid()
+        v_ = vue_dessus.vue(pid_, log=log) if pid_ else None
+        if v_ and v_.actif():
+            if v_.hauteur() < 1:
+                b_vue.config(text='Désactiver la vue de dessus (vue normale)', bg=ACCENT)
+            else:
+                b_vue.config(text=f'Désactiver la vue de dessus ({v_.hauteur():.0f} m)', bg=ACCENT)
+        else:
+            b_vue.config(text='Activer la vue de dessus', bg='#4a5262')
+        if not b_vue.winfo_ismapped():
+            b_vue.pack(side='left', padx=(16, 0))
+    root._maj_vue_dessus = maj_vue_dessus
+    maj_vue_dessus()
+    # 17/12 : cadre « Pinceau de terrain » (case des Paramètres cochée) : marche / arrêt, outil, taille, mode, matière
+    import pinceau_terrain as pt_
+    cadre_p = tk.Frame(pages_fr[4], bg=CARD, padx=10, pady=6)     # 17/12 (2) : page Terrain à part
+    e_p = pt_.etat()
+    p_outil, p_rayon, p_mode = tk.StringVar(value=e_p['outil']), tk.StringVar(value=str(e_p['rayon'])), \
+        tk.StringVar(value=e_p['mode'])
+    l_p = tk.Frame(cadre_p, bg=CARD)
+    l_p.pack(fill='x')
+    label(l_p, 'Mode Terrain', 10, True).pack(side='left', padx=(0, 12))
+    b_p = tk.Button(l_p, text='Allumer le mode Terrain', font=(FONT, 9), bg='#4a5262', fg=INK, relief='flat',
+                    activebackground=ACCENT, activeforeground=INK, cursor='hand2', padx=8)
+    b_p.pack(side='left')
+    add_tip(b_p, 600, TIPS['Pinceau de terrain'])
+    l_p2 = tk.Frame(cadre_p, bg=CARD)
+    l_p2.pack(fill='x', pady=(6, 0))
+
+    def p_sauver():
+        try:
+            avant_ = pt_.etat()['mode']
+            pt_.ecrire_etat(outil=p_outil.get(), rayon=int(p_rayon.get()), mode=p_mode.get())
+            if avant_ != p_mode.get():                   # 17/12 : Créatif = toutes les matières, coffres = niveau
+                maj_pinceau()
+        except (OSError, ValueError):
+            pass
+    segmented(l_p2, [(o_, pt_.NOMS_OUTILS[o_]) for o_ in pt_.OUTILS], p_outil, p_sauver).pack(side='left')
+    l_p3 = tk.Frame(cadre_p, bg=CARD)
+    l_p3.pack(fill='x', pady=(6, 0))
+    label(l_p3, 'Taille', 9).pack(side='left', padx=(0, 6))
+    segmented(l_p3, [(str(r_), f'{r_} m') for r_ in pt_.RAYONS], p_rayon, p_sauver).pack(side='left')
+    seg_pm = segmented(l_p3, [(m_, pt_.NOMS_MODES[m_]) for m_ in pt_.MODES], p_mode, p_sauver)
+    seg_pm.pack(side='left', padx=(16, 0))
+    for w_ in [seg_pm] + list(seg_pm.btns.values()):
+        add_tip(w_, 600, "Créatif : gratuit, toutes les matières. Pinceau (coffres) : la matière posée est prise dans "
+                         "les coffres de la base (comme un collage) et celle qui est enlevée (creusée ou repeinte) y "
+                         "est rendue ; Annuler remet tout.")
+    l_p4 = tk.Frame(cadre_p, bg=CARD)
+    l_p4.pack(fill='x', pady=(6, 0))
+    label(l_p4, 'Matière', 9).pack(side='left', padx=(0, 6))
+    p_mat = tk.StringVar()
+    cb_mat = ttk.Combobox(l_p4, textvariable=p_mat, state='readonly', width=34)
+    cb_mat.pack(side='left')
+    add_tip(cb_mat, 600, "Matière posée par Monter et Peindre (Créatif : toutes ; Pinceau (coffres) : celles de ton "
+                         "niveau). « Matière du terrain visé » : "
+                         "Monter reprend celle du sol. La Pipette la choisit en visant le terrain.")
+    # 17/12 (2) : caméra un peu au-dessus pendant le mode (vue_dessus.py), touches du mode rappelées
+    p_cam = tk.BooleanVar(value=bool(e_p.get('camera', True)))
+
+    def p_cam_change():
+        try:
+            pt_.ecrire_etat(camera=bool(p_cam.get()))
+        except OSError:
+            pass
+    cb_cam = tk.Checkbutton(cadre_p, text='Caméra un peu au-dessus pendant le mode', variable=p_cam,
+                            command=p_cam_change, bg=CARD, font=(FONT, 9), activebackground=CARD, fg=INK,
+                            activeforeground=INK, selectcolor=FIELD, cursor='hand2', anchor='w')
+    cb_cam.pack(anchor='w', pady=(6, 0))
+    add_tip(cb_cam, 600, "Allumer le mode recule la caméra de construction un peu au-dessus du terrain ; elle "
+                         "revient comme avant quand on le coupe. Pris en compte au prochain allumage.")
+    l_p5 = tk.Frame(cadre_p, bg=CARD)
+    l_p5.pack(fill='x', pady=(8, 0))
+    label(l_p5, 'Raccourcis du mode', 9, True).pack(anchor='w')
+    l_touches_t = tk.Label(l_p5, text='', font=(FONT, 9), fg='#c4c9d2', bg=CARD, anchor='w', justify='left')
+    l_touches_t.pack(anchor='w')
+    add_tip(l_touches_t, 600, "Lus seulement quand le mode Terrain est allumé. À changer dans la fenêtre des "
+                              "raccourcis (colonne « Mode Terrain »).")
+
+    def p_touches():
+        try:
+            import en_jeu as ej__
+            import langue as lg__
+            t_ = ej__.touches()
+            lab_ = dict(ej__.ROLES)
+            lignes_ = []
+            for k_ in ej__.ROLES_MODE_TERRAIN:
+                import aide_touches as at__
+                lignes_.append(f"{at__.nom_touche(t_[k_]) if t_.get(k_) else '-'}   {lg__.tr(lab_[k_])}")
+            l_touches_t.config(text='\n'.join(lignes_))
+        except Exception as x:
+            log(f'mode Terrain : raccourcis illisibles ({x!r})')
+    p_choix = {}
+    p_liste_mode = [None]                                # mode pour lequel la liste des matières a été faite
+
+    def p_mats():
+        try:
+            ms_ = pt_.matieres(mode=p_mode.get())
+        except Exception as x:
+            log(f'pinceau : matières illisibles ({x!r})')
+            ms_ = []
+        p_choix.clear()
+        p_liste_mode[0] = p_mode.get()
+        p_choix['Matière du terrain visé'] = None
+        for m_, n_, _i in ms_:
+            p_choix[n_] = m_
+        cb_mat.config(values=list(p_choix))
+
+    def p_mat_change(_e=None):
+        try:
+            pt_.ecrire_etat(materiau=p_choix.get(p_mat.get()))
+        except OSError:
+            pass
+    cb_mat.bind('<<ComboboxSelected>>', p_mat_change)
+
+    def p_basculer():
+        e_ = pt_.etat()
+        ej_ = getattr(root, '_en_jeu', None)
+        if ej_ is not None and hasattr(ej_, 'pinceau_basculer'):
+            ej_.pinceau_basculer(not e_['actif'])
+        else:
+            pt_.ecrire_etat(actif=not e_['actif'])
+        maj_pinceau()
+    b_p.config(command=p_basculer)
+
+    def maj_pinceau():
+        if not pinceau_var.get():
+            cadre_p.pack_forget()
+            return
+        e_ = pt_.etat()
+        p_outil.set(e_['outil'])
+        p_rayon.set(str(e_['rayon']))
+        p_mode.set(e_['mode'])
+        if not p_choix or p_liste_mode[0] != e_['mode']:    # 17/12 : Créatif = toutes les matières
+            p_mats()
+        nom_ = next((n_ for n_, m_ in p_choix.items() if m_ == e_['materiau']), None)
+        if nom_ is None and e_['materiau']:                  # pipette : matière hors liste (niveau, pas du sol)
+            nom_ = pt_.toutes_matieres().get(e_['materiau'], ('?', None))[0]
+        p_mat.set(nom_ or 'Matière du terrain visé')
+        b_p.config(text='Couper le mode Terrain' if e_['actif'] else 'Allumer le mode Terrain',
+                   bg=ACCENT if e_['actif'] else '#4a5262')
+        p_cam.set(bool(e_.get('camera', True)))
+        p_touches()
+        if not cadre_p.winfo_manager():
+            cadre_p.pack(fill='x', padx=14, pady=(0, 8))
+    root._maj_pinceau = maj_pinceau
+    root._pinceau_cadre = cadre_p                        # tests invisibles
+    maj_pinceau()
     etapes = tk.Frame(pages_fr[0], bg=BG)        # 21/11 : où on en est, étape en cours allumée
     etapes.pack(fill='x', padx=14, pady=(0, 10))
     ETAPES = ['Point de départ', 'Poser les blocs', 'Vérifier l\'aperçu', 'Coller en jeu']
@@ -5766,7 +6038,10 @@ def gui(engine):
     def pages_visibles():
         import fonctions as _fct
         a_ = _fct.actives()
-        return [k for k in range(len(PAGES)) if any(a_[n] for n in FONCTIONS_PAGES.get(k, ())) or k not in FONCTIONS_PAGES]
+        vis_ = [k for k in range(len(PAGES)) if any(a_[n] for n in FONCTIONS_PAGES.get(k, ())) or k not in FONCTIONS_PAGES]
+        if not pinceau_var.get():                    # 17/12 (2) : page Terrain seulement case cochée
+            vis_ = [k for k in vis_ if k != 4]
+        return vis_
 
     def maj_onglets(repeter=True):
         try:
@@ -5786,6 +6061,7 @@ def gui(engine):
     vis0 = pages_visibles()
     montrer_page(p0 if p0 in vis0 else vis0[0], garder=False)
     maj_onglets()
+    root._maj_onglets = maj_onglets
     root._pages = (montrer_page, page_cour)      # tests invisibles
 
     plier_placement(False)

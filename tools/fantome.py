@@ -1065,7 +1065,8 @@ class Fantome:
         for nom, v in (('haut', av), ('bas', -av), ('droite', dr), ('gauche', -dr)):
             if self.touche(nom):
                 mv += v
-        maj = bool(u32.GetAsyncKeyState(TOUCHES['maj']) & 0x8000)
+        maj_ = ((getattr(self, 'info', {}) or {}).get('touches') or {}).get('maj_code') or TOUCHES['maj']   # 20/12
+        maj = bool(u32.GetAsyncKeyState(maj_) & 0x8000)
         haut, bas = self.touche('pgup'), self.touche('pgdn')      # lues toujours (état des touches à jour)
         mv[1] += int(haut) - int(bas)
         self.acc_delta = None

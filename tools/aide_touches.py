@@ -227,7 +227,7 @@ def nom_touche(nom):
 def lignes(t):
     """[(touche lisible, action courte)] dans l'ordre de la fenêtre des raccourcis"""
     import en_jeu
-    return [(nom_touche(t[k]), lab) for k, lab in en_jeu.ROLES if t.get(k)]
+    return [(nom_touche(t[k]), lab) for k, lab in en_jeu.ROLES if t.get(k) and (k not in getattr(en_jeu, 'ROLES_OPTION', en_jeu.ROLES_VUE) or en_jeu.role_utile(k))]
 
 
 def _vivant(pid):

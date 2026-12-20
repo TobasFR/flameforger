@@ -37,9 +37,21 @@ u32.GetAncestor.argtypes = [wintypes.HWND, ctypes.c_uint]
 GWL_EXSTYLE_, WS_EX_TOOLWINDOW_, WS_EX_APPWINDOW_ = -20, 0x80, 0x40000
 DEFAUT = {'touche_menu': 'F10', 'touche_coller': 'F8', 'touche_annuler': 'F9', 'touche_masquer': 'F4',
           'touche_tourner': 'F7', 'touche_zero': 'F5', 'touche_figer': 'F6',
-          'touche_prendre_coffre': 'MAJ+X', 'touche_poser_coffre': 'MAJ+V', 'touche_zone': 'MAJ+C',
+          'touche_prendre_coffre': 'MAJ+X', 'touche_poser_coffre': 'MAJ+V',
           'touche_coffres': 'CTRL+F', 'touche_fabrication': 'F3', 'touche_souris_liste': 'MAJ+F2',
-          'touche_aide': 'F2', 'touche_suivis': 'MAJ+F3'}   # 30/11 : Maj + F3 = objets suivis ;
+          'touche_aide': 'F2', 'touche_suivis': 'MAJ+F3',
+          'touche_vue_haut': 'PAGE PRÉC.', 'touche_vue_bas': 'PAGE SUIV.',
+          # 20/12 (demande : « tous les raccourcis réglables ») : touches du fantôme, fixes avant
+          'touche_f_gauche': 'FLÈCHE GAUCHE', 'touche_f_droite': 'FLÈCHE DROITE',
+          'touche_f_avant': 'FLÈCHE HAUT', 'touche_f_arriere': 'FLÈCHE BAS',
+          'touche_f_monter': 'PAGE PRÉC.', 'touche_f_descendre': 'PAGE SUIV.', 'touche_f_accroche': 'MAJ',
+          'touche_terrain': '',
+          # 17/12 (2) (demande : « une partie à part, avec des raccourcis ») : touches du MODE TERRAIN, lues
+          # seulement quand il est allumé ; bloc Inser / Suppr / Origine / Fin (libre dans le jeu et dans le mod)
+          'touche_t_appliquer': 'INSER', 'touche_t_annuler': 'SUPPR',
+          'touche_t_mat_prec': 'ORIGINE', 'touche_t_mat_suiv': 'FIN',
+          'touche_t_outil_prec': 'MAJ+ORIGINE', 'touche_t_outil_suiv': 'MAJ+FIN',
+          'touche_t_plus': 'MAJ+PAGE PRÉC.', 'touche_t_moins': 'MAJ+PAGE SUIV.'}   # 17/12 : pinceau de terrain, AUCUNE touche par défaut (le joueur)   # 17/12 : vue de dessus   # 30/11 : Maj + F3 = objets suivis ;
 # 25/11 (demande : « sur F2 simple, F1 déjà utilisé en jeu ») ; Maj + F2 = souris
 # roue crantée (22/11) : raccourcis réglables, dans l'ordre affiché
 # 25/11 (demande : « enlève les icônes devant, écris juste la phrase du paramètre ») : libellés COURTS (aussi dans
@@ -50,12 +62,29 @@ ROLES = [('touche_menu', "Montrer / cacher l'appli"), ('touche_coller', 'Coller'
          ('touche_zero', 'Remettre à zéro'), ('touche_figer', 'Figer'),
          ('touche_prendre_coffre', 'Prendre coffre / atelier'),
          ('touche_poser_coffre', 'Poser coffre / atelier'),
-         ('touche_zone', 'Zone sans bloc'),
          ('touche_coffres', 'Chercher dans les coffres'),
          ('touche_fabrication', 'Liste de fabrication'),
          ('touche_souris_liste', 'Souris sur la liste'),
          ('touche_suivis', 'Objets suivis'),
-         ('touche_aide', 'Aide-mémoire des touches')]
+         ('touche_aide', 'Aide-mémoire des touches'),
+         ('touche_vue_haut', 'Vue plus haute'),
+         ('touche_vue_bas', 'Vue plus basse'),
+         ('touche_terrain', 'Mode Terrain'),
+         ('touche_t_appliquer', "Appliquer l'outil"),
+         ('touche_t_annuler', 'Défaire le dernier coup'),
+         ('touche_t_mat_prec', 'Matière précédente'),
+         ('touche_t_mat_suiv', 'Matière suivante'),
+         ('touche_t_outil_prec', 'Outil précédent'),
+         ('touche_t_outil_suiv', 'Outil suivant'),
+         ('touche_t_plus', 'Pinceau plus grand'),
+         ('touche_t_moins', 'Pinceau plus petit'),
+         ('touche_f_gauche', 'Fantôme vers la gauche'),
+         ('touche_f_droite', 'Fantôme vers la droite'),
+         ('touche_f_avant', 'Fantôme vers l\'avant'),
+         ('touche_f_arriere', 'Fantôme vers l\'arrière'),
+         ('touche_f_monter', 'Monter le fantôme'),
+         ('touche_f_descendre', 'Descendre le fantôme'),
+         ('touche_f_accroche', 'Changer le bloc d\'accroche')]
 DETAILS_ROLES = {
     'touche_menu': "Montre ou cache l'appli par-dessus le jeu ; un clic dans le jeu la cache aussi.",
     'touche_coller': "Colle le plan choisi (ou la zone, ou la copie du cadre) là où le fantôme le montre.",
@@ -68,8 +97,6 @@ DETAILS_ROLES = {
     'touche_prendre_coffre': "Prend le coffre ou l'atelier visé (forge, fonderie, four, séchoir…) pour le déplacer "
                              "avec son contenu. Si on ne vise ni coffre ni atelier : coin d'une zone sans bloc.",
     'touche_poser_coffre': "Pose le coffre ou l'atelier pris là où l'on vise, avec son contenu.",
-    'touche_zone': "Choisit une zone coin par coin (cadre jaune), seulement la zone. « Prendre coffre / atelier » le "
-                   "fait aussi quand on ne vise ni coffre ni atelier.",
     'touche_coffres': "Ouvre la fenêtre « Chercher dans les coffres ».",
     'touche_fabrication': "Montre ou cache la liste de fabrication par-dessus le jeu.",
     'touche_souris_liste': "Libère la souris sur la liste de fabrication pour la déplacer ou l'agrandir ; le même "
@@ -77,9 +104,66 @@ DETAILS_ROLES = {
     'touche_suivis': "Montre ou cache la liste des objets suivis par-dessus le jeu.",
     'touche_aide': "Montre ou cache un petit rappel discret des raccourcis par-dessus le jeu (mis à jour quand les "
                    "raccourcis changent).",
+    'touche_vue_haut': "Vue de dessus (case des Paramètres) : la caméra de construction recule d'un cran de plus au-dessus "
+                       "de la base. Sans effet si la case est décochée.",
+    'touche_vue_bas': "Vue de dessus (case des Paramètres) : la caméra de construction se rapproche d'un cran. Sans "
+                      "effet si la case est décochée.",
+    'touche_terrain': "Pinceau de terrain (case des Paramètres) : allume ou coupe le mode Terrain (barre des "
+                      "matières en bas du jeu, caméra un peu au-dessus). Aucune touche par défaut.",
+    'touche_t_appliquer': "Mode Terrain : applique l'outil choisi là où l'on vise, en mode construction.",
+    'touche_t_annuler': "Mode Terrain : défait le dernier coup du pinceau (et remet les coffres comme avant).",
+    'touche_t_mat_prec': "Mode Terrain : choisit la matière d'avant dans la barre du bas.",
+    'touche_t_mat_suiv': "Mode Terrain : choisit la matière suivante dans la barre du bas.",
+    'touche_t_outil_prec': "Mode Terrain : outil d'avant (Monter, Creuser, Aplanir, Lisser, Peindre, Pipette).",
+    'touche_t_outil_suiv': "Mode Terrain : outil suivant (Monter, Creuser, Aplanir, Lisser, Peindre, Pipette).",
+    'touche_t_plus': "Mode Terrain : pinceau plus grand (jusqu'à 5 m).",
+    'touche_t_moins': "Mode Terrain : pinceau plus petit (jusqu'à 1 m).",
+    'touche_f_gauche': "Déplace le fantôme (plan, zone ou coffre pris) d'un bloc vers la gauche, vu de la caméra.",
+    'touche_f_droite': "Déplace le fantôme (plan, zone ou coffre pris) d'un bloc vers la droite, vu de la caméra.",
+    'touche_f_avant': "Déplace le fantôme (plan, zone ou coffre pris) d'un bloc vers l'avant, vu de la caméra.",
+    'touche_f_arriere': "Déplace le fantôme (plan, zone ou coffre pris) d'un bloc vers l'arrière, vu de la caméra.",
+    'touche_f_monter': "Monte le fantôme d'un bloc. Pendant un plan, une zone ou un coffre en cours, la vue de "
+                       "dessus ne réagit pas à cette touche.",
+    'touche_f_descendre': "Descend le fantôme d'un bloc. Pendant un plan, une zone ou un coffre en cours, la vue "
+                          "de dessus ne réagit pas à cette touche.",
+    'touche_f_accroche': "Touche à tenir : avec les touches de déplacement du fantôme, change le bloc du plan qui "
+                         "suit la visée au lieu de déplacer le plan.",
 }
+# 17/12 : raccourcis de la vue de dessus, actifs seulement si sa case des Paramètres est cochée
+ROLES_VUE = ('touche_vue_haut', 'touche_vue_bas')
+# 17/12 : raccourci du pinceau de terrain, actif seulement si sa case des Paramètres est cochée ; peut rester VIDE
+ROLES_MODE_TERRAIN = ('touche_t_appliquer', 'touche_t_annuler', 'touche_t_mat_prec', 'touche_t_mat_suiv',
+                      'touche_t_outil_prec', 'touche_t_outil_suiv', 'touche_t_plus', 'touche_t_moins')         # 17/12 (2) : lues seulement quand le mode Terrain est allumé
+ROLES_TERRAIN = ('touche_terrain',) + ROLES_MODE_TERRAIN
+ROLES_OPTION = ROLES_VUE + ROLES_TERRAIN
+# 20/12 : touches de déplacement du fantôme (colonne « Fantôme » de la fenêtre) ; accroche = touche TENUE
+ROLES_FANTOME = ('touche_f_gauche', 'touche_f_droite', 'touche_f_avant', 'touche_f_arriere', 'touche_f_monter',
+                 'touche_f_descendre', 'touche_f_accroche')
+MAINTIEN = {'MAJ': 0x10, 'CTRL': 0x11, 'TAB': 0x09}
+# mêmes touches permises pour 2 rôles : la vue de dessus se tait pendant un plan en cours (EnJeu.boucle)
+PARTAGES = {frozenset(('touche_vue_haut', 'touche_f_monter')), frozenset(('touche_vue_bas', 'touche_f_descendre'))}
+ROLES_VIDE = ROLES_TERRAIN                         # 17/12 (2) : on peut aussi vider une touche du mode
+
+
+def role_utile(k):
+    """raccourci en service : fonction cochée et, pour la vue de dessus, case cochée"""
+    import fonctions
+    if not fonctions.role_actif(k):
+        return False
+    if k in ROLES_VUE:
+        import vue_dessus
+        return vue_dessus.voulue()
+    if k in ROLES_MODE_TERRAIN:                       # 17/12 (2) : seulement mode Terrain allumé
+        import pinceau_terrain
+        return pinceau_terrain.allume()
+    if k in ROLES_TERRAIN:
+        import pinceau_terrain
+        return pinceau_terrain.voulu()
+    return True
 # touches du fantôme : nom interne (fantome.py) -> rôle
-FANTOME = {'f7': 'touche_tourner', 'f5': 'touche_zero', 'f6': 'touche_figer'}
+FANTOME = {'f7': 'touche_tourner', 'f5': 'touche_zero', 'f6': 'touche_figer',
+           'gauche': 'touche_f_gauche', 'droite': 'touche_f_droite', 'haut': 'touche_f_avant',
+           'bas': 'touche_f_arriere', 'pgup': 'touche_f_monter', 'pgdn': 'touche_f_descendre'}
 
 
 def touches():
@@ -94,11 +178,8 @@ def touches():
 
 
 def theme_voulu():
-    """thème « façon Enshrouded » du menu en jeu (case de la roue crantée ; oui par défaut, demande)"""
-    try:
-        return bool(json.load(open(mj_.REGLAGES, encoding='utf-8')).get('theme_enshrouded', True))
-    except (OSError, ValueError):
-        return True
+    """20/12 (demande : « laisse les couleurs façon Enshrouded, mets pas l'option ») : toujours oui"""
+    return True
 
 
 def bloquer_voulu():
@@ -118,20 +199,19 @@ def ecrire_bloquer(oui):
     json.dump(d, open(mj_.REGLAGES, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
+def nom_lisible(nom):
+    """« MAJ+INSER » -> « Maj + Inser » (bulles) ; vide -> « - »"""
+    if not nom:
+        return '-'
+    import aide_touches
+    return aide_touches.nom_touche(nom)
+
+
 def raccourcis_codes(t):
     """{rôle: 'MAJ+X'…} -> [(vk, [modificateurs])] (touches à cacher au jeu) ; 07/12 : sans les rôles des fonctions
     décochées (le jeu reçoit alors ces touches normalement)"""
     import fonctions
-    return [c for c in (mj_.decoder(v) for k, v in t.items() if fonctions.role_actif(k)) if c[0]]
-
-
-def ecrire_theme(oui):
-    try:
-        d = json.load(open(mj_.REGLAGES, encoding='utf-8'))
-    except (OSError, ValueError):
-        d = {}
-    d['theme_enshrouded'] = bool(oui)
-    json.dump(d, open(mj_.REGLAGES, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return [c for c in (mj_.decoder(v) for k, v in t.items() if role_utile(k) and k != 'touche_f_accroche') if c[0]]
 
 
 def ecrire_touches(t):
@@ -149,7 +229,8 @@ def pour_fantome(t):
     """{'f7': [code, 'F7', [modificateurs]], …, 'coller': 'F8', …} écrit dans fantome.json : touches et textes"""
     r = {f: [(mj_.decoder(t[k])[0] or 0), t[k], mj_.decoder(t[k])[1]] for f, k in FANTOME.items()}
     r.update({k[7:]: t[k] for k in ('touche_coller', 'touche_masquer', 'touche_annuler', 'touche_poser_coffre',
-                                       'touche_zone', 'touche_prendre_coffre')})
+                                       'touche_prendre_coffre')})
+    r['maj_code'] = MAINTIEN.get(t.get('touche_f_accroche'), 0x10)   # 20/12 : touche tenue (jamais bloquée)
     r['theme'] = theme_voulu()                              # 24/11 : barre du fantôme aux couleurs du jeu
     r['bloquer'] = bloquer_voulu()                          # 24/11 : le fantôme voit aussi les touches avalées
     return r
@@ -277,24 +358,31 @@ DEPLACEMENT = set('ZQSDWA')          # Maj = courir : Maj + une touche de dépla
 def verifier(n):
     """n = {rôle: 'MAJ+A'…} -> message d'erreur, ou '' si tout va bien"""
     lab = dict(ROLES)
-    vus, bases = {}, {}
+    vus, bases, vus_k = {}, {}, {}
     for k, _l in ROLES:
         nom = n[k]
         mod, base = separer(nom)
+        if k in ROLES_VIDE and not base:              # 17/12 : aucune touche (permis pour ces rôles)
+            continue
+        if k == 'touche_f_accroche':                  # 20/12 : touche tenue, seule
+            if nom not in MAINTIEN:
+                return f'{lab[k]} : choisis Maj, Ctrl ou Tab.'
+            continue
         if mj_.decoder(nom)[0] is None:
             return (f"{lab[k]} : une lettre ou un chiffre seul gênerait le jeu, ajoute Maj ou Ctrl."
                     if base in mj_.LETTRES else f'{lab[k]} : touche « {nom} » inconnue.')
         if mod == 'Maj' and base in DEPLACEMENT:
             return f'{lab[k]} : Maj sert à courir, Maj + {base} partirait en courant : prends Ctrl + {base}.'
-        if nom in vus:
+        if nom in vus and frozenset((k, vus_k[nom])) not in PARTAGES:
             return f'« {nom} » sert deux fois : {vus[nom]} et {lab[k]}.'
         # 25/11 : seule ET avec Maj / Ctrl permis (EnJeu.masquee : la combinaison complète répond seule), SAUF pour
         # les touches lues aussi par le fantôme (tourner, zéro, figer : il ne connaît pas cette règle)
         if (base in bases and (mod == 'Aucun') != (bases[base][0] == 'Aucun')
-                and (k in FANTOME.values() or bases[base][2] in FANTOME.values())):
+                and (k in FANTOME.values() or bases[base][2] in FANTOME.values())
+                and not (k in ROLES_MODE_TERRAIN or bases[base][2] in ROLES_MODE_TERRAIN)):   # 20/12
             return (f'{base} seule et avec Maj / Ctrl à la fois ({bases[base][1]} et {lab[k]}) : '
                     'prends une autre touche.')
-        vus[nom], bases[base] = lab[k], (mod, lab[k], k)
+        vus[nom], bases[base], vus_k[nom] = lab[k], (mod, lab[k], k), k
     return ''
 
 
@@ -309,52 +397,43 @@ def fenetre_raccourcis(root, apres=None, couleurs=None, dossier=None, sans_param
     fen.configure(bg=bg, padx=14, pady=12)
     fen.attributes('-topmost', True)
     fen.transient(root)
-    # 26/11 : 2 pages (onglets) : « Raccourcis » (w, l'existant) et « Paramètres généraux » (p2)
-    # 25/11 : sans_parametres (appli) = raccourcis seuls ; les paramètres sont dans la fenêtre ⚙ Paramètres
-    # 25/11 (demande : « oui supprime ») : page 2 « Paramètres généraux » RETIRÉE (mêmes cases que ⚙ Paramètres) :
-    # plus d'onglets, la fenêtre ne contient que les touches ; p2 construite mais jamais montrée ni enregistrée
-    onglets = tk.Frame(fen, bg=bg)
     fen.title('Raccourcis clavier')
     w = tk.Frame(fen, bg=bg)
-    p2 = tk.Frame(fen, bg=bg)
-    boutons = {}
-
-    def page(n):
-        (p2 if n == 1 else w).pack_forget()
-        (w if n == 1 else p2).pack(fill='both', expand=True, before=bas)
-        for i, b in boutons.items():
-            b.configure(bg='#3d7bd9' if i == n else champ, fg='white' if i == n else fg)
-    for i, txt in ((1, 'Raccourcis'), (2, 'Paramètres généraux')):
-        boutons[i] = tk.Button(onglets, text=txt, command=lambda i=i: page(i), relief='flat', padx=10, pady=3,
-                               activebackground='#3d7bd9', cursor='hand2', font=('Segoe UI', 9, 'bold'))
-        boutons[i].pack(side='left', padx=(0, 4))
     titre_ = tk.Label(w, text='Raccourcis en jeu', bg=bg, fg=fg, font=('Segoe UI', 10, 'bold'))
     titre_.grid(row=0, column=0, columnspan=3, sticky='w', pady=(0, 2))
     infobulle(titre_, "Touches lues quand le jeu est au 1er plan.")
     tk.Label(w, text='Lettres et chiffres : seulement avec Maj ou Ctrl.', bg=bg, fg='#9aa4b2',
              font=('Segoe UI', 9)).grid(row=1, column=0, columnspan=3, sticky='w', pady=(0, 8))
     noms = list(mj_.VK) + list(mj_.LETTRES)
+    noms_vide = [''] + noms                           # 17/12 : rôles qui peuvent rester sans touche
     vars_, mods_, libelles_ = {}, {}, {}
-    for i, (k, lab) in enumerate(ROLES, 2):
+    roles_g = [r_ for r_ in ROLES if r_[0] not in ROLES_MODE_TERRAIN + ROLES_FANTOME]
+    roles_f = [r_ for r_ in ROLES if r_[0] in ROLES_FANTOME]
+    roles_d = [r_ for r_ in ROLES if r_[0] in ROLES_MODE_TERRAIN]
+    t_d = tk.Label(w, text='Mode Terrain', bg=bg, fg=fg, font=('Segoe UI', 10, 'bold'))
+    t_d.grid(row=0, column=4, columnspan=3, sticky='w', padx=(24, 0), pady=(0, 2))
+    infobulle(t_d, "Touches lues seulement quand le mode Terrain est allumé (page Terrain de l'appli).")
+    places = {k: (i, 0) for i, (k, _l) in enumerate(roles_g, 2)}
+    places.update({k: (i, 4) for i, (k, _l) in enumerate(roles_d, 2)})
+    r_f = len(roles_d) + 3
+    t_f = tk.Label(w, text='Fantôme', bg=bg, fg=fg, font=('Segoe UI', 10, 'bold'))
+    t_f.grid(row=r_f, column=4, columnspan=3, sticky='w', padx=(24, 0), pady=(8, 2))
+    infobulle(t_f, "Touches lues quand un plan, une zone ou un coffre pris est montré en fantôme.")
+    places.update({k: (i, 4) for i, (k, _l) in enumerate(roles_f, r_f + 1)})
+    for k, lab in ROLES:
+        i, c0 = places[k]
         l_ = libelles_[k] = tk.Label(w, text=lab, bg=bg, fg=fg, font=('Segoe UI', 9), anchor='w')
-        l_.grid(row=i, column=0, sticky='w', padx=(0, 12), pady=2)
+        l_.grid(row=i, column=c0, sticky='w', padx=(24 if c0 else 0, 12), pady=2)
         if DETAILS_ROLES.get(k):                      # 25/11 : libellé court, détail au survol
             infobulle(l_, DETAILS_ROLES[k])
         m0, b0 = separer(t[k])
         m, v = tk.StringVar(value=m0), tk.StringVar(value=b0)
-        ttk.Combobox(w, textvariable=m, values=list(COMBOS), state='readonly', width=10).grid(row=i, column=1,
-                                                                                               padx=(0, 4), pady=2)
-        ttk.Combobox(w, textvariable=v, values=noms, state='readonly', width=9).grid(row=i, column=2, pady=2)
+        ttk.Combobox(w, textvariable=m, values=list(COMBOS), state='disabled' if k == 'touche_f_accroche' else
+                     'readonly', width=10).grid(row=i, column=c0 + 1, padx=(0, 4), pady=2)
+        ttk.Combobox(w, textvariable=v, values=(list(MAINTIEN) if k == 'touche_f_accroche' else noms_vide if k in
+                     ROLES_VIDE else noms), state='readonly', width=13).grid(row=i, column=c0 + 2, pady=2)
         vars_[k], mods_[k] = v, m
-    fin = len(ROLES) + 2
-    theme = tk.BooleanVar(value=theme_voulu())
-    cb_theme = tk.Checkbutton(w, text="Couleurs façon Enshrouded", variable=theme, bg=bg, fg=fg,
-                              activebackground=bg, activeforeground=fg, selectcolor=champ, font=('Segoe UI', 9))
-    cb_theme.grid(row=fin, column=0, columnspan=3, sticky='w', pady=(8, 0))
-    infobulle(cb_theme, "Boutons, cases et couleurs comme dans le jeu, pour l'appli et le menu en jeu. Pris en "
-                        "compte au prochain lancement.")
-    if sans_parametres:
-        w.grid_slaves(row=fin)[0].grid_remove()
+    fin = len(roles_g) + 2
     bloq = tk.BooleanVar(value=bloquer_voulu())
     cb_bloq = tk.Checkbutton(w, text="Le jeu ne reçoit pas ces raccourcis", variable=bloq, bg=bg, fg=fg,
                              activebackground=bg, activeforeground=fg, selectcolor=champ, font=('Segoe UI', 9),
@@ -362,27 +441,16 @@ def fenetre_raccourcis(root, apres=None, couleurs=None, dossier=None, sans_param
     cb_bloq.grid(row=fin + 3, column=0, columnspan=3, sticky='w', pady=(2, 0))
     infobulle(cb_bloq, "La touche d'un raccourci n'arrive plus au jeu : par exemple « Prendre coffre / atelier » ne "
                        "fait plus rien d'autre dans le jeu en même temps.")
-    # page 2 : une case par ligne de REGLAGES_GENERAUX, avec sa valeur actuelle (fantome_reglages.json)
-    tk.Label(p2, text="Paramètres généraux (les mêmes cases que dans l'appli)", bg=bg, fg=fg,
-             font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(0, 6))
-    actuels, gen = reglages_generaux(dossier), {}
-    for k, txt, _d in REGLAGES_GENERAUX:
-        gen[k] = tk.BooleanVar(value=actuels[k])
-        cb_ = tk.Checkbutton(p2, text=txt, variable=gen[k], bg=bg, fg=fg, activebackground=bg, activeforeground=fg,
-                             selectcolor=champ, font=('Segoe UI', 9), wraplength=420, justify='left', anchor='w')
-        cb_.pack(anchor='w', pady=2)
-        if DETAILS_GENERAUX.get(k):
-            infobulle(cb_, DETAILS_GENERAUX[k])
     bas = tk.Frame(fen, bg=bg)
     msg = tk.Label(bas, text='', bg=bg, fg='#e0a040', font=('Segoe UI', 9), wraplength=380, justify='left')
     msg.pack(side='top', anchor='w', pady=(6, 0))
     bas.pack(side='bottom', fill='x', pady=(8, 0))
     bas_b = tk.Frame(bas, bg=bg)
     bas_b.pack(side='right')
-    page(1)
+    w.pack(fill='both', expand=True, before=bas)
 
     def valeurs():
-        return {k: COMBOS.get(mods_[k].get(), '') + vars_[k].get() for k in vars_}
+        return {k: (COMBOS.get(mods_[k].get(), '') + vars_[k].get()) if vars_[k].get() else '' for k in vars_}
 
     def enregistrer():
         n = valeurs()
@@ -393,8 +461,6 @@ def fenetre_raccourcis(root, apres=None, couleurs=None, dossier=None, sans_param
         try:
             ecrire_touches(n)
             ecrire_bloquer(bloq.get())
-            if not sans_parametres:     # sinon : cases réglées en direct dans ⚙ Paramètres (jamais écrasées ici)
-                ecrire_theme(theme.get())
         except OSError as e:
             msg.config(text=f"Impossible d'enregistrer : {e}")
             return False
@@ -412,8 +478,8 @@ def fenetre_raccourcis(root, apres=None, couleurs=None, dossier=None, sans_param
     for txt, cmd in (('Par défaut', defaut), ('Annuler', fen.destroy), ('Enregistrer', enregistrer)):
         tk.Button(bas_b, text=txt, command=cmd, bg=champ, fg=fg, activebackground='#3d7bd9', relief='flat',
                   padx=10, pady=3, cursor='hand2').pack(side='left', padx=(6, 0))
-    fen._vars, fen._mods, fen._enregistrer, fen._msg, fen._theme = vars_, mods_, enregistrer, msg, theme   # tests
-    fen._bloq, fen._generaux, fen._page, fen._libelles = bloq, gen, page, libelles_
+    fen._vars, fen._mods, fen._enregistrer, fen._msg = vars_, mods_, enregistrer, msg   # tests
+    fen._bloq, fen._libelles = bloq, libelles_
     return fen
 
 
@@ -483,6 +549,13 @@ class EnJeu:
         self.visible, self.montre_a, self.appuyees, self.occupe = False, 0.0, set(), False
         self.bulle, self.bulle_id = None, None
         self.session = session_monde()
+        if not appli:                       # 17/12 (2) : le mode Terrain repart toujours coupé (caméra d'origine)
+            try:
+                import pinceau_terrain as _pt
+                if _pt.etat()['actif']:
+                    _pt.ecrire_etat(actif=False)
+            except Exception:
+                pass
         self.role = None                    # 01/12 : rôle du monde déjà annoncé (voir INVITE)
         # 02/12 : 1re commande d'une partie lente (le mod se prépare) -> bulle d'attente si la réponse tarde
         vf.si_premiere_attente = lambda: self.root.after(0, self.dire, PREMIERE_ATTENTE, 60000)
@@ -673,8 +746,7 @@ class EnJeu:
                   f"{self.t['touche_masquer']} masquer · {self.t['touche_annuler']} annuler", 5000)
 
     def touche(self, nom):
-        import fonctions
-        if not fonctions.role_actif(nom):                  # 07/12 : fonction décochée -> raccourci sans effet
+        if not role_utile(nom):                            # 07/12 : fonction décochée -> raccourci sans effet
             self.appuyees.discard(nom)
             return False
         bas = mj_.touche_bas(self.t.get(nom, ''))          # « F8 », « MAJ+A », « CTRL+MAJ+5 »…
@@ -869,6 +941,9 @@ class EnJeu:
                     self.dire('Repère du coffre effacé.', 3000)
                 else:
                     self.masquer()
+            if jeu_devant and self.touche('touche_terrain'):          # 17/12 : mode Terrain marche / arrêt
+                self.pinceau_basculer()
+            self.touches_terrain(jeu_devant)                   # 17/12 (2) : SES raccourcis, Coller / Annuler libres
             if jeu_devant and self.touche('touche_coller'):
                 alerte_ = self.alerte_version()                # 25/11 : jeu mis à jour, mod pas prêt -> on le redit
                 if alerte_:
@@ -909,8 +984,6 @@ class EnJeu:
                 self.poser_coffre()
             if jeu_devant and self.touche('touche_tourner'):          # 24/11 : tourner le coffre pris (F7)
                 self.tourner_coffre()
-            if jeu_devant and self.touche('touche_zone'):             # 25/11 : zone sans bloc
-                self.zone_coin()
             if (jeu_devant or moi_devant) and self.touche('touche_souris_liste'):  # 25/11 : souris libre
                 self.journal(f"touche souris liste ({self.t.get('touche_souris_liste')}) : jeu devant {jeu_devant}, "
                              f"moi devant {moi_devant}, menu visible {self.visible}")
@@ -924,6 +997,13 @@ class EnJeu:
             if (jeu_devant or moi_devant) and self.touche('touche_suivis'):       # 30/11 : objets suivis
                 import suivis_en_jeu
                 suivis_en_jeu.raccourci(self)
+            for k_, sens_ in (('touche_vue_haut', 1), ('touche_vue_bas', -1)):      # 17/12 : vue de dessus
+                # 20/12 : Page préc. / suiv. montent aussi le fantôme (fantome.py) : plan, zone ou coffre en cours ->
+                # ces touches restent au fantôme, la caméra ne bouge pas
+                if jeu_devant and self.touche(k_) and not (self.t.get(k_) in (self.t.get('touche_f_monter'),
+                                                                             self.t.get('touche_f_descendre'))
+                                                           and self.en_cours()):
+                    self.vue_dessus_cran(sens_)
             if (jeu_devant or moi_devant) and self.touche('touche_aide'):          # 25/11 : aide-mémoire
                 import aide_touches
                 r_ = aide_touches.basculer(self.root, None, self.journal, self.pid)
@@ -931,6 +1011,175 @@ class EnJeu:
         except Exception as e:
             self.log(f'en jeu : {e!r}')
         self.root.after(40, self.boucle)
+
+    # ------------------------------------------------------------------ pinceau de terrain (17/12)
+    def pinceau_actif(self):
+        import pinceau_terrain as pt
+        return pt.voulu() and pt.etat()['actif']
+
+    def pinceau_basculer(self, oui=None):
+        """17/12 (2) : mode Terrain allumé / coupé : barre des matières en bas du jeu, caméra un peu au-dessus
+        (vue_dessus.py) remise comme avant à l'arrêt"""
+        import pinceau_terrain as pt
+        if not pt.voulu():
+            return
+        e = pt.etat()
+        oui = (not e['actif']) if oui is None else bool(oui)
+        e = pt.ecrire_etat(actif=oui)
+        if oui:
+            self.dire(f"Mode Terrain : {pt.NOMS_OUTILS[e['outil']]}, {e['rayon']} m, {pt.NOMS_MODES[e['mode']]}. "
+                      f"{nom_lisible(self.t.get('touche_t_appliquer'))} : appliquer", 5000)
+        else:
+            self.dire('Mode Terrain coupé.', 3000)
+        self.terrain_camera(oui and e.get('camera', True))
+        self.barre_terrain_maj()
+        getattr(self.root, '_maj_pinceau', lambda: None)()
+
+    def terrain_camera(self, oui):
+        """caméra du mode Terrain : vue de dessus au cran HAUTEUR_CAMERA ; à l'arrêt, remise comme avant SEULEMENT
+        si c'est le mode Terrain qui l'avait allumée (une vue de dessus déjà active reste comme elle était)"""
+        import pinceau_terrain as pt
+        import vue_dessus
+        if not self.pid or os.environ.get('COMPAGNON_INVISIBLE'):
+            if oui:
+                self.camera_terrain = True
+            return
+        v = vue_dessus.vue(self.pid, log=self.journal)
+        a_nous = getattr(self, 'camera_terrain', False)
+
+        def travail():
+            if oui:
+                if v.actif():
+                    return None                              # vue de dessus déjà là : on n'y touche pas
+                return 'allumee' if v.activer(pt.HAUTEUR_CAMERA) else None
+            if a_nous and v.actif():
+                v.desactiver()
+                return 'eteinte'
+            return None
+
+        def fini(r):
+            if isinstance(r, Exception):
+                self.journal(f'mode Terrain : caméra impossible ({r!r})')
+                return
+            if r == 'allumee':
+                self.camera_terrain = True
+            elif r == 'eteinte' or not oui:
+                self.camera_terrain = False
+            maj_ = getattr(self.root, '_maj_vue_dessus', None)
+            if maj_:
+                self.root.after(0, maj_)
+        vue_dessus.en_fond(travail, fini)
+
+    def barre_terrain_maj(self, montrer=None):
+        """barre des matières en bas du jeu : montrée si le mode Terrain est allumé et le jeu (ou l'appli) devant,
+        menu F10 fermé"""
+        import pinceau_terrain as pt
+        try:
+            if getattr(self, 'barre_terrain', None) is None:
+                if not pt.allume():
+                    return None
+                import barre_terrain
+                self.barre_terrain = barre_terrain.Barre(self.root, self.pid, self.terrain_matiere,
+                                                         rendre_focus=self.rendre_focus_au_jeu, journal=self.journal)
+            if montrer is None:
+                montrer = (pt.allume() and bool(self.pid) and not getattr(self, 'visible', False)
+                           and mj_.jeu_ou_moi_devant(self.pid))
+            return self.barre_terrain.maj(montrer)
+        except Exception as x:
+            self.journal(f'barre du mode Terrain : {x!r}')
+            return None
+
+    def terrain_matiere(self, m):
+        """clic sur une matière de la barre du bas"""
+        import pinceau_terrain as pt
+        pt.ecrire_etat(materiau=m)
+        self.barre_terrain_maj()
+        getattr(self.root, '_maj_pinceau', lambda: None)()
+
+    def touches_terrain(self, jeu_devant):
+        """17/12 (2) : raccourcis du mode Terrain (role_utile : seulement mode allumé) ; barre tenue à jour"""
+        import pinceau_terrain as pt
+        if jeu_devant:
+            if self.touche('touche_t_appliquer'):
+                self.pinceau()
+            if self.touche('touche_t_annuler'):
+                self.annuler()
+            for k, cle, sens in (('touche_t_mat_prec', 'materiau', -1), ('touche_t_mat_suiv', 'materiau', 1),
+                                 ('touche_t_outil_prec', 'outil', -1), ('touche_t_outil_suiv', 'outil', 1),
+                                 ('touche_t_plus', 'rayon', 1), ('touche_t_moins', 'rayon', -1)):
+                if self.touche(k):
+                    e = pt.changer(cle, sens)
+                    if cle == 'outil':
+                        self.dire(pt.NOMS_OUTILS[e['outil']], 1500)
+                    elif cle == 'rayon':
+                        self.dire(f"{e['rayon']} m", 1500)
+                    self.barre_terrain_maj()
+                    getattr(self.root, '_maj_pinceau', lambda: None)()
+        self.barre_n = getattr(self, 'barre_n', 0) + 1           # barre : 5 fois / s suffit (boucle à 25 / s)
+        if self.barre_n % 5 == 0:
+            self.barre_terrain_maj()
+
+    def pinceau(self, outil=None):
+        """17/12 : applique l'outil du pinceau de terrain là où l'on vise (le mod capture, on calcule, le mod pose)"""
+        import pinceau_terrain as pt
+        if self.invite():
+            return
+        alerte_ = self.alerte_version()
+        if alerte_:
+            self.dire(alerte_, 10000)
+            return
+        e = pt.etat()
+        if outil:                                              # raccourci Pipette : sans changer d'outil
+            e['outil'] = outil
+
+        def travail():
+            self.root.after(0, self.dire, f"{pt.NOMS_OUTILS[e['outil']]}…", 30000)
+            case, point, cam = self.lire_visee()
+            if case is None:
+                self.root.after(0, self.dire, 'Vise le terrain en mode construction.', 6000)
+                return
+            try:
+                texte, m, n_ = pt.appliquer((case, point, cam), e['outil'], e['rayon'], e['materiau'], e['mode'],
+                                        getattr(self.engine, 'path', None), log=lambda *a: None)
+            except RuntimeError as x:
+                self.root.after(0, self.dire, f'Pinceau : rien changé : {x}', 8000)
+                return
+            if m is not None:                                  # pipette : matière choisie
+                pt.ecrire_etat(materiau=m)
+                self.root.after(0, lambda: getattr(self.root, '_maj_pinceau', lambda: None)())
+                self.root.after(0, self.barre_terrain_maj)
+            elif n_:
+                self.noter_action(('plan', None))
+                getattr(self.engine, "apres_direct", lambda: None)()
+                texte += f" — {nom_lisible(self.t.get('touche_t_annuler'))} : annuler"
+            self.root.after(0, self.dire, texte, 6000)
+        self.en_fond(travail)
+
+    def vue_dessus_cran(self, sens):
+        """17/12 : vue de dessus un cran plus haute (+1) / plus basse (-1) ; l'active si elle ne l'était pas"""
+        import vue_dessus
+        if not self.pid:
+            return
+        v = vue_dessus.vue(self.pid, log=self.journal)
+
+        def travail():
+            if not v.actif():
+                return v.hauteur() if v.activer() else None
+            return v.changer_hauteur(sens)
+
+        def fini(h):
+            if isinstance(h, Exception) or h is None:
+                self.journal(f'vue de dessus : échec ({h!r})')
+                self.root.after(0, self.dire, 'Vue de dessus impossible pour le moment.', 4000)
+            else:
+                if h < 1:
+                    self.root.after(0, self.dire, 'Vue de dessus : vue normale', 2500)
+                else:
+                    self.root.after(0, self.dire, f'Vue de dessus : {h:.0f} m', 2500)
+                maj_ = getattr(self.root, '_maj_vue_dessus', None)
+                if maj_:
+                    self.root.after(0, maj_)
+        vue_dessus.en_fond(travail, fini)
 
     # ------------------------------------------------------------------ bulle
     def dire(self, texte, duree=5000):

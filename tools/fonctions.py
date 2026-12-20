@@ -30,8 +30,10 @@ ROLES = {
     # annuler / masquer effacent aussi le repère « Montrer ce coffre en jeu » de la recherche
     'touche_annuler': FANTOME + ('chercher',), 'touche_masquer': FANTOME + ('chercher',),
     'touche_zero': FANTOME, 'touche_figer': FANTOME,
+    **{k: FANTOME for k in ('touche_f_gauche', 'touche_f_droite', 'touche_f_avant', 'touche_f_arriere',
+                            'touche_f_monter', 'touche_f_descendre', 'touche_f_accroche')},   # 20/12
     'touche_prendre_coffre': ('coffre_deplacer', 'zone'), 'touche_poser_coffre': ('coffre_deplacer',),
-    'touche_zone': ('zone',), 'touche_coffres': ('chercher',),
+    'touche_coffres': ('chercher',),
     'touche_fabrication': ('fabrication',), 'touche_souris_liste': ('fabrication',),
     'touche_suivis': ('suivis',),
 }

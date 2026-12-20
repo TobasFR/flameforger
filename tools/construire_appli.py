@@ -90,7 +90,7 @@ OUTILS_DEV = ['capture.py', 'analyse_*.py', 'essai_*.py', 'diff_zones.py', 'pair
 OUTILS_PERSO = ['tri_en_jeu.py', 'trier_coffres.py', 'tri_banque.json']
 OUTILS_MAINTENANCE = ['construire_appli.py', 'contrat_ecs.py', 'recettes_objets.py', 'maj_profil.py',
                       'valeurs_deplacees.py', 'verifier_profil_jeu.py', 'mesurer_curseur.py', 'maj_jeu.py']
-VERSION = '1.0.8'                 # 15/12 : jeu 27410447 (tools/maj_jeu.py)
+VERSION = '1.0.9'                 # 20/12 : compatible avec Kiln (chargeur winmm.dll)
 # 01/12 mod classique : flameforger\LISEZ-MOI.txt
 LISEZ_MOI = r"""Flameforger
 

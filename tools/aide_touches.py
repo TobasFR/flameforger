@@ -216,10 +216,25 @@ def ecrire_reglage(dossier=None, **kv):
         pass
 
 
+# 22/12 : noms enregistrés -> noms imprimés sur le clavier de chaque langue (autres langues : anglais)
+_CLAVIER = ('INSER', 'ORIGINE', 'SUPPR', 'FIN')
+_NOMS_CLAVIER = {'fr': ('Inser', 'Début', 'Suppr', 'Fin'), 'de': ('Einfg', 'Pos1', 'Entf', 'Ende'),
+                 'es': ('Insert', 'Inicio', 'Supr', 'Fin'), 'it': ('Ins', 'Home', 'Canc', 'Fine')}
+
+
+def touche_affichee(base):
+    """touche enregistrée -> nom à afficher ; les autres touches sont rendues telles quelles"""
+    if base not in _CLAVIER:
+        return base
+    import langue
+    return _NOMS_CLAVIER.get(langue.langue() or 'fr', ('Insert', 'Home', 'Delete', 'End'))[_CLAVIER.index(base)]
+
+
 def nom_touche(nom):
     """« CTRL+MAJ+E » -> « Ctrl + Maj + E », « F10 » -> « F10 »"""
     import en_jeu
     mod, base = en_jeu.separer(nom)
+    base = touche_affichee(base)
     base = base.capitalize() if len(base) > 2 and base.isalpha() else base     # PAUSE -> Pause
     return base if mod == 'Aucun' else f'{mod} + {base}'
 

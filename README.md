@@ -10,7 +10,8 @@ Full presentation: [`docs/nexus/description_en.bbcode`](docs/nexus/description_e
 
 Game closed: extract the release zip anywhere and double-click **Installer Flameforger** (it finds the game
 folder by itself), or extract it **into the game folder** (the one with `enshrouded.exe`). It adds `winmm.dll`
-and a `flameforger` folder (the mod, with the app in `flameforger/app`). Start the game: the menu starts by
+and a `flameforger` folder (the mod, with the app in `flameforger/app`). If you use Kiln, take the release zip
+whose name ends with `-kiln` instead. Start the game: the menu starts by
 itself. Uninstall: **Desinstaller Flameforger**, or delete `winmm.dll` and the `flameforger` folder.
 
 ## Repository layout
@@ -22,6 +23,7 @@ itself. Uninstall: **Desinstaller Flameforger**, or delete `winmm.dll` and the `
 | `flameforger/leger/` | the in-game mod DLL `flameforger-runtime.dll` (Rust) |
 | `flameforger/natif/` | native engine `kfc-runtime.dll` and loader `winmm.dll` (C++, fork of ShroudForge) |
 | `flameforger/paquet/` | the compiled mod as installed in the game folder |
+| `flameforger/kiln-edition/` | the Kiln edition: native module, settings screen, packaging script |
 | `flameforger/tiers/` | source of kfc-parser 0.2.0 (GPL), shipped with releases |
 | `ia/` | AI building kit (Claude skill) |
 

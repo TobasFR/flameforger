@@ -1,3 +1,6 @@
+#include <filesystem>
+#include <fstream>
+#include <string>
 #include "voxels/write_registered_voxel_grid.h"
 #include "voxels/read_registered_voxel_grid.h"
 #include "voxels/voxel_request.h"
@@ -286,25 +289,49 @@ bool registered_root(const NamedServiceImplementation::BindingContract& binding,
 }
 }
 
+// Journal flameforger\logs\ecriture-blocs.log : l'étape qui bloque l'écriture des blocs, à chaque changement.
+void note_step(const char* step) {
+    static std::mutex mutex;
+    static std::string last;
+    std::scoped_lock lock(mutex);
+    if (last == step) return;
+    last = step;
+    HMODULE self{};
+    wchar_t path[32768]{};
+    if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+            reinterpret_cast<LPCWSTR>(&note_step), &self) || !GetModuleFileNameW(self, path, 32768)) return;
+    std::ofstream out(std::filesystem::path(path).parent_path() / L"logs" / L"ecriture-blocs.log", std::ios::app);
+    SYSTEMTIME now{};
+    GetLocalTime(&now);
+    out << now.wHour << ':' << now.wMinute << ':' << now.wSecond << ' ' << step << '\n';
+}
+
 bool WriteAvailable() {
     try {
-        if (!Healthy()) return false;
+        if (!Healthy()) { note_step("etat interne en defaut"); return false; }
         const auto binding = NamedServiceImplementation::binding_contract("impact::ImpactSystem");
         const std::int32_t origin[3]{}; const std::uint32_t dimensions[3]{1, 1, 1};
         PinnedRegion region(origin, dimensions);
         std::uintptr_t root{};
         {
             EngineContext::EcsView owner;
-            if (!EngineContext::ResolveEcs(owner) || owner.role != EngineContext::EcsRole::LocalAuthority) return false;
+            if (!EngineContext::ResolveEcs(owner) || owner.role != EngineContext::EcsRole::LocalAuthority) {
+                note_step("monde local introuvable"); return false;
+            }
             std::unique_lock operation(NamedServiceImplementation::operation_mutex, std::try_to_lock);
-            if (!operation.owns_lock()) return false;
+            if (!operation.owns_lock()) return false;          // occupé : passager
             EngineContext::EcsWriteGuard scene;
-            if (!scene.TryAcquire(owner) || !scene.Validate() || !region.AvailablePinned(owner) ||
-                !registered_root(binding, owner, root) || !scene.Validate()) return false;
+            if (!scene.TryAcquire(owner) || !scene.Validate()) { note_step("scene non acquise"); return false; }
+            if (!region.AvailablePinned(owner)) { note_step("region du monde indisponible"); return false; }
+            if (!registered_root(binding, owner, root)) { note_step("operation terraforming introuvable"); return false; }
+            if (!scene.Validate()) { note_step("scene changee"); return false; }
         }
         WriterCode code;
-        return resolve_writer(root, code);
-    } catch (...) { return false; }
+        const bool found = resolve_writer(root, code);
+        note_step(found ? "ecriture disponible" : "fonction d'ecriture non reconnue dans le code");
+        return found;
+    } catch (const std::exception& error) { note_step(error.what()); return false; }
+    catch (...) { note_step("exception"); return false; }
 }
 
 bool WriteForSession(std::uint64_t expected_session, const std::int32_t origin[3],

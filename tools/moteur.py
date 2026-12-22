@@ -1128,7 +1128,11 @@ class Engine:
         if self.paste_plan != chemin_:
             self.log("plan changé pendant l'analyse : résultat ignoré")
             return None
-        scene_ = self.make_scene(after, t, pl, tuple(self.offset))   # AVANT de publier le plan (fil de l'interface)
+        ailleurs = getattr(self, 'scene_ailleurs', None) or self.make_scene   # 22/12 : hors de la fenêtre si possible
+        scene_ = ailleurs(after, t, pl, tuple(self.offset))   # AVANT de publier le plan (fil de l'interface)
+        if self.paste_plan != chemin_:            # plan abandonné pendant le calcul
+            self.log("plan changé pendant l'analyse : résultat ignoré")
+            return None
         self.plan = {'base_md5': h, 'out': out, 'lines': lines, 't': t, 'rotation': self.rotation, 'cut': False,
                      'ref': best['ref'], 'objets': len(pl['entities']), 'pieces': cnt(r'pièces collées : (\d+)'),
                      'impossibles': cnt(r'impossibles : (\d+)'), 'alerts': alerts, 'plan_name': pl['name'],

@@ -1,7 +1,11 @@
 # Changelog
 
 ## 1.0.9
-- Compatibility with Kiln: Kiln no longer mistakes Flameforger's loader for ShroudForge's and no longer turns itself off.
+- New Kiln edition: a separate download for players who use Kiln, with Flameforger's settings in Kiln's Config screen.
+- New, off by default: top view (up to 80 m), and a Terrain mode with a brush that can be aimed with the mouse, holding the left button to paint (Settings).
+- Fixed freezes while a plan preview follows your aim.
+- Short presses on the in-game keys (such as Paste or Undo) are no longer missed while the app is busy.
+- Terrain mode applies with F11 (Insert opens Kiln); key names are shown as printed on your keyboard.
 - Simpler settings: fewer duplicate options and shortcuts; Enshrouded-style colours always on.
+- Removed: the corner-by-corner "area without blocks" shortcut and the pipette shortcut.
 - Every in-game key can now be changed, including the ghost's move, up/down and anchor keys.
-- New, off by default: top view and terrain brush (Settings).

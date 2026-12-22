@@ -71,6 +71,19 @@ def _pareil(a, b):
         return False
 
 
+CHARGEUR_KILN = 'flameforger-chargeur.dll'
+
+
+def sous_kiln(jeu):
+    """édition Kiln posée : le module natif de Kiln charge le chargeur sous un autre nom (pas de winmm.dll)"""
+    return os.path.isfile(os.path.join(jeu, 'kiln', 'native', 'flameforger', 'native.json'))
+
+
+def _dans_le_jeu(jeu, f):
+    """chemin, dans le dossier du jeu, du fichier f du paquet"""
+    return os.path.join(jeu, CHARGEUR_KILN if f == 'winmm.dll' and sous_kiln(jeu) else f)
+
+
 def autre_chargeur(jeu):
     """liste des éléments d'un autre chargeur de mods dans le dossier du jeu (à ranger avant d'installer)"""
     if os.path.isdir(os.path.join(jeu, 'shroudforge')):
@@ -95,8 +108,8 @@ def etat(jeu=None, paquet=PAQUET):
         pass
     r['autre'] = autre_chargeur(jeu)
     r['lance'] = jeu_lance()
-    if os.path.isfile(os.path.join(jeu, 'winmm.dll')) and os.path.isdir(os.path.join(jeu, DOSSIER)):
-        a_jour = all(_pareil(os.path.join(paquet, f), os.path.join(jeu, f))
+    if os.path.isfile(_dans_le_jeu(jeu, 'winmm.dll')) and os.path.isdir(os.path.join(jeu, DOSSIER)):
+        a_jour = all(_pareil(os.path.join(paquet, f), _dans_le_jeu(jeu, f))
                      for f in fichiers_paquet(paquet) if os.path.normcase(f) != os.path.normcase(os.path.join(DOSSIER, MENU)))
         r['mod'] = 'a_jour' if a_jour else 'ancien'
     return r
@@ -176,7 +189,7 @@ def installer(jeu=None, paquet=PAQUET, ranges=RANGES, racine=RACINE, log=print):
     for f in fichiers:
         if os.path.normcase(f) == menu_rel:
             continue
-        _copier(os.path.join(paquet, f), os.path.join(jeu, f))
+        _copier(os.path.join(paquet, f), _dans_le_jeu(jeu, f))
     if not garder_menu:
         os.makedirs(os.path.dirname(menu_jeu), exist_ok=True)
         with open(menu_jeu, 'w', encoding='utf-8', newline='\r\n') as x:
@@ -206,7 +219,8 @@ def retirer(jeu=None, remettre=True, ranges=RANGES, corbeille=None, log=print):
         return False, 'Jeu introuvable : choisis son dossier dans les Paramètres.'
     if jeu_lance():
         return False, "Ferme d'abord le jeu, puis recommence."
-    a_retirer = [os.path.join(jeu, n) for n in ('winmm.dll', DOSSIER)
+    a_retirer = [os.path.join(jeu, n) for n in ('winmm.dll', DOSSIER, CHARGEUR_KILN,
+                 os.path.join('kiln', 'native', 'flameforger'), os.path.join('kiln', 'mods', 'flameforger-settings'))
                  if os.path.exists(os.path.join(jeu, n))] if os.path.isdir(os.path.join(jeu, DOSSIER)) else []
     if not a_retirer:
         return False, "Le mod en jeu n'est pas installé."

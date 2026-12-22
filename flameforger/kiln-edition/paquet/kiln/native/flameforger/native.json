@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "flameforger",
+  "version": "1.0.9",
+  "name": "Flameforger - game loader (no settings here)",
+  "side": "client",
+  "dlls": [
+    "flameforger-kiln.dll"
+  ],
+  "phase": "early",
+  "init": "kiln_native_init"
+}

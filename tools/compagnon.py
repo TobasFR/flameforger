@@ -16,6 +16,7 @@ et seulement quand le jeu n'est pas en partie.
 Monde : choisi par son nom dans la liste « Monde » en haut de la fenêtre (gardé dans compagnon/monde.json).
 Options : --dossier <dossier des sauvegardes> --monde world0 --journal <enshrouded.log> --travail <dossier>
 """
+import calc_3d
 import argparse
 import collections
 import datetime
@@ -158,6 +159,9 @@ def ancre_json(a):
     if isinstance(a, dict):
         return {'bloc': [int(c) for c in a['bloc']]}
     return list(a) if a else None
+
+
+calc_scene, calc_page = calc_3d.Ouvrier(), calc_3d.Ouvrier()    # 22/12 : calculs 3D hors de la fenêtre
 
 
 def gui(engine):
@@ -341,11 +345,7 @@ def gui(engine):
                               "(coffres) : la matière est prise dans les coffres de la base et celle qui est enlevée y "
                               "est rendue. Les constructions ne sont jamais touchées.",
         # 17/12 (demande : vue au-dessus « comme un city builder ») : bouton de la page Copier, case des Paramètres
-        'Vue de dessus': "En mode construction, la touche du jeu qui éloigne la caméra la fait reculer loin au-dessus "
-                         "de la base (jusqu'à 120 m), et la caméra peut regarder presque droit vers le bas. Réglé "
-                         "seulement dans la mémoire du jeu en marche : rien n'est écrit sur le disque, et tout revient "
-                         "d'origine au bouton, à la fermeture de l'appli ou du jeu. Raccourcis « Vue plus haute » / "
-                         "« Vue plus basse » pour changer la hauteur.",
+        'Vue de dessus': "Marteau en main, « Vue plus haute » et « Vue plus basse » font monter et descendre la caméra au-dessus de la base (15 à 80 m ; le cran le plus bas rend la vue normale). La hauteur ne se voit qu'en mode construction, et la caméra peut regarder presque droit vers le bas. Touches modifiables dans les raccourcis. Réglé seulement dans la mémoire du jeu en marche : rien n'est écrit sur le disque, et tout revient d'origine au bouton, à la fermeture de l'appli ou du jeu.",
         '📡  Copier en direct': "Au moment où « Coller » pose la copie du cadre, le mod Flameforger relit la zone DANS LE JEU "
                                "(blocs et objets tels qu'ils sont maintenant) au lieu de la dernière sauvegarde : ce "
                                "que tu viens de construire est copié tout de suite. Le cadre (2 blocs) doit quand "
@@ -2812,6 +2812,25 @@ def gui(engine):
     # (tools/vue_lien.py) ; la copie y bouge tout de suite ; ses boutons appellent nudge / rot / ancre / valider.
     import vue_lien
     lien = vue_lien.Lien(engine.work, log=lambda m_: q.put(('log', m_)))
+
+    def page_ailleurs(scene_, chemin_, titre_, noms_, extra_):
+        try:
+            calc_page.appeler('page', scene_, chemin_, titre_, noms_, extra_)
+        except calc_3d.Echec as ex_:
+            q.put(('log', f'page 3D à part impossible, faite ici : {ex_}'))
+            import vue3d
+            vue3d.write_html_scene(scene_, chemin_, titre_, names=noms_, extra=extra_)
+
+    def scene_ailleurs(monde_, t_, modele_, decal_):
+        try:
+            return calc_scene.appeler('scene', monde_, t_, modele_, decal_)
+        except calc_3d.Annule:
+            return None
+        except Exception as ex_:
+            q.put(('log', f'calcul 3D à part impossible, fait ici : {ex_}'))
+            return engine.make_scene(monde_, t_, modele_, decal_)
+    if os.environ.get('COMPAGNON_SANS_PROCESSUS') != '1':
+        lien.ecrire, engine.scene_ailleurs = page_ailleurs, scene_ailleurs
     lien_c = {'n': 0, 'actif': False}
     CARDINAL = {(0, 1): 'nord', (1, 0): 'est', (0, -1): 'sud', (-1, 0): 'ouest'}
     # 27/11 (demande : « je vois la maison, mais pas les alentours ; il faudrait les voir quand je fais F6 ») : plan
@@ -2846,7 +2865,9 @@ def gui(engine):
             mw_ = getattr(engine, '_monde_cache', None)
             cle_ = (chemin_, tuple(int(v) for v in j_['dest']), int(j_['k']) % 4, bool(with_obj.get()),
                     id(mw_[1]) if mw_ else id(engine.last_data))
-            if cle_ != visee_sc['cle'] and visee_sc['calc'] != cle_ and (mw_ or engine.last_data is not None):
+            # 22/12 : UN seul calcul à la fois (visée qui bouge : jusqu'à 7 fils empilés, fenêtre figée) ; la
+            # place la plus récente est calculée au tour suivant
+            if cle_ != visee_sc['cle'] and visee_sc['calc'] is None and (mw_ or engine.last_data is not None):
                 visee_sc['calc'] = cle_
 
                 def calcul(cle_=cle_, mw_=mw_, fige_=bool(j_.get('fige'))):
@@ -2858,8 +2879,14 @@ def gui(engine):
                         pl_ = visee_sc['pl'][2]
                         w_ = mw_[1] if mw_ else copier.World(engine.last_data)
                         tt_ = plans.transform_for(pl_, cle_[1], cle_[2])
-                        sc_ = engine.make_scene_tentee(w_, tt_, pl_)
-                        if sc_ and visee_sc['calc'] == cle_:
+                        try:                 # 22/12 : hors de la fenêtre (touches lentes pendant le calcul)
+                            sc_, tt_ = calc_scene.appeler('visee', w_.data, chemin_, cle_[1], cle_[2])
+                        except calc_3d.Annule:
+                            return
+                        except calc_3d.Echec as ex_:
+                            q.put(('log', f'calcul 3D à part impossible, fait ici : {ex_}'))
+                            sc_ = engine.make_scene_tentee(w_, tt_, pl_)
+                        if sc_:
                             sc_[0]._visee_t = tt_
                             visee_sc.update(cle=cle_, sc=sc_, titre=f'Plan « {pl_["name"]} » à la visée '
                                             + ('(figé)' if fige_ else '(arrêt)') + f' — rotation {90 * cle_[2]}°')
@@ -2867,8 +2894,7 @@ def gui(engine):
                     except Exception:
                         q.put(('log', 'vue 3D (alentours de la visée) : ' + traceback.format_exc()))
                     finally:
-                        if visee_sc['calc'] == cle_:
-                            visee_sc['calc'] = None
+                        visee_sc['calc'] = None
                 threading.Thread(target=calcul, daemon=True).start()
         if visee_sc['sc'] and visee_sc['cle'] and visee_sc['cle'][0] == chemin_:
             return visee_sc['sc'], visee_sc['titre']
@@ -3602,12 +3628,14 @@ def gui(engine):
         engine.plan = None
         engine.blocks = None
         engine.error = None
-        refresh_plans()
-        reanalyse()
-        try:
-            ecrire_fantome()         # 25/11 : le fantôme du plan posé disparaît tout de suite
+        calc_scene.annuler()         # 22/12 : le calcul du plan abandonné s'arrête
+        calc_page.annuler()
+        try:                         # 25/11 : le fantôme du plan posé disparaît tout de suite ; 22/12 : AVANT de
+            ecrire_fantome()         # refaire la liste (F9 : fantôme encore là 6 s quand des calculs 3D tournent)
         except NameError:
             pass
+        refresh_plans()
+        reanalyse()
 
     def delete_plan():
         sel = plan_list.curselection()
@@ -5002,6 +5030,18 @@ def gui(engine):
                         engine.with_objects = v_[cle_]
                         reanalyse()
             engine.copie_directe = False
+            # 22/12 : réglages aussi modifiables dans la Config de Kiln (édition Kiln) : les autres cases suivent
+            import json as _js
+            d_ = _js.load(open(os.path.join(engine.work, 'fantome_reglages.json'), encoding='utf-8'))
+            for cle_, var_, cmd_ in (('copie_fantome', copie_var, None), ('suivre_apercu', apercu_var, None),
+                                     ('vue_dessus', vue_var, vue_change), ('pinceau_terrain', pinceau_var, pinceau_change),
+                                     ('opacite', opac_var, None)):
+                if cle_ in d_ and var_.get() != d_[cle_]:
+                    var_.set(d_[cle_])
+                    if cmd_:
+                        cmd_()
+        except (OSError, ValueError):
+            pass
         except Exception:
             log('réglages : ' + traceback.format_exc())
         if boucle:
@@ -5818,6 +5858,23 @@ def gui(engine):
     cb_cam.pack(anchor='w', pady=(6, 0))
     add_tip(cb_cam, 600, "Allumer le mode recule la caméra de construction un peu au-dessus du terrain ; elle "
                          "revient comme avant quand on le coupe. Pris en compte au prochain allumage.")
+    # 22/12 (demande : « qu'on ait la souris, pour poser là où on met la souris ») : option, décochée par défaut
+    p_souris = tk.BooleanVar(value=bool(pt_.etat().get('souris', False)))
+
+    def p_souris_change():
+        try:
+            pt_.ecrire_etat(souris=bool(p_souris.get()))
+        except OSError:
+            pass
+    cb_souris = tk.Checkbutton(cadre_p, text='Viser à la souris pendant le mode', variable=p_souris,
+                               command=p_souris_change, bg=CARD, font=(FONT, 9), activebackground=CARD, fg=INK,
+                               activeforeground=INK, selectcolor=FIELD, cursor='hand2', anchor='w')
+    cb_souris.pack(anchor='w', pady=(2, 0))
+    add_tip(cb_souris, 600, "Le pinceau s'applique là où pointe la souris, pas là où vise le personnage. Pendant le "
+                            "mode : clic gauche = appliquer, molette = taille, clic droit ou Échap = la souris "
+                            "revient au jeu pour marcher et tourner, clic du milieu dans le jeu = la souris revient "
+                            "au pinceau. Fenêtre de Kiln ouverte : la souris reste au jeu.")
+    root._p_souris = p_souris                       # tests invisibles
     l_p5 = tk.Frame(cadre_p, bg=CARD)
     l_p5.pack(fill='x', pady=(8, 0))
     label(l_p5, 'Raccourcis du mode', 9, True).pack(anchor='w')
@@ -5895,6 +5952,25 @@ def gui(engine):
     root._maj_pinceau = maj_pinceau
     root._pinceau_cadre = cadre_p                        # tests invisibles
     maj_pinceau()
+
+    def suivre_pinceau(vu=[None]):
+        """22/12 (3) (demande : « je pouvais cliquer sur Couper le mode Terrain alors qu'il n'était pas actif, et
+        ça l'a allumé ») : l'état est changé aussi par l'AUTRE fenêtre (menu en jeu F10 / appli) ou par le jeu
+        quitté -> la page suit le fichier d'état (relu quand il change)"""
+        try:
+            m_ = os.path.getmtime(pt_.ETAT)
+        except OSError:
+            m_ = None
+        if m_ != vu[0]:
+            if vu[0] is not None or m_ is not None:
+                try:
+                    maj_pinceau()
+                except Exception:
+                    pass
+            vu[0] = m_
+        root.after(700, suivre_pinceau)
+    root._suivre_pinceau = suivre_pinceau
+    root.after(700, suivre_pinceau)
     etapes = tk.Frame(pages_fr[0], bg=BG)        # 21/11 : où on en est, étape en cours allumée
     etapes.pack(fill='x', padx=14, pady=(0, 10))
     ETAPES = ['Point de départ', 'Poser les blocs', 'Vérifier l\'aperçu', 'Coller en jeu']
@@ -6021,6 +6097,18 @@ def gui(engine):
                        pady=8, cursor='hand2')
         b_.pack(side='left', padx=(0, 2))
         b_onglets.append(b_)
+    try:                                  # 22/12 : icône du jeu sur l'onglet Terrain (texte seul si absente)
+        import icones_jeu
+        p_ = icones_jeu.chemin_nom('Pioche en fer')
+        if p_:
+            b_onglets[4]._icone = tk.PhotoImage(file=p_).subsample(3)
+            if hasattr(b_onglets[4], 'icone'):       # thème du jeu (menu en jeu) : image= sert au dessin du bouton
+                b_onglets[4].config(text='       Terrain')
+                b_onglets[4].icone(b_onglets[4]._icone)
+            else:
+                b_onglets[4].config(image=b_onglets[4]._icone, compound='left', text='  Terrain')
+    except Exception as e_:
+        log(f'onglet Terrain : icône illisible ({e_!r})')
     for o_ in CARTES.values():
         o_.pack_forget()
     try:
@@ -6041,7 +6129,7 @@ def gui(engine):
         vis_ = [k for k in range(len(PAGES)) if any(a_[n] for n in FONCTIONS_PAGES.get(k, ())) or k not in FONCTIONS_PAGES]
         if not pinceau_var.get():                    # 17/12 (2) : page Terrain seulement case cochée
             vis_ = [k for k in vis_ if k != 4]
-        return vis_
+        return sorted(vis_, key=lambda k: 2.5 if k == 4 else k)     # 22/12 : Terrain avant « Mondes sauvegardés »
 
     def maj_onglets(repeter=True):
         try:

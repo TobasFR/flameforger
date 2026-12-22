@@ -297,6 +297,14 @@ class BoutonJeu(tk.Button):
         self.bind('<Leave>', lambda e: self._etat_survol(False), add='+')
         self._dessiner()
 
+    _icone = None
+
+    def icone(self, img):
+        """22/12 : petite image dans le bouton, à gauche du texte (le texte commence par des espaces pour sa place).
+        L'option image= est prise par le dessin du bouton : l'icône est recopiée dessus."""
+        self._icone = img
+        self._dessiner()
+
     def _etat_survol(self, oui):
         if self._survol != oui:
             self._survol = oui
@@ -317,6 +325,9 @@ class BoutonJeu(tk.Button):
         actif = str(super().cget('state')) != 'disabled'
         self._img = tk.PhotoImage(master=self, data=image_bouton(w, h, self._fond, self._survol and actif, actif),
                                   format='png')
+        if self._icone is not None:
+            self._img.tk.call(self._img.name, 'copy', self._icone.name, '-to', max(0, (w - tw) // 2),
+                              max(0, (h - self._icone.height()) // 2), '-compositingrule', 'overlay')
         super().configure(image=self._img, width=w, height=h)
 
     def configure(self, cnf=None, **kw):

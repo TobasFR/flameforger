@@ -52,6 +52,7 @@ class Lien:
         self.page = os.path.join(dossier, 'vue3d', 'lien.html')
         self.version_prete = None            # version de la scène dont la page est prête
         self._en_cours = None                # version en préparation
+        self.ecrire = None                   # 22/12 : écriture de la page dans un processus à part (compagnon)
         self._empreinte = None               # empreinte de la page prête (sans son numéro de version)
         self._identiques = set()             # versions préparées identiques à la page prête : pas de rechargement
         self._srv = None
@@ -135,7 +136,9 @@ class Lien:
     # ------------------------------------------------------------------ page
     def preparer(self, version, scene, titre, noms=None):
         """page de la scène `version` (en arrière-plan) ; rien si elle est prête ou déjà en préparation"""
-        if version in (self.version_prete, self._en_cours) or version in self._identiques or scene is None:
+        if version == self.version_prete or version in self._identiques or scene is None:
+            return
+        if self._en_cours is not None:   # 22/12 : une page à la fois ; l'appelant redemande à chaque tour
             return
         self._en_cours = version
         os.makedirs(os.path.dirname(self.page), exist_ok=True)
@@ -144,7 +147,11 @@ class Lien:
             import vue3d
             tmp = self.page + f'.{version}.tmp'
             try:
-                vue3d.write_html_scene(scene, tmp, titre, names=noms, extra={'lien': True, 'version': version})
+                extra = {'lien': True, 'version': version}
+                if self.ecrire:
+                    self.ecrire(scene, tmp, titre, noms, extra)
+                else:
+                    vue3d.write_html_scene(scene, tmp, titre, names=noms, extra=extra)
                 # 21/11 (demande : la vue se rechargeait à chaque sauvegarde du jeu) : une scène recalculée mais
                 # identique garde la page affichée
                 import hashlib
@@ -159,7 +166,10 @@ class Lien:
                 else:
                     os.remove(tmp)
             except Exception as ex:
-                self.log(f'vue 3D reliée : page impossible ({ex!r})')
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+                if type(ex).__name__ != 'Annule':
+                    self.log(f'vue 3D reliée : page impossible ({ex!r})')
             finally:
                 if self._en_cours == version:
                     self._en_cours = None

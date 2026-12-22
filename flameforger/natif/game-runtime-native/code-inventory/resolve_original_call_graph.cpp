@@ -1,7 +1,10 @@
 #include "code-inventory/resolve_original_call_graph.h"
 #include "code-inventory/inspect_game_functions.h"
 #include "named-services/named_service_contract.h"
+#include <cstring>
 #include <deque>
+#include <filesystem>
+#include <fstream>
 #include <map>
 #include <set>
 
@@ -86,6 +89,47 @@ struct Image {
 };
 const Image& image() { static const Image value; return value; }
 
+// D'autres chargeurs (Kiln, mods) posent des détours et des retouches dans le code du jeu en mémoire : la lecture du
+// code s'y perdait et l'écriture des blocs restait indisponible. L'analyse lit donc les octets d'origine dans le fichier
+// du jeu. La preuve gardée (instruction.bytes) reste celle de la mémoire, et les appels passent toujours par les détours.
+const std::vector<std::uint8_t>& executable_file() {
+    static const std::vector<std::uint8_t> bytes = [] {
+        std::vector<std::uint8_t> out;
+        wchar_t path[32768]{};
+        const auto length = GetModuleFileNameW(nullptr, path, 32768);
+        if (!length || length >= 32768) return out;
+        std::ifstream in(std::filesystem::path(path), std::ios::binary | std::ios::ate);
+        const auto size = in ? static_cast<std::streamoff>(in.tellg()) : std::streamoff{};
+        if (size <= 0 || size > 1024 * 1024 * 1024) return out;
+        out.resize(static_cast<std::size_t>(size));
+        if (!in.seekg(0) || !in.read(reinterpret_cast<char*>(out.data()), size)) out.clear();
+        return out;
+    }();
+    return bytes;
+}
+
+// Octets du fichier pour une plage d'adresses relatives ; les .exe x64 n'ont pas de relocation dans leur code.
+bool read_file_code(std::uint32_t offset, std::uint8_t* out, std::size_t size) {
+    const auto& file = executable_file();
+    for (const auto& s : image().sections) {
+        if (offset < s.VirtualAddress || offset - s.VirtualAddress + size > s.SizeOfRawData) continue;
+        const auto raw = static_cast<std::size_t>(s.PointerToRawData) + (offset - s.VirtualAddress);
+        if (raw > file.size() || size > file.size() - raw) return false;
+        std::memcpy(out, file.data() + raw, size);
+        return true;
+    }
+    return false;
+}
+
+// memory : ce qui est chargé (preuve et contrôle de stabilité) ; decoded : les mêmes octets, repris du fichier.
+bool read_code(std::uint32_t offset, std::vector<std::uint8_t>& memory, std::vector<std::uint8_t>& decoded) {
+    if (!image().Read(offset, memory.data(), memory.size())) return false;
+    decoded = memory;
+    std::vector<std::uint8_t> file(memory.size());
+    if (read_file_code(offset, file.data(), file.size())) decoded = std::move(file);
+    return true;
+}
+
 bool executable_span(std::uintptr_t at, std::size_t size) {
     if (!size || size > UINTPTR_MAX - at) return false;
     const auto& im = image();
@@ -127,7 +171,8 @@ bool read_leaf(std::uintptr_t entry, const ZydisDecoder& decoder, Procedure& res
     const auto count = (std::min)(limit, static_cast<std::size_t>(im.size - offset));
     if (!executable_span(entry, count)) return false;
     std::vector<std::uint8_t> bytes(count), repeated(count);
-    if (!copy(bytes.data(), reinterpret_cast<const void*>(entry), count)) return false;
+    std::vector<std::uint8_t> memory(count);
+    if (!read_code(static_cast<std::uint32_t>(offset), memory, bytes)) return false;
     std::set<std::uintptr_t> pending{entry};
     std::map<std::uintptr_t, Instruction> instructions;
     while (!pending.empty()) {
@@ -141,6 +186,7 @@ bool read_leaf(std::uintptr_t entry, const ZydisDecoder& decoder, Procedure& res
                 if (at < im.base + r.end && im.base + r.begin < at + ins.decoded.length) return false;
             for (const auto& [other, previous] : instructions)
                 if (at < other + previous.decoded.length && other < at + ins.decoded.length) return false;
+            std::copy_n(memory.data() + (at - entry), ins.decoded.length, ins.bytes.begin());
             instructions.emplace(at, ins);
             const auto category = ins.decoded.meta.category;
             if (category == ZYDIS_CATEGORY_RET || category == ZYDIS_CATEGORY_INTERRUPT ||
@@ -167,7 +213,7 @@ bool read_leaf(std::uintptr_t entry, const ZydisDecoder& decoder, Procedure& res
             at += ins.decoded.length;
         }
     }
-    if (instructions.empty() || !copy(repeated.data(), reinterpret_cast<const void*>(entry), count) || repeated != bytes) return false;
+    if (instructions.empty() || !image().Read(static_cast<std::uint32_t>(offset), repeated.data(), count) || repeated != memory) return false;
     for (auto& [at, ins] : instructions) result.instructions.push_back(std::move(ins));
     return true;
 }
@@ -244,20 +290,20 @@ bool ReadProcedure(std::uintptr_t entry, Procedure& output) {
         if (found == im.procedures.end()) {
             if (!read_leaf(entry, decoder, result)) return false;
         } else {
-            struct Snapshot { Range range; std::vector<std::uint8_t> bytes; };
+            struct Snapshot { Range range; std::vector<std::uint8_t> bytes, memory; };
             std::vector<Snapshot> snapshots;
             for (const auto& range : found->second) {
                 if (!snapshots.empty() && snapshots.back().range.end == range.begin)
                     snapshots.back().range.end = range.end;
-                else snapshots.push_back({range, {}});
+                else snapshots.push_back({range, {}, {}});
             }
             std::size_t total{};
             for (auto& snapshot : snapshots) {
                 const auto size = snapshot.range.end - snapshot.range.begin;
                 total += size;
                 if (total > 1024 * 1024 || !executable_span(im.base + snapshot.range.begin, size)) return false;
-                snapshot.bytes.resize(size);
-                if (!im.Read(snapshot.range.begin, snapshot.bytes.data(), size)) return false;
+                snapshot.memory.resize(size);
+                if (!read_code(snapshot.range.begin, snapshot.memory, snapshot.bytes)) return false;
             }
             const auto containing = [&](std::uintptr_t at) -> const Snapshot* {
                 for (const auto& snapshot : snapshots)
@@ -366,6 +412,7 @@ bool ReadProcedure(std::uintptr_t entry, Procedure& output) {
                     const auto offset = at - im.base - snapshot->range.begin;
                     Instruction ins;
                     if (!decode(decoder, at, snapshot->bytes.data() + offset, snapshot->bytes.size() - offset, ins)) return false;
+                    std::copy_n(snapshot->memory.data() + offset, ins.decoded.length, ins.bytes.begin());
                     for (const auto& [other, previous] : decoded)
                         if (at < other + previous.decoded.length && other < at + ins.decoded.length) return false;
                     decoded.emplace(at, ins);
@@ -403,7 +450,8 @@ bool ReadProcedure(std::uintptr_t entry, Procedure& output) {
             }
             for (const auto& snapshot : snapshots) {
                 std::vector<std::uint8_t> repeated(snapshot.bytes.size());
-                if (!im.Read(snapshot.range.begin, repeated.data(), repeated.size()) || repeated != snapshot.bytes) return false;
+                if (!image().Read(snapshot.range.begin, repeated.data(), repeated.size()) ||
+                    repeated != snapshot.memory) return false;
             }
             for(const auto& data:result.read_only_data) {
                 std::vector<std::uint8_t> repeated(data.bytes.size());

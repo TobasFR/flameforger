@@ -34,6 +34,13 @@ inline int __cdecl Run() {
     return reinterpret_cast<int (__cdecl*)()>(entrypoint)();
 }
 
+// Sous Kiln : aucun détour à poser, le point d'entrée est tenu par Kiln.
+inline bool Already() {
+    entered = CreateEventW(nullptr, TRUE, TRUE, nullptr);
+    completed = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+    return entered && completed;
+}
+
 inline bool Install() {
     auto* image = reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
     if (!image) return false;

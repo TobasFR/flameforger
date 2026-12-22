@@ -65,6 +65,8 @@ def _overlay():
 def a_bloquer(vk, raccourcis, mod_bas):
     """vrai si `vk` est la touche d'un raccourci [(vk, [modificateurs])] dont les modificateurs sont tous tenus
     (le plus de modificateurs d'abord : Ctrl+Maj+E l'emporte sur Maj+E) ; fonction pure (tests)"""
+    if vk == 0x7A and mod_bas(0x11):      # 22/12 : Ctrl + F11 = menu de Craft Anywhere, jamais avalé
+        return False
     for code, mods in sorted(raccourcis, key=lambda r: -len(r[1] or [])):
         if code == vk and all(mod_bas(m) for m in (mods or [])):
             return True

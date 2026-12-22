@@ -1,0 +1,9 @@
+{
+  "id": "flameforger-settings",
+  "name": "Flameforger",
+  "version": "1.0.9",
+  "description": "Flameforger settings in Kiln's Config screen.",
+  "apiVersion": "0.2",
+  "side": "client",
+  "entryAssembly": "FlameforgerSettings.dll"
+}

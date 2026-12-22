@@ -1,0 +1,13 @@
+# Flameforger sous Kiln : module natif, charge <jeu>/flameforger-chargeur.dll (le chargeur de Flameforger, hors proxy).
+[package]
+name = "flameforger-kiln"
+version = "1.0.9"
+edition = "2024"
+publish = false
+[workspace]
+[lib]
+name = "flameforger_kiln"
+crate-type = ["cdylib"]
+[profile.release]
+strip = true
+panic = "abort"

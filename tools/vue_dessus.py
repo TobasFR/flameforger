@@ -2,10 +2,11 @@
 
 Le jeu range les réglages de ses caméras dans la ressource keen::CameraStatesManager (46 états de 1768 o, en mémoire
 dans une zone privée en LECTURE SEULE). En mode construction, la touche du jeu qui éloigne la caméra (Alt) passe
-d'une distance proche à une distance lointaine. On écrit, SEULEMENT dans la mémoire du jeu en marche (rien sur le
+d'une distance proche à une distance lointaine : on met les DEUX à la hauteur voulue (pas besoin d'Alt, qui ouvre
+aussi les formes du marteau). On écrit, SEULEMENT dans la mémoire du jeu en marche (rien sur le
 disque ; un redémarrage du jeu remet tout d'origine), pour 3 états de construction :
   rang 32 PlayerCameraBuildingAltar, 33 PlayerCameraBuildingAreaDepositProp, 36 PlayerCameraBuildingThirdPerson
-  - +784 lerpEndDistance = hauteur choisie (crans HAUTEURS, 120 m au plus ; 0 = vue normale) ;
+  - +780 lerpStartDistance et +784 lerpEndDistance = hauteur choisie (crans HAUTEURS, 80 m au plus ; 0 = vue normale) ;
   - +1640 restrictPitch = 1, +1648 minPitch = -89 (presque à la verticale), +1652 maxPitch = 70 ;
   - rang 36 seulement : +804 zoomSteps = 8, +1644 defaultPitch = -15.
 Les 1768 o d'origine de chaque état sont sauvés par pid (jamais remplacés par des valeurs modifiées) et remis par
@@ -28,9 +29,10 @@ RANGS = (32, 33, 36)
 ALTAR = 32
 # distance de départ d'origine (+780) et de fin d'origine (+784) de chaque état
 ORIGINE = {32: (12.0, 32.0), 33: (9.0, 14.0), 36: (2.0, 8.0)}
-# 17/12 : 0 = vue normale (caméras d'origine, mode gardé actif) ; 120 m au plus (au-delà le jeu ne recule plus)
-HAUTEURS = [0.0, 15.0, 30.0, 50.0, 80.0, 120.0]
-HAUTEUR_DEFAUT = 120.0
+# 17/12 : 0 = vue normale (caméras d'origine, mode gardé actif) ; 22/12 : 80 m au plus (le jeu ne recule pas au-delà, même à 120 m écrits)
+HAUTEURS = [0.0, 15.0, 30.0, 50.0, 80.0]
+HAUTEUR_DEFAUT = 80.0
+RECONNUE = 150.0                        # distance la plus grande qu'une version précédente a pu écrire (à restaurer)
 O_COMPORT, O_DEBUT, O_FIN, O_CRANS = 776, 780, 784, 804
 O_LIMITE, O_DEFAUT, O_MIN, O_MAX = 1640, 1644, 1648, 1652
 MOTIF = b'\x01\x00\x00\x00' + struct.pack('<ff', 12.0, 32.0)
@@ -129,10 +131,11 @@ class ProcJeu:
 def table_valide(proc, altar):
     """les 3 états sont-ils là (comportement LerpWithZoomFactor, distance de départ d'origine) ?"""
     for r in RANGS:
-        e = proc.lire(altar + (r - ALTAR) * T, O_DEBUT + 4)
-        if not e or len(e) < O_DEBUT + 4 or e[O_COMPORT] != 1:
+        e = proc.lire(altar + (r - ALTAR) * T, O_FIN + 4)
+        if not e or len(e) < O_FIN + 4 or e[O_COMPORT] != 1:
             return False
-        if struct.unpack_from('<f', e, O_DEBUT)[0] != ORIGINE[r][0]:
+        deb, fin = struct.unpack_from('<2f', e, O_DEBUT)
+        if deb != ORIGINE[r][0] and not (deb == fin and 1.0 <= fin <= RECONNUE):   # d'origine ou à nous
             return False
     return True
 
@@ -167,13 +170,14 @@ def est_origine(r, e):
 
 def est_a_nous(r, e):
     deb, fin = struct.unpack_from('<2f', e, O_DEBUT)
-    return (e[O_COMPORT] == 1 and deb == ORIGINE[r][0] and 1.0 <= fin <= max(HAUTEURS) and e[O_LIMITE] == 1
+    return (e[O_COMPORT] == 1 and deb in (ORIGINE[r][0], fin) and 1.0 <= fin <= RECONNUE and e[O_LIMITE] == 1
             and struct.unpack_from('<2f', e, O_MIN) == (-89.0, 70.0))
 
 
 def modifie(r, e, hauteur):
     n = bytearray(e)
-    struct.pack_into('<f', n, O_FIN, float(hauteur))
+    # 22/12 : proche = lointain = la hauteur, la caméra y est sans la touche du jeu qui éloigne (Alt)
+    struct.pack_into('<2f', n, O_DEBUT, float(hauteur), float(hauteur))
     n[O_LIMITE] = 1
     struct.pack_into('<2f', n, O_MIN, -89.0, 70.0)
     if r == 36:

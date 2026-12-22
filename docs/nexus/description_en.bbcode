@@ -1,4 +1,5 @@
 [center][size=4][b]DOWNLOAD - two ways[/b][/size]
+[b]Two editions - pick one.[/b] Without Kiln: take the normal edition. If you use [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url]: take the [b]Kiln edition[/b] (see [b]Kiln edition[/b] below).
 [b]From Nexus[/b] ([b]Files[/b] tab): a light file (about 5 MB) [b]with no executable[/b]. Extract it [b]into the game folder[/b] (see Installation below). On the first launch the mod downloads the official Python, numpy and kfc-parser from their own sites, each file checked with its SHA-256.
 [b]Or from GitHub[/b], with an installer that finds the game folder for you (Python included):
 [size=4][b][url=https://github.com/TobasFR/flameforger/releases/latest]Download Flameforger on GitHub[/url][/b][/size]
@@ -36,7 +37,6 @@ Copy a house and paste it somewhere else. Move a whole workshop with all its che
 [*][b]Move (cut and paste)[/b]: the original is removed - chests keep their contents, natural terrain stays untouched.
 [*][b]Live in game[/b]: paste, then [b]Undo[/b] if you don't like it. A 186-object market is placed in about 2 seconds.
 [*][b]Ghost preview[/b]: the build is shown in transparency on top of the game and follows the block you aim at. [b]Rotate[/b] it by quarter turns, [b]Freeze[/b] it in place, [b]Hide[/b] it.
-[*][b]Area without blocks[/b]: select an area corner by corner directly in game, then paste it elsewhere.
 [*]Options: paste without the empty space (air does not dig), clear the destination first, copy blocks only.
 [/list]
 
@@ -66,11 +66,17 @@ Copy a house and paste it somewhere else. Move a whole workshop with all its che
 [*]A small list on top of the game that updates at every save; finished lines disappear.
 [/list]
 
+[size=4][b]Top view and terrain brush[/b][/size] [i](off by default, turn them on in Settings)[/i]
+[list]
+[*][b]Top view[/b]: raise the camera above your character, up to 80 m, to place a large build.
+[*][b]Terrain mode[/b]: a brush to dig, add, flatten or smooth the ground, with the material you choose. It can be aimed with the mouse: hold the left button and drag. Undo cancels the whole stroke. Uses the materials of your chests (up to your level), or all materials in Creative.
+[/list]
+
 [size=4][b]Comfort[/b][/size]
 [list]
 [*]Every key can be changed. Default keys are listed below. Shortcuts are ignored while the Steam overlay (Shift + Tab chat) is open.
 [*][b]Choose your features[/b]: at install, or later with the [b]Features[/b] button next to Settings. An unchecked feature is never started and uses no memory - each one shows its average RAM cost, with an estimated total. Handy on smaller PCs.
-[*]The look of the game (optional), and the original icons of the game.
+[*]The look of the game, and the original icons of the game.
 [*]Interface in [b]15 languages[/b]: English, French, German, Spanish, Italian, Polish, Portuguese (Brazil), Russian, Ukrainian, Turkish, Japanese, Korean, Thai, Chinese (simplified and traditional). Item names are the official names of the game.
 [*]After a game update, icons, item names, recipes and levels are refreshed automatically from your own game files.
 [/list]
@@ -89,17 +95,29 @@ Copy a house and paste it somewhere else. Move a whole workshop with all its che
 [*][b]F6[/b] - Freeze / follow the aim again
 [*][b]Shift + X[/b] - Take chest / workshop
 [*][b]Shift + V[/b] - Place chest / workshop
-[*][b]Shift + C[/b] - Area without blocks (corner by corner)
 [*][b]Ctrl + F[/b] - Search in the chests
 [*][b]F3[/b] - Crafting list in game
 [*][b]Shift + F3[/b] - Tracked items in game
 [*][b]Shift + F2[/b] - Free the mouse on the crafting list
 [*][b]F2[/b] - Key reminder
+[*][b]Arrows, Page Up / Page Down[/b] - move the ghost
+[*][b]Page Up / Page Down[/b] - higher / lower top view
 [/list]
+Terrain mode (only while it is on): [b]F11[/b] apply, [b]Delete[/b] undo, [b]Home / End[/b] material, [b]Shift + Home / End[/b] tool, [b]Shift + Page Up / Page Down[/b] brush size.
 
 [line]
 
 [size=5][b]Installation[/b][/size]
+
+[size=4][b]Kiln edition (only if you use Kiln)[/b][/size]
+Kiln must already be installed. Game closed.
+[list]
+[*][b]From Nexus[/b]: download the file named [b]Kiln edition[/b] and extract it into the game folder. [b]If you had the normal edition, delete winmm.dll from the game folder first[/b], otherwise the Kiln edition will not start. Settings and blueprints are kept.
+[*][b]From GitHub[/b]: download the zip whose name ends with [i]-kiln[/i] and double-click [b]Installer Flameforger[/b] (it removes the normal edition's winmm.dll by itself).
+[*]Flameforger's settings also appear in Kiln's window ([b]Insert[/b] key) > Flameforger > Config. If Kiln asks you to allow the mod, accept.
+[*]To uninstall the Nexus version: delete [i]flameforger-chargeur.dll[/i], the [i]flameforger[/i] folder, [i]kiln\native\flameforger[/i] and [i]kiln\mods\flameforger-settings[/i] (copy your blueprints first).
+[/list]
+The steps below are for the normal edition.
 
 [size=4][b]From Nexus[/b][/size]
 [list=1]
@@ -148,6 +166,7 @@ The in-game part is tied to the exact version of the game. [b]After an Enshroude
 
 [list]
 [*]Windows only (64-bit). About 1 GB of disk space after the first launch (game data read from your own installation).
+[*]With Kiln, use the Kiln edition.
 [*]Cannot run at the same time as ShroudForge or another mod loader that uses [i]winmm.dll[/i]: remove it first (its [i]winmm.dll[/i] would be replaced).
 [*]Tested in single player and on your own world. Multiplayer and dedicated servers: not tested yet, use at your own risk and please report.
 [*]Some antivirus software may warn about the in-game part (a [i]winmm.dll[/i] placed beside the game, the usual way to load a mod). The full source is available on [url=https://github.com/TobasFR/flameforger]GitHub[/url].
@@ -184,12 +203,15 @@ If you like Flameforger, an endorsement helps a lot. Thank you!
 
 Flameforger est un compagnon de construction et de gestion de base pour Enshrouded : une appli (à côté du jeu ou par-dessus avec [b]F10[/b]) et un petit mod en jeu qui pose, retire et déplace [b]en direct[/b].
 
+[b]Deux éditions[/b] : sans Kiln, prends l'édition normale ; avec Kiln, prends l'[b]édition Kiln[/b] (en passant de la normale à la Kiln avec le zip Nexus, supprime d'abord winmm.dll du dossier du jeu).
+
 [list]
 [*][b]Copier, coller, déplacer[/b] des constructions (blocs, meubles, coffres avec leur contenu, toits), avec [b]Annuler[/b]. Aperçu en [b]fantôme[/b] transparent qui suit la visée, à tourner, figer ou masquer.
 [*][b]7 plans d'exemple[/b] simples pour commencer (cabane, maison, champ, étal, tour de guet, mur avec portail, atelier).
 [*][b]Plans[/b] (.ecplan) à garder et partager, import MagicaVoxel, vue 3D réaliste, changement de matériaux, liste des [b]ressources[/b] comparée à tes coffres, [b]construction avec une IA[/b] d'après une photo ou une description, à ton niveau.
 [*][b]Coffres et ateliers[/b] : prendre / poser un coffre ou un atelier avec son contenu, [b]objets suivis[/b] en direct par base, [b]recherche[/b] d'un objet avec carte de la base, [b]regroupement[/b] des coffres en jeu.
 [*][b]Liste de fabrication[/b] par-dessus le jeu.
+[*][b]Vue de dessus[/b] et [b]pinceau de terrain[/b] (à la souris, clic maintenu) : décochés au départ, à activer dans les Paramètres.
 [*]Toutes les touches réglables, interface en 15 langues, icônes et noms officiels du jeu mis à jour automatiquement.
 [*][b]Fonctions au choix[/b] : à l'installation ou avec le bouton [b]Fonctions[/b] à côté des Paramètres. Une fonction décochée n'est jamais lancée et ne prend pas de mémoire (coût moyen affiché pour chacune) : pratique sur les petits PC.
 [/list]

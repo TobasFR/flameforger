@@ -351,6 +351,39 @@ def _session(dossier):
         return None
 
 
+PRISE_MAX = 10.0       # s : le mod prend une commande en moins d'une seconde quand il peut écrire
+
+
+def _prise(dossier, depuis):
+    """le mod a-t-il commencé un collage depuis `depuis` ? (son journal) ; sans journal : on ne sait pas -> oui"""
+    try:
+        with open(os.path.join(dossier, 'logs', 'flameforger-leger.log'), 'rb') as f:
+            f.seek(max(0, f.seek(0, 2) - 200_000))
+            lignes = f.read().splitlines()
+    except OSError:
+        return True
+    for ligne in reversed(lignes):
+        t, _, reste = ligne.partition(b' ')
+        if t.isdigit() and int(t) < depuis - 3:
+            return False
+        if b'] Collage de ' in reste:
+            return True
+    return False
+
+
+def retirer_commande(nom, dossier=DOSSIER_FF):
+    """22/12 : une commande restée sans réponse ne doit pas s'exécuter plus tard, sans que le joueur le demande
+    (une annulation d'un vieux collage est restée en file). Annulation : le collage redevient annulable"""
+    try:
+        os.remove(os.path.join(dossier, 'commandes', nom + '.ffp'))
+    except OSError:
+        return False
+    utilise = os.path.join(dossier, 'annulation', nom + '.ffp.utilise')
+    if nom.startswith('annuler-') and os.path.exists(utilise):
+        os.replace(utilise, utilise[:-len('.utilise')])
+    return True
+
+
 def attendre_resultat(nom, dossier=DOSSIER_FF, delai=30.0, log=print):
     res = os.path.join(dossier, 'resultats', nom + '.txt')
     cmd = os.path.join(dossier, 'commandes', nom + '.ffp')
@@ -372,9 +405,14 @@ def attendre_resultat(nom, dossier=DOSSIER_FF, delai=30.0, log=print):
                 si_premiere_attente()
             except Exception:
                 pass
+        if time.time() - t0 > PRISE_MAX and os.path.exists(cmd) and not _prise(dossier, t0):
+            if retirer_commande(nom, dossier):     # 22/12 : l'appli restait « occupée » 2 minutes
+                log(f'Le mod ne prend pas la commande en {PRISE_MAX:.0f} s : elle est retirée.')
+                return None
         time.sleep(0.05)       # 25/11 (accélérer) : 50 ms (avant 0,3 s : 0,15 s perdue en moyenne par commande)
     log(f'Pas de réponse du mod en {delai:.0f} s : le jeu est-il lancé avec Flameforger, monde chargé ?')
-    log(f'(la commande reste en attente dans {os.path.dirname(cmd)} et sera collée dès que possible)')
+    if not _prise(dossier, t0) and retirer_commande(nom, dossier):
+        log('(la commande est retirée : elle ne sera pas exécutée plus tard)')
     return None
 
 

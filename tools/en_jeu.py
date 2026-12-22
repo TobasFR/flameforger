@@ -47,8 +47,8 @@ DEFAUT = {'touche_menu': 'F10', 'touche_coller': 'F8', 'touche_annuler': 'F9', '
           'touche_f_monter': 'PAGE PRÉC.', 'touche_f_descendre': 'PAGE SUIV.', 'touche_f_accroche': 'MAJ',
           'touche_terrain': '',
           # 17/12 (2) (demande : « une partie à part, avec des raccourcis ») : touches du MODE TERRAIN, lues
-          # seulement quand il est allumé ; bloc Inser / Suppr / Origine / Fin (libre dans le jeu et dans le mod)
-          'touche_t_appliquer': 'INSER', 'touche_t_annuler': 'SUPPR',
+          # seulement quand il est allumé ; F11 (22/12 : Inser ouvre Kiln) et bloc Suppr / Origine / Fin
+          'touche_t_appliquer': 'F11', 'touche_t_annuler': 'SUPPR',
           'touche_t_mat_prec': 'ORIGINE', 'touche_t_mat_suiv': 'FIN',
           'touche_t_outil_prec': 'MAJ+ORIGINE', 'touche_t_outil_suiv': 'MAJ+FIN',
           'touche_t_plus': 'MAJ+PAGE PRÉC.', 'touche_t_moins': 'MAJ+PAGE SUIV.'}   # 17/12 : pinceau de terrain, AUCUNE touche par défaut (le joueur)   # 17/12 : vue de dessus   # 30/11 : Maj + F3 = objets suivis ;
@@ -139,6 +139,7 @@ ROLES_OPTION = ROLES_VUE + ROLES_TERRAIN
 # 20/12 : touches de déplacement du fantôme (colonne « Fantôme » de la fenêtre) ; accroche = touche TENUE
 ROLES_FANTOME = ('touche_f_gauche', 'touche_f_droite', 'touche_f_avant', 'touche_f_arriere', 'touche_f_monter',
                  'touche_f_descendre', 'touche_f_accroche')
+EXTERNES = {'CTRL+F11': 'Craft Anywhere'}          # combinaisons d'autres mods : Flameforger se tait
 MAINTIEN = {'MAJ': 0x10, 'CTRL': 0x11, 'TAB': 0x09}
 # mêmes touches permises pour 2 rôles : la vue de dessus se tait pendant un plan en cours (EnJeu.boucle)
 PARTAGES = {frozenset(('touche_vue_haut', 'touche_f_monter')), frozenset(('touche_vue_bas', 'touche_f_descendre'))}
@@ -174,6 +175,8 @@ def touches():
         r['touche_menu'] = d.get('touche_menu_appli', 'F10')       # F7 (ancien menu) tourne les pièces en jeu
     except (OSError, ValueError):
         pass
+    if str(r['touche_t_appliquer']).endswith('INSER'):     # 22/12 : ancien réglage, Inser ouvre la fenêtre de Kiln
+        r['touche_t_appliquer'] = DEFAUT['touche_t_appliquer']
     return r
 
 
@@ -355,6 +358,16 @@ COMBOS = {'Aucun': '', 'Maj': 'MAJ+', 'Ctrl': 'CTRL+', 'Ctrl + Maj': 'CTRL+MAJ+'
 DEPLACEMENT = set('ZQSDWA')          # Maj = courir : Maj + une touche de déplacement partirait en courant
 
 
+def prise_ailleurs(nom):
+    """22/12 : raccourci déjà utilisé par un autre mod ou par le jeu -> par qui ; '' sinon"""
+    base = str(nom).split('+')[-1]
+    if base == 'INSER':
+        return 'Kiln'
+    if nom in EXTERNES:
+        return EXTERNES[nom]
+    return {'P': 'Planting QoL', 'F1': "l'aide du jeu"}.get(base, '')
+
+
 def verifier(n):
     """n = {rôle: 'MAJ+A'…} -> message d'erreur, ou '' si tout va bien"""
     lab = dict(ROLES)
@@ -373,8 +386,10 @@ def verifier(n):
                     if base in mj_.LETTRES else f'{lab[k]} : touche « {nom} » inconnue.')
         if mod == 'Maj' and base in DEPLACEMENT:
             return f'{lab[k]} : Maj sert à courir, Maj + {base} partirait en courant : prends Ctrl + {base}.'
+        if prise_ailleurs(nom):
+            return f'« {nom_lisible(nom)} » est déjà prise par {prise_ailleurs(nom)} : choisis une autre touche.'
         if nom in vus and frozenset((k, vus_k[nom])) not in PARTAGES:
-            return f'« {nom} » sert deux fois : {vus[nom]} et {lab[k]}.'
+            return f'« {nom_lisible(nom)} » sert deux fois : {vus[nom]} et {lab[k]}.'
         # 25/11 : seule ET avec Maj / Ctrl permis (EnJeu.masquee : la combinaison complète répond seule), SAUF pour
         # les touches lues aussi par le fantôme (tourner, zéro, figer : il ne connaît pas cette règle)
         if (base in bases and (mod == 'Aucun') != (bases[base][0] == 'Aucun')
@@ -404,7 +419,9 @@ def fenetre_raccourcis(root, apres=None, couleurs=None, dossier=None, sans_param
     infobulle(titre_, "Touches lues quand le jeu est au 1er plan.")
     tk.Label(w, text='Lettres et chiffres : seulement avec Maj ou Ctrl.', bg=bg, fg='#9aa4b2',
              font=('Segoe UI', 9)).grid(row=1, column=0, columnspan=3, sticky='w', pady=(0, 8))
-    noms = list(mj_.VK) + list(mj_.LETTRES)
+    import aide_touches as at_
+    noms = [at_.touche_affichee(n_).upper() for n_ in list(mj_.VK) + list(mj_.LETTRES)]
+    enregistre = {at_.touche_affichee(n_).upper(): n_ for n_ in at_._CLAVIER}     # nom affiché -> nom enregistré
     noms_vide = [''] + noms                           # 17/12 : rôles qui peuvent rester sans touche
     vars_, mods_, libelles_ = {}, {}, {}
     roles_g = [r_ for r_ in ROLES if r_[0] not in ROLES_MODE_TERRAIN + ROLES_FANTOME]
@@ -427,7 +444,7 @@ def fenetre_raccourcis(root, apres=None, couleurs=None, dossier=None, sans_param
         if DETAILS_ROLES.get(k):                      # 25/11 : libellé court, détail au survol
             infobulle(l_, DETAILS_ROLES[k])
         m0, b0 = separer(t[k])
-        m, v = tk.StringVar(value=m0), tk.StringVar(value=b0)
+        m, v = tk.StringVar(value=m0), tk.StringVar(value=at_.touche_affichee(b0).upper())
         ttk.Combobox(w, textvariable=m, values=list(COMBOS), state='disabled' if k == 'touche_f_accroche' else
                      'readonly', width=10).grid(row=i, column=c0 + 1, padx=(0, 4), pady=2)
         ttk.Combobox(w, textvariable=v, values=(list(MAINTIEN) if k == 'touche_f_accroche' else noms_vide if k in
@@ -450,7 +467,8 @@ def fenetre_raccourcis(root, apres=None, couleurs=None, dossier=None, sans_param
     w.pack(fill='both', expand=True, before=bas)
 
     def valeurs():
-        return {k: (COMBOS.get(mods_[k].get(), '') + vars_[k].get()) if vars_[k].get() else '' for k in vars_}
+        return {k: (COMBOS.get(mods_[k].get(), '') + enregistre.get(vars_[k].get(), vars_[k].get()))
+                if vars_[k].get() else '' for k in vars_}
 
     def enregistrer():
         n = valeurs()
@@ -473,7 +491,7 @@ def fenetre_raccourcis(root, apres=None, couleurs=None, dossier=None, sans_param
         for k in vars_:
             m0, b0 = separer(DEFAUT[k])
             mods_[k].set(m0)
-            vars_[k].set(b0)
+            vars_[k].set(at_.touche_affichee(b0).upper())
         msg.config(text='Touches par défaut : clique « Enregistrer » pour les garder.')
     for txt, cmd in (('Par défaut', defaut), ('Annuler', fen.destroy), ('Enregistrer', enregistrer)):
         tk.Button(bas_b, text=txt, command=cmd, bg=champ, fg=fg, activebackground='#3d7bd9', relief='flat',
@@ -536,6 +554,9 @@ def session_monde():
         return None
 
 
+APPUI_PERIME = 8.0      # s : au-delà, un appui non traité est oublié
+
+
 class EnJeu:
     def __init__(self, root, engine, pid, oublier_plan, avec_objets, fermer, log=print, masquer=None, masque=None,
                  cacher_fantome=None, appli=False):
@@ -549,7 +570,9 @@ class EnJeu:
         self.visible, self.montre_a, self.appuyees, self.occupe = False, 0.0, set(), False
         self.bulle, self.bulle_id = None, None
         self.session = session_monde()
-        if not appli:                       # 17/12 (2) : le mode Terrain repart toujours coupé (caméra d'origine)
+        # 17/12 (2) : le mode Terrain repart toujours coupé (caméra d'origine) ; 22/12 (3) : appli normale aussi,
+        # si le jeu ne tourne pas (état resté allumé d'une partie quittée)
+        if not appli or not (pid and mj_.jeu_vivant(pid)):
             try:
                 import pinceau_terrain as _pt
                 if _pt.etat()['actif']:
@@ -737,6 +760,7 @@ class EnJeu:
         if self.bloquer:
             self.demarrer_bloqueur()
         self.appuyees.clear()
+        getattr(self, 'appuis', {}).clear()
         try:                                                     # 25/11 : l'aide-mémoire suit les nouveaux raccourcis
             import aide_touches
             aide_touches.actualiser_ouverte(self.t)
@@ -749,13 +773,48 @@ class EnJeu:
         if not role_utile(nom):                            # 07/12 : fonction décochée -> raccourci sans effet
             self.appuyees.discard(nom)
             return False
+        retard = getattr(self, 'appuis', {}).pop(nom, None)    # 22/12 : appui noté par veiller_touches
+        if retard and time.time() - retard[0] > APPUI_PERIME:
+            retard = None
         bas = mj_.touche_bas(self.t.get(nom, ''))          # « F8 », « MAJ+A », « CTRL+MAJ+5 »…
-        if bas and nom not in self.appuyees:
+        if (bas or retard) and nom not in self.appuyees:
             self.appuyees.add(nom)
-            return not self.masquee(nom)
+            if retard and time.time() - retard[0] > 0.3:      # délai gardé au journal, pour le mesurer
+                self.journal(f'{self.t.get(nom, nom)} : appui pris après {time.time() - retard[0]:.1f} s (appli occupée)')
+            return not (self.masquee(nom) if bas else retard[1])
         if not bas:
             self.appuyees.discard(nom)
         return False
+
+    def noter_appuis(self, tenues):
+        """22/12 (demande : « F9 ne veut pas enlever le plan ») : la boucle de la fenêtre peut rester bloquée plusieurs
+        secondes pendant un calcul 3D, et un appui bref passait inaperçu. Un fil à part note chaque NOUVEL appui fait
+        jeu au premier plan ; `touche` le reprend ensuite. `tenues` : raccourcis enfoncés au tour précédent"""
+        fg = u32.GetForegroundWindow()
+        p = wintypes.DWORD()
+        u32.GetWindowThreadProcessId(fg, ctypes.byref(p))
+        jeu = bool(self.pid) and p.value == self.pid
+        for nom, val in list(self.t.items()):
+            if not nom.startswith('touche_'):
+                continue
+            if not mj_.touche_bas(val):
+                tenues.discard(nom)
+            elif nom not in tenues:
+                tenues.add(nom)
+                if jeu:
+                    self.appuis[nom] = (time.time(), self.masquee(nom))
+
+    def veiller_touches(self):
+        tenues = set()
+        while True:
+            try:
+                if self.en_service:
+                    self.noter_appuis(tenues)
+                else:
+                    self.appuis.clear()
+            except Exception:
+                pass
+            time.sleep(0.02)
 
     def masquee(self, nom):
         """25/11 (Maj + F3 à côté de F3) : la touche fait partie d'une COMBINAISON plus complète d'un autre rôle,
@@ -763,7 +822,8 @@ class EnJeu:
         vk, mods = mj_.decoder(self.t.get(nom, ''))
         if not vk:
             return False
-        for k, v in self.t.items():
+        autres = list(self.t.items()) + [('touche_externe', v_) for v_ in EXTERNES]     # 22/12 : Ctrl + F11
+        for k, v in autres:
             if k == nom or not k.startswith('touche_'):
                 continue
             vk2, mods2 = mj_.decoder(v)
@@ -876,10 +936,17 @@ class EnJeu:
                    for w in self.root.winfo_children())
 
     def boucle(self):
+        if not hasattr(self, 'appuis'):
+            self.appuis = {}
+            threading.Thread(target=self.veiller_touches, daemon=True).start()
         try:
             if self.appli:
                 self.marquer(self.en_cours())
                 self.en_service = self.actif()
+                vivant_ = bool(self.pid) and mj_.jeu_vivant(self.pid)
+                if getattr(self, '_jeu_vu', False) and not vivant_:
+                    self.terrain_fin_du_jeu()                  # 22/12 (3) : jeu quitté -> mode Terrain coupé
+                self._jeu_vu = vivant_
                 if not self.en_service:
                     self.souris_ignoree('appli normale en veille (le menu en jeu répond, ou jeu introuvable)')
                     self.root.after(500, self.boucle)
@@ -887,6 +954,7 @@ class EnJeu:
                 if not self.version_vue:                       # 25/11 : jeu trouvé -> version vérifiée une fois
                     self.verifier_version()
             elif not mj_.jeu_vivant(self.pid):
+                self.terrain_fin_du_jeu()                      # 22/12 (3) : jeu quitté -> mode Terrain coupé
                 self.fermer()
                 return
             else:
@@ -968,11 +1036,16 @@ class EnJeu:
                     self.engine.zone_fantome = None
                     self.dire('Zone abandonnée.', 3000)
                 elif self.engine.paste_plan:                     # plan en cours de placement : on l'abandonne
+                    self.journal('Annuler : plan abandonné')
+                    self.abandon_a = time.time()
                     self.oublier_plan()
                     self.dire('Plan abandonné.', 3000)
                 elif self.copie():                             # copie du cadre : rangée jusqu'au prochain cadre
                     self.engine.copie_rangee = True
                     self.dire('Copie du cadre abandonnée (elle revient si tu changes le cadre).', 3000)
+                elif time.time() - getattr(self, 'abandon_a', 0) < 6:
+                    # 22/12 : 2e appui juste après l'abandon d'un plan = impatience, pas « annuler le dernier collage »
+                    self.dire('Plan abandonné.', 3000)
                 else:
                     self.annuler()
             if jeu_devant and self.touche('touche_prendre_coffre'):     # 24/11 : un coffre seul
@@ -1000,7 +1073,9 @@ class EnJeu:
             for k_, sens_ in (('touche_vue_haut', 1), ('touche_vue_bas', -1)):      # 17/12 : vue de dessus
                 # 20/12 : Page préc. / suiv. montent aussi le fantôme (fantome.py) : plan, zone ou coffre en cours ->
                 # ces touches restent au fantôme, la caméra ne bouge pas
-                if jeu_devant and self.touche(k_) and not (self.t.get(k_) in (self.t.get('touche_f_monter'),
+                # 22/12 (3) (demande : « je n'arrivais plus à reculer avec Page préc. / suiv. en mode Terrain ») :
+                # aussi quand la visée à la souris a le 1er plan (le jeu n'est alors pas devant)
+                if (jeu_devant or self.souris_devant()) and self.touche(k_) and not (self.t.get(k_) in (self.t.get('touche_f_monter'),
                                                                              self.t.get('touche_f_descendre'))
                                                            and self.en_cours()):
                     self.vue_dessus_cran(sens_)
@@ -1026,6 +1101,7 @@ class EnJeu:
         e = pt.etat()
         oui = (not e['actif']) if oui is None else bool(oui)
         e = pt.ecrire_etat(actif=oui)
+        self._souris_a_prendre = bool(oui and e.get('souris'))      # 22/12 : la souris au pinceau dès l'allumage
         if oui:
             self.dire(f"Mode Terrain : {pt.NOMS_OUTILS[e['outil']]}, {e['rayon']} m, {pt.NOMS_MODES[e['mode']]}. "
                       f"{nom_lisible(self.t.get('touche_t_appliquer'))} : appliquer", 5000)
@@ -1080,14 +1156,62 @@ class EnJeu:
                     return None
                 import barre_terrain
                 self.barre_terrain = barre_terrain.Barre(self.root, self.pid, self.terrain_matiere,
-                                                         rendre_focus=self.rendre_focus_au_jeu, journal=self.journal)
+                                                         rendre_focus=self.rendre_focus_au_jeu, journal=self.journal,
+                                                         changer=self.terrain_changer)
             if montrer is None:
                 montrer = (pt.allume() and bool(self.pid) and not getattr(self, 'visible', False)
                            and mj_.jeu_ou_moi_devant(self.pid))
-            return self.barre_terrain.maj(montrer)
+            return self.barre_terrain.maj(montrer, aide=self.aide_souris())
         except Exception as x:
             self.journal(f'barre du mode Terrain : {x!r}')
             return None
+
+    def terrain_fin_du_jeu(self):
+        """22/12 (3) (demande : « quand je quitte le jeu, ça doit couper le mode Terrain ») : état écrit coupé, visée
+        à la souris lâchée, barre cachée ; l'appli se remet à jour (bouton « Allumer le mode Terrain »)"""
+        import pinceau_terrain as pt
+        try:
+            if pt.etat().get('actif'):
+                pt.ecrire_etat(actif=False)
+                self.journal('jeu quitté : mode Terrain coupé')
+            self._souris_a_prendre = False
+            s_ = getattr(self, '_souris_t', None)
+            if s_ is not None:
+                s_.lacher()
+            b_ = getattr(self, 'barre_terrain', None)
+            if b_ is not None:
+                b_.cacher()
+            getattr(self.root, '_maj_pinceau', lambda: None)()
+        except Exception as x:
+            self.journal(f'fin du jeu : mode Terrain ({x!r})')
+
+    def aide_souris(self):
+        """22/12 (2) (demande : « il faut que les raccourcis soient visibles quelque part ») : ligne d'aide de la
+        barre du bas quand on vise à la souris ; None si l'option est décochée"""
+        import pinceau_terrain as pt
+        if not pt.etat().get('souris'):
+            return None
+        s = getattr(self, '_souris_t', None)
+        if s is None or not s.pris:
+            return 'Clic du milieu : souris au pinceau'
+        # 22/12 (3) (demande : « il n'y a pas le zoom / dézoom de la vue ») : Page préc. / suiv. ajoutées
+        return ('Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · '
+                '{1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · '
+                'Clic sur la barre : matière, outil, taille').format(
+            nom_lisible(self.t.get('touche_t_annuler')) or '-', nom_lisible(self.t.get('touche_t_mat_prec')) or '-',
+            nom_lisible(self.t.get('touche_t_mat_suiv')) or '-', nom_lisible(self.t.get('touche_vue_haut')) or '-',
+            nom_lisible(self.t.get('touche_vue_bas')) or '-')
+
+    def terrain_changer(self, cle, sens):
+        """22/12 (2) : clic sur l'outil / la taille de la barre du bas (clic = suivant, clic droit = précédent)"""
+        import pinceau_terrain as pt
+        e = pt.changer(cle, sens)
+        s = getattr(self, '_souris_t', None)
+        if cle == 'rayon' and s is not None:
+            s.rayon_m = float(e['rayon'])
+        self.barre_terrain_maj()
+        getattr(self.root, '_maj_pinceau', lambda: None)()
+        return e
 
     def terrain_matiere(self, m):
         """clic sur une matière de la barre du bas"""
@@ -1096,14 +1220,268 @@ class EnJeu:
         self.barre_terrain_maj()
         getattr(self.root, '_maj_pinceau', lambda: None)()
 
+    # ------------------------------------------------------------------ 22/12 viser à la souris (souris_terrain.py)
+    def souris_terrain(self):
+        s = getattr(self, '_souris_t', None)
+        if s is None:
+            import souris_terrain as st
+            s = self._souris_t = st.Souris(self.root, self.pid, self.pinceau_souris, self.taille_souris,
+                                           self.souris_rendue, self.journal)
+            s.glisser = self.pinceau_glisse                    # 22/12 (4) : clic maintenu en glissant
+        return s
+
+    def souris_devant(self):
+        s = getattr(self, '_souris_t', None)
+        return bool(s is not None and s.devant())
+
+    def souris_terrain_maj(self, jeu_devant):
+        """surface « viser à la souris » : prise à l'allumage du mode et au clic du milieu dans le jeu ; lâchée si le
+        mode est coupé, l'option décochée, le menu F10 ouvert ou une autre application devant"""
+        import pinceau_terrain as pt
+        s = getattr(self, '_souris_t', None)
+        if getattr(self, 'appli', False) or not self.pid or not pt.allume() or getattr(self, 'visible', False):
+            if s is not None and s.pris:
+                s.lacher()
+            if not pt.allume():
+                self._souris_a_prendre = False
+            return
+        if s is not None and s.pris:
+            fg = u32.GetForegroundWindow()
+            p = wintypes.DWORD()
+            u32.GetWindowThreadProcessId(fg, ctypes.byref(p))
+            if p.value != os.getpid():                    # Alt + Tab, jeu repris… : la surface ne bloque rien
+                s.lacher()
+                self.barre_terrain_maj()
+                return
+            b = getattr(self, 'barre_terrain', None)       # 22/12 (2) : la barre du bas reste cliquable : la
+            r = b.rect() if b is not None else None        # surface ne la couvre pas (région découpée)
+            s.exclure([r] if r else [])
+            return
+        import souris_terrain as st
+        if getattr(self, '_kiln', None) is None:
+            self._kiln = st.Kiln()
+        kiln = self._kiln.relever(jeu_devant)
+        milieu = jeu_devant and st.bouton_milieu()
+        if not (milieu or getattr(self, '_souris_a_prendre', False)) or not jeu_devant:
+            return
+        if kiln:                                          # fenêtre de Kiln ouverte : pas de pinceau par-dessus
+            if milieu:
+                self.dire('Ferme d\'abord la fenêtre de Kiln (Inser), puis clic du milieu.', 4000)
+            return
+        if not pt.etat().get('souris'):
+            self._souris_a_prendre = False
+            return
+        self._souris_a_prendre = False
+        s = self.souris_terrain()
+        s.pid = self.pid
+        s.prendre(pt.etat().get('rayon'))
+        b = getattr(self, 'barre_terrain', None)
+        if b is not None:
+            try:
+                b.win.lift()                              # la barre reste cliquable au-dessus de la surface
+                r = b.rect()
+                s.exclure([r] if r else [])
+            except Exception:
+                pass
+        self.barre_terrain_maj()                          # ligne d'aide de la souris
+        self.dire('Souris au pinceau : clic = appliquer, molette = taille, clic droit = souris au jeu.', 4000)
+
+    def pinceau_souris(self, x, y, l, h):
+        """22/12 (4) (demande : « quand on reste clic gauche appuyé et qu'on bouge, ça doit faire l'action sur tout
+        le mouvement de la souris ») : le clic gauche commence un GESTE ; glisser y ajoute des points
+        (pinceau_glisse), relâcher le finit. Un fil à part lit la visée et écrit, par paquets, pendant que le rond
+        suit la souris ; un clic simple = un geste d'un seul coup (comme avant). Pipette : un clic."""
+        import queue
+        import pinceau_terrain as pt
+        e = pt.etat()
+        if e['outil'] == 'pipette':
+            self.pinceau(souris=(x, y, l, h))
+            return
+        if self.invite():
+            return
+        alerte_ = self.alerte_version()
+        if alerte_:
+            self.dire(alerte_, 10000)
+            return
+        g = {'file': queue.Queue(), 'fin': False, 'e': e, 'geste': pt.nouveau_geste(), 'envois': 0,
+             'erreur': None, 'texte': None}
+        g['file'].put((x, y, l, h))
+        if not hasattr(self, '_gestes_v'):
+            self._gestes_v, self._gestes, self._gestes_fil = threading.Lock(), queue.Queue(), False
+        with self._gestes_v:
+            if not self._gestes_fil:
+                if self.occupe:                        # autre opération (collage…) en cours
+                    self._geste_t = None
+                    self.dire('Patiente : une opération est en cours.')
+                    return
+                self.occupe = self._gestes_fil = True
+                threading.Thread(target=self.gestes_fil, daemon=True).start()
+            self._geste_t = g
+            self._gestes.put(g)                        # un geste encore en écriture : celui-ci attend son tour
+
+    def pinceau_glisse(self, etape, x=None, y=None, l=None, h=None):
+        g = getattr(self, '_geste_t', None)
+        if g is None or g['fin']:
+            return
+        if etape == 'fin':
+            g['fin'] = True
+            g['file'].put(None)
+        else:
+            g['file'].put((x, y, l, h))
+
+    def gestes_fil(self):
+        import queue
+        try:
+            while True:
+                with self._gestes_v:
+                    try:
+                        g = self._gestes.get_nowait()
+                    except queue.Empty:
+                        self._gestes_fil = self.occupe = False
+                        return
+                try:
+                    self.geste_travail(g)
+                except Exception as x:
+                    self.journal(f'pinceau (geste) : {x!r}')
+                    self.root.after(0, self.dire, f'✘ Erreur : {x}')
+        finally:
+            with self._gestes_v:
+                if self._gestes_fil:
+                    self._gestes_fil = self.occupe = False
+
+    def geste_travail(self, g, limite=48):
+        """points du geste -> visées (terrain gardé en morceaux) -> envois au mod, chacun une boîte d'au plus
+        `limite` cases de côté ; les points à moins d'un demi-rayon du précédent sont sautés"""
+        import math
+        import queue
+        import pinceau_terrain as pt
+        import souris_terrain as st
+        e, ge = g['e'], g['geste']
+        s_ = self.souris_terrain()
+        morc_ = s_.morceaux
+        rv = pt.rayon_voxels(e['rayon'])
+        pas = max(1.0, rv * 0.5)
+        dernier, fini, total = None, False, 0
+        self.root.after(0, self.dire, f"{pt.NOMS_OUTILS[e['outil']]}…", 30000)
+        while not fini:
+            try:
+                lot = [g['file'].get(timeout=20)]
+            except queue.Empty:                    # bouton relâché jamais vu : le geste s'arrête là
+                break
+            while True:
+                try:
+                    lot.append(g['file'].get_nowait())
+                except queue.Empty:
+                    break
+            visees = []
+            for it in lot:
+                if it is None:
+                    fini = True
+                    continue
+                try:
+                    case, point, cam = st.visee(self.pid, *it, morc_)
+                except RuntimeError as x:
+                    g['erreur'] = str(x)
+                    continue
+                if point is None:
+                    continue
+                c_ = tuple(v * 2 for v in point)
+                if dernier is not None and math.dist(c_, dernier) < pas:
+                    continue
+                dernier = c_
+                visees.append((case, point, cam))
+                s_.noter_distance(math.dist(point, cam))
+            for paquet in pt.paquets(visees, rv, limite):
+                try:
+                    texte, _m, n_ = pt.appliquer(paquet[0], e['outil'], e['rayon'], e['materiau'], e['mode'],
+                                                 getattr(self.engine, 'path', None), log=lambda *a: None,
+                                                 capturer=morc_.lire, visees=paquet, geste=ge)
+                except RuntimeError as x:
+                    g['erreur'] = str(x)
+                    continue
+                if n_:
+                    morc_.ecrire(ge.get('neuf') or {})          # le terrain gardé suit ce qui est posé
+                    g['envois'] += 1
+                    total += n_
+                    g['texte'] = texte
+                    self.noter_action(('plan', None))
+                    getattr(self.engine, "apres_direct", lambda: None)()
+        if ge['noms']:
+            if not hasattr(self, 'gestes_terrain'):
+                self.gestes_terrain = []
+            self.gestes_terrain.append(list(ge['noms']))
+        if g['envois'] > 1:
+            texte = pt._tr(f"{pt.NOMS_OUTILS[e['outil']]} : {ge['cases']} case(s) changée(s)")
+        else:
+            texte = g['texte']
+        if texte and g['envois']:
+            texte += f" — {nom_lisible(self.t.get('touche_t_annuler'))} : annuler"
+        elif g['erreur']:
+            texte = f"Pinceau : rien changé : {g['erreur']}"
+        else:
+            texte = f"{pt.NOMS_OUTILS[e['outil']]} : rien à changer ici"
+        self.root.after(0, self.dire, texte, 6000)
+
+    def annuler_geste_terrain(self):
+        """22/12 (4) : touche « défaire » du mode Terrain = TOUT le dernier geste (ses envois, du dernier au
+        premier) ; sinon (rien d'autre fait entre-temps ?) une annulation normale"""
+        h_ = getattr(self, 'gestes_terrain', [])
+        noms = h_.pop() if h_ else None
+        if not noms or len(noms) < 2 or self.invite():
+            self.annuler()
+            return
+        import glob
+        liste = sorted((f for f in glob.glob(os.path.join(vf.DOSSIER_FF, 'annulation', 'annuler-*.ffp'))
+                        if not os.path.basename(f).startswith('annuler-annuler-')), key=os.path.getmtime)
+        derniers = liste[-len(noms):]
+        if len(derniers) < len(noms) or not all(any(os.path.basename(f).startswith(f'annuler-{n}-') for n in noms)
+                                                for f in derniers):
+            self.annuler()
+            return
+
+        def travail():
+            self.root.after(0, self.dire, 'Annulation…', 60000)
+            r = None
+            for _ in noms:
+                n = vf.annuler(dossier=vf.DOSSIER_FF, log=lambda *a: None)
+                r = vf.attendre_resultat(n, dossier=vf.DOSSIER_FF, delai=120, log=lambda *a: None)
+                if not (r and r.startswith('OK')):
+                    break
+                self.action_annulee()
+            getattr(self.engine, "apres_direct", lambda: None)()
+            self.root.after(0, self.dire, ('↺ ' + mj_.resume(r)) if r else '✘ Pas de réponse du mod', 8000)
+        self.en_fond(travail)
+
+    def taille_souris(self, sens):
+        import pinceau_terrain as pt
+        e = pt.changer('rayon', sens)
+        self.barre_terrain_maj()
+        getattr(self.root, '_maj_pinceau', lambda: None)()
+        return e['rayon']
+
+    def souris_rendue(self):
+        """clic droit / Échap sur la surface : le jeu reprend la souris (clic du milieu en jeu pour revenir)"""
+        h, _ = mj_.fenetre_jeu(self.pid)
+        if h:
+            try:
+                u32.SetForegroundWindow(h)
+            except Exception:
+                pass
+        self.barre_terrain_maj()
+        self.dire('Souris rendue au jeu. Clic du milieu : souris au pinceau.', 3000)
+
     def touches_terrain(self, jeu_devant):
         """17/12 (2) : raccourcis du mode Terrain (role_utile : seulement mode allumé) ; barre tenue à jour"""
         import pinceau_terrain as pt
-        if jeu_devant:
+        self.souris_terrain_maj(jeu_devant)                      # 22/12 : viser à la souris (option)
+        if jeu_devant or self.souris_devant():
             if self.touche('touche_t_appliquer'):
                 self.pinceau()
             if self.touche('touche_t_annuler'):
-                self.annuler()
+                s_ = getattr(self, '_souris_t', None)
+                if s_ is not None:
+                    s_.morceaux.oublier()                        # 22/12 (3) : le terrain revient : tout relire
+                self.annuler_geste_terrain()                     # 22/12 (4) : tout le dernier geste
             for k, cle, sens in (('touche_t_mat_prec', 'materiau', -1), ('touche_t_mat_suiv', 'materiau', 1),
                                  ('touche_t_outil_prec', 'outil', -1), ('touche_t_outil_suiv', 'outil', 1),
                                  ('touche_t_plus', 'rayon', 1), ('touche_t_moins', 'rayon', -1)):
@@ -1119,8 +1497,9 @@ class EnJeu:
         if self.barre_n % 5 == 0:
             self.barre_terrain_maj()
 
-    def pinceau(self, outil=None):
-        """17/12 : applique l'outil du pinceau de terrain là où l'on vise (le mod capture, on calcule, le mod pose)"""
+    def pinceau(self, outil=None, souris=None):
+        """17/12 : applique l'outil du pinceau de terrain là où l'on vise (le mod capture, on calcule, le mod pose) ;
+        22/12 : souris = (x, y, largeur, hauteur) dans la zone client du jeu -> là où pointe la souris"""
         import pinceau_terrain as pt
         if self.invite():
             return
@@ -1134,13 +1513,27 @@ class EnJeu:
 
         def travail():
             self.root.after(0, self.dire, f"{pt.NOMS_OUTILS[e['outil']]}…", 30000)
-            case, point, cam = self.lire_visee()
+            capt_ = morc_ = None
+            if souris:
+                import souris_terrain as st
+                s_ = self.souris_terrain()
+                morc_ = s_.morceaux                    # 22/12 (3) : terrain lu par morceaux, gardé pendant la visée
+                try:
+                    case, point, cam = st.visee(self.pid, *souris, morc_)
+                except RuntimeError as x:
+                    self.root.after(0, self.dire, f'Pinceau : rien changé : {x}', 6000)
+                    return
+                capt_ = morc_.lire
+                import math
+                s_.noter_distance(math.dist(point, cam))
+            else:
+                case, point, cam = self.lire_visee()
             if case is None:
                 self.root.after(0, self.dire, 'Vise le terrain en mode construction.', 6000)
                 return
             try:
                 texte, m, n_ = pt.appliquer((case, point, cam), e['outil'], e['rayon'], e['materiau'], e['mode'],
-                                        getattr(self.engine, 'path', None), log=lambda *a: None)
+                                        getattr(self.engine, 'path', None), log=lambda *a: None, capturer=capt_)
             except RuntimeError as x:
                 self.root.after(0, self.dire, f'Pinceau : rien changé : {x}', 8000)
                 return
@@ -1149,6 +1542,10 @@ class EnJeu:
                 self.root.after(0, lambda: getattr(self.root, '_maj_pinceau', lambda: None)())
                 self.root.after(0, self.barre_terrain_maj)
             elif n_:
+                if morc_ is not None:                  # terrain changé : ses morceaux seront relus
+                    c_ = tuple(int(math.floor(v * 2)) for v in point)
+                    r_ = pt.rayon_voxels(e['rayon']) + 2
+                    morc_.oublier(tuple(v - r_ for v in c_), tuple(v + r_ for v in c_))
                 self.noter_action(('plan', None))
                 getattr(self.engine, "apres_direct", lambda: None)()
                 texte += f" — {nom_lisible(self.t.get('touche_t_annuler'))} : annuler"
@@ -1175,10 +1572,13 @@ class EnJeu:
                 if h < 1:
                     self.root.after(0, self.dire, 'Vue de dessus : vue normale', 2500)
                 else:
-                    self.root.after(0, self.dire, f'Vue de dessus : {h:.0f} m', 2500)
+                    self.root.after(0, self.dire, f'Vue de dessus : {h:.0f} m, avec le marteau en main', 3500)
                 maj_ = getattr(self.root, '_maj_vue_dessus', None)
                 if maj_:
                     self.root.after(0, maj_)
+                s_ = getattr(self, '_souris_t', None)
+                if s_ is not None and s_.pris:                 # 22/12 (3) : le rayon de la souris suit la caméra
+                    self.root.after(0, s_.rafraichir_camera)
         vue_dessus.en_fond(travail, fini)
 
     # ------------------------------------------------------------------ bulle
@@ -1267,6 +1667,15 @@ class EnJeu:
         bulle qui s'affiche peut prendre le 1er plan -> rendu aussitôt au jeu (sauf si l'appli est ouverte exprès)"""
         def rendre():
             if self.visible or not self.pid:
+                return
+            s_ = getattr(self, '_souris_t', None)
+            if s_ is not None and s_.pris:                 # 22/12 : on vise à la souris : la surface reste devant
+                try:
+                    h_s = s_.hwnd()
+                    if h_s and u32.GetAncestor(u32.GetForegroundWindow(), 2) != h_s:
+                        u32.SetForegroundWindow(h_s)
+                except Exception as e:
+                    self.journal(f'souris terrain : 1er plan ({e!r})')
                 return
             fg = u32.GetForegroundWindow()
             p = wintypes.DWORD()

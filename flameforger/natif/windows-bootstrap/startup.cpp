@@ -31,6 +31,14 @@ bool is_dedicated_server_process() {
         L"enshrouded_server.exe", -1, TRUE) == CSTR_EQUAL;
 }
 
+bool loaded_for_kiln() {
+    wchar_t path[32768]{};
+    const auto length = GetModuleFileNameW(self_module, path, static_cast<DWORD>(std::size(path)));
+    if (length == 0 || length >= std::size(path)) return false;
+    const auto name = std::filesystem::path(path).filename().wstring();
+    return CompareStringOrdinal(name.c_str(), -1, L"flameforger-chargeur.dll", -1, TRUE) == CSTR_EQUAL;
+}
+
 std::filesystem::path flameforger_directory(const std::filesystem::path& root) {
     return root / L"flameforger";
 }
@@ -56,6 +64,20 @@ bool is_supported_game_process() {
 }
 }
 
+// Édition Kiln : le module natif de Kiln charge ce même fichier sous le nom
+// flameforger-chargeur.dll (à côté du jeu, sans winmm.dll), puis appelle ceci
+// hors du verrou du chargeur. Kiln retient le démarrage du jeu pendant ce temps,
+// donc la porte d'entrée (StartupGate) n'est pas posée : on attend ici.
+extern "C" __declspec(dllexport) BOOL __cdecl FlameforgerStartKiln(DWORD timeout_milliseconds) {
+    if (runtime_thread || !is_supported_game_process()) return FALSE;
+    stop_event = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+    if (!stop_event || !StartupGate::Already()) return FALSE;
+    runtime_thread = CreateThread(nullptr, 0, run, nullptr, 0, nullptr);
+    if (!runtime_thread) return FALSE;
+    if (WaitForSingleObject(StartupGate::completed, timeout_milliseconds) != WAIT_OBJECT_0) return FALSE;
+    return InterlockedCompareExchange(&StartupGate::succeeded, 0, 0) == 1;
+}
+
 extern "C" __declspec(dllexport) BOOL __cdecl FlameforgerStop(DWORD timeout_milliseconds) {
     if (stop_event) SetEvent(stop_event);
     if (!runtime_thread) return TRUE;
@@ -70,6 +92,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID reserved) {
         // The bundled Flameforger UI also runs there, but must never bootstrap
         // another runtime or race Enshrouded's asset startup.
         if (!is_supported_game_process()) return TRUE;
+        if (loaded_for_kiln()) return TRUE;          // démarré par FlameforgerStartKiln
         stop_event = CreateEventW(nullptr, TRUE, FALSE, nullptr);
         if (!stop_event) return FALSE;
         if (!StartupGate::Install()) return FALSE;

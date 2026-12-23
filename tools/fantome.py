@@ -282,6 +282,14 @@ def scene_reperes(monde=None):
 
 
 # ------------------------------------------------------------------ projection
+def date_plan(d):
+    """date du fichier du plan demandé : un plan régénéré sous le même nom est relu (cadre et texture)"""
+    try:
+        return os.path.getmtime(d.get('chemin') or os.path.join(TRAVAIL, 'plans', d['plan_file']))
+    except (OSError, KeyError, TypeError):
+        return None
+
+
 def projeter(cam, seg, l, h, proche=0.1):
     """segments (n, 2, 3) m -> segments écran (m, 4) px, coupés au plan proche"""
     if not len(seg):
@@ -401,7 +409,7 @@ class Fantome:
             mt = os.path.getmtime(self.fichier_place)
         except OSError:
             return
-        if mt == self.mtime_place:
+        if mt == self.mtime_place and date_plan(self.info) == getattr(self, 'date_vue', None):
             return
         self.mtime_place = mt
         # 21/11 (demande : « le plan doit bouger QUE si je place un bloc ») : le fantôme ne décide plus rien ; il
@@ -413,7 +421,7 @@ class Fantome:
         except (OSError, ValueError):
             return
         self.reperes, self.dest_mem = scene_reperes()     # un nouveau bloc a pu être mémorisé
-        self.info = d
+        self.info, self.date_vue = d, date_plan(d)
         if ((d.get('touches') or {}).get('bloquer') and not self.test
                 and not getattr(self, 'bloqueur', None)):     # 24/11 : touches avalées par le crochet de l'appli
             self.bloqueur = bloque_touches.demarrer(self.codes_bloques, lambda: self.pid)
@@ -432,7 +440,7 @@ class Fantome:
         # 22/11 : copie d'un cadre = plan provisoire ('chemin', hors de la liste des plans ; 'v' change à chaque
         # nouveau contenu du cadre)
         if (not p or p['plan_file'] != d['plan_file'] or p['rotation'] != int(d.get('rotation') or 0) % 4
-                or p.get('v') != d.get('v')):
+                or p.get('v') != d.get('v') or p.get('date') != date_plan(d)):
             try:
                 import plans
                 pl = plans.load(d.get('chemin') or os.path.join(TRAVAIL, 'plans', d['plan_file']))
@@ -440,7 +448,7 @@ class Fantome:
                 self.dire(f'Plan illisible : {ex}')
                 return
             self.place = p = {'plan_file': d['plan_file'], 'pl': pl, 'rotation': int(d.get('rotation') or 0) % 4,
-                              'v': d.get('v')}
+                              'v': d.get('v'), 'date': date_plan(d)}
             self.curs_vox = None
             self.coffre_aff = None                        # 27/11 : coffre pris -> position exacte à recalculer
             self.calculer_forme()

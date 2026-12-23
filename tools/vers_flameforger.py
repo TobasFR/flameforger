@@ -27,6 +27,8 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vers_shroudforge as vs   # noqa: E402  (lecture du plan, table des matériaux, visée)
+import entites                   # noqa: E402
+import snapping                  # noqa: E402
 import noms_jeu                  # noqa: E402  (modèle -> itemId, d'après les ItemInfo du jeu)
 import plans                     # noqa: E402
 import transform                 # noqa: E402
@@ -416,8 +418,50 @@ def attendre_resultat(nom, dossier=DOSSIER_FF, delai=30.0, log=print):
     return None
 
 
+# 22/12 : « Vider la zone » au collage EN DIRECT (avant : ignoré, seuls les collages par la sauvegarde vidaient)
+SOUS_LE_PLAN = 4               # voxels (2 m) : plantes / palissades sur un terrain plus bas que le bloc visé
+SUR_LE_PLAN = 2                # voxels (1 m)
+
+
+def a_vider(plan, dest, k, chemin_monde):
+    """Ce qui est sous le fantôme d'après la dernière sauvegarde : (objets [(modèle, position, quaternion, itemId)],
+    pièces [(coin, entrée 20 o)]). Jamais : PNJ, animaux, autels, coffres NON VIDES (contenu impossible à rendre),
+    objets que F9 ne saurait pas reposer (itemId inconnu, taille changée). Pièces : entièrement dans l'emprise."""
+    tr = plans.transform_for(plan, tuple(dest), k)
+    lo = [tr.D[0], tr.D[1] - SOUS_LE_PLAN, tr.D[2]]
+    hi = [tr.D[0] + tr.size[0] - 1, tr.D[1] + tr.size[1] - 1 + SUR_LE_PLAN, tr.D[2] + tr.size[2] - 1]
+    with open(chemin_monde, 'rb') as f:
+        data = f.read()
+    _h, raw = entites.unpack_block(entites.section_block(data))
+    ec = entites.EntityChunk(raw)
+    objets = []
+    for section, r in ec.clear_box(tuple(v / 2 for v in lo), tuple((v + 1) / 2 for v in hi), dry=True):
+        if section == entites.CHEST_SECTION and entites.inventory_size(r) > 0:
+            continue
+        modele = ec.templates[entites.template_index(r)]
+        ids = (noms_jeu.template_info(modele.hex()) or {}).get('ids') or []
+        rot = bytes(r[8:13])
+        if not ids or rot[4] != 0x80:
+            continue
+        # position : celle de la cellule du groupe de CET enregistrement
+        cellule = next(g['cell'] for g in ec.groups if any(x is r for x in g['records']))
+        pos = [float(c) for c in entites.to_world(cellule, entites.get_local(r))]
+        q = transform.quat_decode(rot)
+        n = math.sqrt(sum(c * c for c in q)) or 1
+        objets.append((struct.unpack('<2Q', modele), pos, [c / n for c in q], ids[0]))
+    _h, raw = entites.unpack_block(entites.section_block(data, 'snapping'))
+    sn = snapping.Snapping(raw)
+    pieces = []
+    for base in sn.bases:
+        for e in base['entries']:
+            mn, sz = sn.box(base, e)
+            if all(a <= m and m + s - 1 <= b for a, m, s, b in zip(lo, mn, sz, hi)):
+                pieces.append((tuple(mn), bytes(e)))
+    return objets, pieces
+
+
 def convertir(chemin_plan, dest, k=0, nom=None, vide=False, dossier=DOSSIER_FF, table=None, log=print,
-              objets=False, pieces=False, ressources=b''):
+              objets=False, pieces=False, ressources=b'', raser=None, retires=None):
     """ressources (26/11) : section de retirer_ressources() -> le mod prend les ressources dans les coffres (F9 rend)"""
     plan = vs.plans.load(chemin_plan)
     table = table or vs.table_materiaux()
@@ -446,6 +490,17 @@ def convertir(chemin_plan, dest, k=0, nom=None, vide=False, dossier=DOSSIER_FF, 
     contenu, o, d = octets_ffp(cases, vide)
     if liste:
         contenu += octets_objets(liste)
+    if raser:                    # raser = sauvegarde du monde ; retires = liste remplie pour completer_annulation
+        anciens, vieilles = a_vider(plan, dest, k, raser)
+        if anciens:
+            contenu += MAGIC_DEL2 + struct.pack('<QI', 0, len(anciens))
+            for _m, pos, _q, item in anciens:
+                contenu += struct.pack('<II3d', 0, item, *pos)
+        if vieilles:
+            contenu += octets_pieces(vieilles, MAGIC_PDE)
+        if retires is not None:
+            retires.extend(anciens)
+        log(f'vider la zone : {len(anciens)} objet(s), {len(vieilles)} pièce(s) à retirer.')
     contenu += octets_pieces(liste_pieces)
     contenu += ressources or b''
     base = vs.nom_fichier(nom or os.path.splitext(os.path.basename(chemin_plan))[0])

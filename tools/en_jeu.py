@@ -1803,9 +1803,14 @@ class EnJeu:
                     base, resume = vf.deplacer(plan_, source['ancre'], dest_, k, objets=objets,
                                                marqueurs=source['marqueurs'], log=lambda *a: None, pieces=pieces)
                 else:
+                    retires = []           # 22/12 : « Vider la zone » aussi en direct ; F9 les repose
                     base = vf.convertir(plan_, dest_, k, None if plan_ == plan else 'copie-directe', False,
-                                        objets=objets, log=lambda *a: None, pieces=pieces, ressources=sec_res)
+                                        objets=objets, log=lambda *a: None, pieces=pieces, ressources=sec_res,
+                                        raser=self.engine.path if getattr(self.engine, 'clear_zone', False) else None,
+                                        retires=retires)
                 r = vf.attendre_resultat(base, delai=120, log=lambda *a: None)
+                if not source and r and r.startswith('OK'):
+                    vf.completer_annulation(base, retires)
             except BaseException:                              # erreur : le fantôme revient
                 self.root.after(0, self.cacher_fantome, False)
                 raise

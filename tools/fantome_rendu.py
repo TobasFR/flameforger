@@ -221,6 +221,14 @@ def texture_objet(mat):
 
 
 # ------------------------------------------------------------------ géométrie et textures
+def date_plan(d):
+    """date du fichier du plan demandé : un plan régénéré sous le même nom est relu (cadre et texture)"""
+    try:
+        return os.path.getmtime(d.get('chemin') or os.path.join(TRAVAIL, 'plans', d['plan_file']))
+    except (OSError, KeyError, TypeError):
+        return None
+
+
 def maillage_plan(pl, k):
     """{guid: (positions (n, 3) m, normales, occlusion)} : surfaces du plan tourné de k, origine = coin min (m)"""
     import modeles3d
@@ -438,7 +446,7 @@ class Rendu:
         except (OSError, ValueError):
             return
         d = self.info
-        cle = ((d.get('plan_file'), int(d.get('rotation') or 0) % 4, d.get('v'), d.get('chemin'))
+        cle = ((d.get('plan_file'), int(d.get('rotation') or 0) % 4, d.get('v'), d.get('chemin'), date_plan(d))
                if d.get('plan_file') else None)    # 'v', 'chemin' : copie d'un cadre (plan provisoire)
         if cle != self.cle:
             self.cle = cle

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.10
+- Fixed: "Clear the area" now works when pasting from the in-game menu.
+- Fixed: the preview could keep showing the old version of a blueprint changed under the same name.
+
 ## 1.0.9
 - New Kiln edition: a separate download for players who use Kiln, with Flameforger's settings in Kiln's Config screen.
 - New, off by default: top view (up to 80 m), and a Terrain mode with a brush that can be aimed with the mouse, holding the left button to paint (Settings).

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.11
+- New Nexus page (Build Copy Paste and Blueprints - Flameforger): the download button in the app now points to it. Nothing else changes.
+
 ## 1.0.10
 - New, off by default: the chest search can also look inside workshops (smelter, kiln, loom…), inputs and outputs, and tells you which workshop (box on the Search page).
 - Kiln edition: only one Flameforger line in Kiln now.

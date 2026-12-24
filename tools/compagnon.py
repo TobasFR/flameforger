@@ -1423,7 +1423,7 @@ def gui(engine):
             import version_jeu
             ok_, url_ = version_jeu.ouvrir_page_maj(), version_jeu.NEXUS_URL
         except Exception:
-            ok_, url_ = False, 'https://www.nexusmods.com/enshrouded/mods/539'
+            ok_, url_ = False, 'https://www.nexusmods.com/enshrouded/mods/565'
         if not ok_:
             messagebox.showinfo('Flameforger', 'Page de téléchargement : ' + url_)
     b_alerte_maj = button(f_alerte, 'Télécharger la mise à jour', ouvrir_page_maj, '#4a5262', 9)

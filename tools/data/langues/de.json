@@ -1507,5 +1507,11 @@
 "Clic du milieu : souris au pinceau": "Mittelklick: Maus an den Pinsel",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · Clic sur la barre : matière, outil, taille": "Linksklick: anwenden · Mausrad: Größe · Rechtsklick oder Esc: Maus ans Spiel · {0}: rückgängig · {1} / {2}: Material · Klick auf die Leiste: Material, Werkzeug, Größe",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Linksklick: anwenden · Mausrad: Größe · Rechtsklick oder Esc: Maus ans Spiel · {0}: rückgängig · {1} / {2}: Material · {3} / {4}: Ansicht höher / tiefer · Klick auf die Leiste: Material, Werkzeug, Größe",
-"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Linksklick (gedrückt halten): anwenden · Mausrad: Größe · Rechtsklick oder Esc: Maus ans Spiel · {0}: rückgängig · {1} / {2}: Material · {3} / {4}: Ansicht höher / tiefer · Klick auf die Leiste: Material, Werkzeug, Größe"
+"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Linksklick (gedrückt halten): anwenden · Mausrad: Größe · Rechtsklick oder Esc: Maus ans Spiel · {0}: rückgängig · {1} / {2}: Material · {3} / {4}: Ansicht höher / tiefer · Klick auf die Leiste: Material, Werkzeug, Größe",
+"Chercher aussi dans les ateliers": "Auch die Werkstätten durchsuchen",
+"Ajoute à la liste ce qu'il y a dans les ateliers, entrées et sorties : fonderie, four, métier à tisser…": "Fügt der Liste den Inhalt der Werkstätten hinzu, Eingang und Ausgang: Schmelze, Ofen, Webstuhl…",
+"{0} atelier(s)": "{0} Werkstatt/-stätten",
+"{0} coffre(s), {1} atelier(s)": "{0} Truhe(n), {1} Werkstatt/-stätten",
+"{0} atelier(s) lus ({1} non vides)": "{0} Werkstätten gelesen ({1} nicht leer)",
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "Kein „{0}“ in den Truhen oder Werkstätten von {1}."
 }

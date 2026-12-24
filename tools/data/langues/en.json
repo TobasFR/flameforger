@@ -1507,5 +1507,11 @@
 "Clic du milieu : souris au pinceau": "Middle click: mouse to the brush",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · Clic sur la barre : matière, outil, taille": "Left click: apply · Wheel: size · Right click or Esc: mouse to the game · {0}: undo · {1} / {2}: material · Click the bar: material, tool, size",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Left click: apply · Wheel: size · Right click or Esc: mouse to the game · {0}: undo · {1} / {2}: material · {3} / {4}: view higher / lower · Click the bar: material, tool, size",
-"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Left click (hold): apply · Wheel: size · Right click or Esc: mouse to the game · {0}: undo · {1} / {2}: material · {3} / {4}: view higher / lower · Click the bar: material, tool, size"
+"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Left click (hold): apply · Wheel: size · Right click or Esc: mouse to the game · {0}: undo · {1} / {2}: material · {3} / {4}: view higher / lower · Click the bar: material, tool, size",
+"Chercher aussi dans les ateliers": "Also search the workshops",
+"Ajoute à la liste ce qu'il y a dans les ateliers, entrées et sorties : fonderie, four, métier à tisser…": "Adds to the list what is in the workshops, inputs and outputs: smelter, kiln, loom…",
+"{0} atelier(s)": "{0} workshop(s)",
+"{0} coffre(s), {1} atelier(s)": "{0} chest(s), {1} workshop(s)",
+"{0} atelier(s) lus ({1} non vides)": "{0} workshop(s) read ({1} not empty)",
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "No “{0}” in the chests or workshops of {1}."
 }

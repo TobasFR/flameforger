@@ -1507,5 +1507,11 @@
 "Clic du milieu : souris au pinceau": "Clic centrale: mouse al pennello",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · Clic sur la barre : matière, outil, taille": "Clic sinistro: applica · Rotellina: dimensione · Clic destro o Esc: mouse al gioco · {0}: annulla · {1} / {2}: materiale · Clic sulla barra: materiale, strumento, dimensione",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Clic sinistro: applica · Rotellina: dimensione · Clic destro o Esc: mouse al gioco · {0}: annulla · {1} / {2}: materiale · {3} / {4}: vista più alta / più bassa · Clic sulla barra: materiale, strumento, dimensione",
-"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Clic sinistro (tenuto premuto): applica · Rotellina: dimensione · Clic destro o Esc: mouse al gioco · {0}: annulla · {1} / {2}: materiale · {3} / {4}: vista più alta / più bassa · Clic sulla barra: materiale, strumento, dimensione"
+"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Clic sinistro (tenuto premuto): applica · Rotellina: dimensione · Clic destro o Esc: mouse al gioco · {0}: annulla · {1} / {2}: materiale · {3} / {4}: vista più alta / più bassa · Clic sulla barra: materiale, strumento, dimensione",
+"Chercher aussi dans les ateliers": "Cerca anche nelle officine",
+"Ajoute à la liste ce qu'il y a dans les ateliers, entrées et sorties : fonderie, four, métier à tisser…": "Aggiunge all'elenco il contenuto delle officine, ingressi e uscite: fonderia, forno, telaio…",
+"{0} atelier(s)": "{0} officina/e",
+"{0} coffre(s), {1} atelier(s)": "{0} baule/i, {1} officina/e",
+"{0} atelier(s) lus ({1} non vides)": "{0} officine lette ({1} non vuote)",
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "Nessun «{0}» nei bauli o nelle officine di {1}."
 }

@@ -10,7 +10,7 @@ Paliers -> biomes et niveaux (fourchettes approximatives, sources web du 22/11 :
   T5 Albaneve 25-35, T6 Veilwater 35-45, T7 Cinder's Cradle 45-50.
 Limite connue : le DÉBLOCAGE d'une recette (amélioration d'artisan, quête) n'est pas lu, seulement ses ingrédients.
 
-py tools/niveaux.py             -> écrit tools/data/niveaux.json + docs/NIVEAUX_RESSOURCES.md
+py tools/niveaux.py             -> écrit tools/data/niveaux.json + docs/FLAMEFORGER_NIVEAUX_RESSOURCES.md
 py tools/niveaux.py <plan>      -> contrôle d'un plan .ecplan au niveau du joueur"""
 import glob
 import json
@@ -21,7 +21,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SORTIE = os.path.join(HERE, 'data', 'niveaux.json')
-LISIBLE = os.path.join(ROOT, 'docs', 'NIVEAUX_RESSOURCES.md')
+LISIBLE = os.path.join(ROOT, 'docs', 'FLAMEFORGER_NIVEAUX_RESSOURCES.md')
 
 
 

@@ -1,4 +1,5 @@
-"""Zips joueurs de l'édition Kiln, à partir des zips de la 1.0.9 normale (dist/github et dist/nexus,
+"""Zips joueurs de l'édition Kiln (depuis la 1.0.10 : une seule ligne dans Kiln = winmm.dll normal + mod de
+réglages, plus de greffon natif), à partir des zips de la version normale (dist/github et dist/nexus,
 produits par tools/construire_appli.py : ils sont seulement lus).
 Usage : py flameforger/kiln-edition/construire_zip_kiln.py"""
 import json, os, shutil, sys, tempfile, zipfile
@@ -8,8 +9,9 @@ RACINE = os.path.dirname(os.path.dirname(ICI))
 sys.path.insert(0, os.path.join(RACINE, 'tools'))
 from construire_appli import VERSION, NEXUS_INTERDITS, PRENOM
 
-KILN = os.path.join(ICI, 'paquet', 'kiln')          # native\flameforger + mods\flameforger-settings
-CHARGEUR = 'flameforger-chargeur.dll'
+KILN = os.path.join(ICI, 'paquet', 'kiln')
+REGLAGES_KILN = os.path.join(KILN, 'mods', 'flameforger-settings')   # seul ajout ; native n'est plus livré
+ANCIENS = ('flameforger-chargeur.dll', 'kiln\\native\\flameforger')   # édition Kiln 1.0.9, à retirer
 PERSO = ('tri_en_jeu.py', 'trier_coffres.py', 'tri_banque.json', 'menu-jeu.txt', 'fonctions.json',
          'fantome_reglages.json', 'menu_jeu.json', 'langue.json')
 
@@ -35,33 +37,31 @@ LISEZ_MOI = """Flameforger - édition Kiln / Kiln edition
 
 Il faut Kiln, déjà installé. Jeu fermé.
 {fr_inst}
-Tu as déjà l'édition normale : {fr_deja} Réglages et plans gardés.
-Les réglages se changent aussi dans la fenêtre de Kiln (touche Inser) > Flameforger > Config. Si Kiln demande
-d'autoriser le mod, accepte.
+Réglages et plans gardés. Les réglages se changent aussi dans la fenêtre de Kiln (touche Inser) > Flameforger >
+Config. Si Kiln demande d'autoriser le mod, accepte.
 Retirer : {fr_retrait}
 
 Requires Kiln, already installed. Game closed.
 {en_inst}
-You already have the normal edition: {en_deja} Settings and blueprints are kept.
-Settings can also be changed in Kiln's window (Insert key) > Flameforger > Config. If Kiln asks you to allow the
-mod, accept.
+Settings and blueprints are kept. Settings can also be changed in Kiln's window (Insert key) > Flameforger >
+Config. If Kiln asks you to allow the mod, accept.
 Uninstall: {en_retrait}
 """
 TEXTES = {
     False: dict(fr_inst="Décompresse le zip où tu veux, puis double-clique sur « Installer Flameforger ».",
-                fr_deja="l'installateur retire son winmm.dll (Corbeille).",
                 fr_retrait="« Desinstaller Flameforger » (tes plans sont d'abord copiés dans Documents).",
                 en_inst='Extract the zip anywhere, then double-click "Installer Flameforger".',
-                en_deja="the installer removes its winmm.dll (Recycle Bin).",
                 en_retrait='"Desinstaller Flameforger" (your blueprints are first copied to Documents).'),
-    True: dict(fr_inst="Décompresse le zip DANS le dossier du jeu (celui qui contient enshrouded.exe).",
-               fr_deja="supprime winmm.dll du dossier du jeu, sinon l'édition Kiln ne démarre pas.",
-               fr_retrait="copie tes plans, puis supprime " + CHARGEUR + ", le dossier flameforger,\n"
-                          "kiln\\native\\flameforger et kiln\\mods\\flameforger-settings.",
-               en_inst="Extract the zip INTO the game folder (the one with enshrouded.exe).",
-               en_deja="delete winmm.dll from the game folder, or the Kiln edition will not start.",
-               en_retrait="copy your blueprints, then delete " + CHARGEUR + ", the flameforger folder,\n"
-                          "kiln\\native\\flameforger and kiln\\mods\\flameforger-settings."),
+    True: dict(fr_inst="Décompresse le zip DANS le dossier du jeu (celui qui contient enshrouded.exe).\n"
+                       "Tu avais l'édition Kiln 1.0.9 : supprime d'abord flameforger-chargeur.dll et le dossier\n"
+                       "kiln\\native\\flameforger.",
+               fr_retrait="copie tes plans, puis supprime winmm.dll, le dossier flameforger et\n"
+                          "kiln\\mods\\flameforger-settings.",
+               en_inst="Extract the zip INTO the game folder (the one with enshrouded.exe).\n"
+                       "Coming from the 1.0.9 Kiln edition: first delete flameforger-chargeur.dll and the folder\n"
+                       "kiln\\native\\flameforger.",
+               en_retrait="copy your blueprints, then delete winmm.dll, the flameforger folder and\n"
+                          "kiln\\mods\\flameforger-settings."),
 }
 
 
@@ -75,23 +75,16 @@ def patch_installateur(brut):
         assert t.count(a) == 1, a
         t = t.replace(a, b)
     rep("    $mod = Join-Path $Jeu 'flameforger'\n", "    $mod = Join-Path $Jeu 'flameforger'\n"
-        "    $ajouts_kiln = @('kiln\\native\\flameforger', 'kiln\\mods\\flameforger-settings')\n")
+        "    $reglages_kiln = 'kiln\\mods\\flameforger-settings'\n"
+        "    $anciens_kiln = @(%s)\n" % ', '.join("'%s'" % x for x in ANCIENS))
     rep("        Jeter (Join-Path $Jeu 'winmm.dll')\n",
-        "        Jeter (Join-Path $Jeu '%s')\n"
-        "        foreach ($k in $ajouts_kiln) { Jeter (Join-Path $Jeu $k) }\n" % CHARGEUR)
-    rep("(Join-Path $SOURCE 'winmm.dll')) -and\n", "(Join-Path $SOURCE '%s')) -and\n" % CHARGEUR)
-    # édition Kiln : mods\ et dinput8.dll sont ceux de Kiln, rien n'est mis de côté ; seul le winmm.dll de
-    # l'édition normale de Flameforger part à la Corbeille
-    debut = t.index('    # autre chargeur de mods : mis de cote')
-    fin = t.index("    & robocopy (Join-Path $SOURCE 'flameforger')")
-    t = t[:debut] + (
-        "    if ((Test-Path -LiteralPath (Join-Path $Jeu 'winmm.dll')) -and (Test-Path -LiteralPath $mod -PathType Container)) {\n"
-        "        Jeter (Join-Path $Jeu 'winmm.dll')\n    }\n"
-        "    Copy-Item -LiteralPath (Join-Path $SOURCE '%s') -Destination $Jeu -Force\n"
-        "    foreach ($k in $ajouts_kiln) {\n"
-        "        New-Item -ItemType Directory -Force -Path (Join-Path $Jeu $k) | Out-Null\n"
-        "        Copy-Item -Path (Join-Path $SOURCE \"$k\\*\") -Destination (Join-Path $Jeu $k) -Recurse -Force\n"
-        "    }\n" % CHARGEUR) + t[fin:]
+        "        Jeter (Join-Path $Jeu 'winmm.dll')\n"
+        "        foreach ($k in @($reglages_kiln) + $anciens_kiln) { Jeter (Join-Path $Jeu $k) }\n")
+    rep("    Copy-Item -LiteralPath (Join-Path $SOURCE 'winmm.dll') -Destination $Jeu -Force\n",
+        "    foreach ($k in $anciens_kiln) { Jeter (Join-Path $Jeu $k) }\n"
+        "    Copy-Item -LiteralPath (Join-Path $SOURCE 'winmm.dll') -Destination $Jeu -Force\n"
+        "    New-Item -ItemType Directory -Force -Path (Join-Path $Jeu $reglages_kiln) | Out-Null\n"
+        "    Copy-Item -Path (Join-Path $SOURCE \"$reglages_kiln\\*\") -Destination (Join-Path $Jeu $reglages_kiln) -Recurse -Force\n")
     rep("    # 07/12 : fonctions choisies AVANT",
         "    if (-not (Test-Path -LiteralPath (Join-Path $Jeu 'kiln\\kiln.json'))) { Dire 'kiln_absent' @($Jeu) 'Warning' | Out-Null; exit 7 }\n"
         "    # 07/12 : fonctions choisies AVANT")
@@ -111,7 +104,7 @@ def controler(z, nexus):
     motifs = [m for e in ('utf-8', 'utf-16-le') for m in (PRENOM.encode(e), PRENOM.lower().encode(e))]
     with zipfile.ZipFile(z) as a:
         noms = a.namelist()
-        assert 'winmm.dll' not in noms and CHARGEUR in noms
+        assert 'winmm.dll' in noms and not any('kiln/native' in n or 'chargeur' in n for n in noms)
         for n in noms:
             base = os.path.basename(n).lower()
             assert base not in PERSO, n
@@ -132,11 +125,15 @@ for nexus in (False, True):
         for n in a.namelist():
             if not n.endswith('/'):
                 entrees[n.replace('\\', '/')] = a.read(n)
-    entrees[CHARGEUR] = entrees.pop('winmm.dll')
-    for d, _, fs in os.walk(KILN):
+    for d, _, fs in os.walk(REGLAGES_KILN):
         for f in fs:
             p = os.path.join(d, f)
-            entrees['kiln/' + os.path.relpath(p, KILN).replace(os.sep, '/')] = open(p, 'rb').read()
+            b = open(p, 'rb').read()
+            if f == 'kiln.mod.json':
+                m = json.loads(b.decode('utf-8-sig'))
+                m['version'] = VERSION
+                b = json.dumps(m, indent=2).encode('utf-8')
+            entrees['kiln/' + os.path.relpath(p, KILN).replace(os.sep, '/')] = b
     lisez = LISEZ_MOI.format(**TEXTES[nexus]).replace('\n', '\r\n')
     entrees['flameforger/LISEZ-MOI.txt'] = lisez.encode('utf-8-sig')
     if not nexus:

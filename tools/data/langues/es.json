@@ -1507,5 +1507,11 @@
 "Clic du milieu : souris au pinceau": "Clic central: ratón al pincel",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · Clic sur la barre : matière, outil, taille": "Clic izquierdo: aplicar · Rueda: tamaño · Clic derecho o Esc: ratón al juego · {0}: deshacer · {1} / {2}: material · Clic en la barra: material, herramienta, tamaño",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Clic izquierdo: aplicar · Rueda: tamaño · Clic derecho o Esc: ratón al juego · {0}: deshacer · {1} / {2}: material · {3} / {4}: vista más alta / más baja · Clic en la barra: material, herramienta, tamaño",
-"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Clic izquierdo (mantenido): aplicar · Rueda: tamaño · Clic derecho o Esc: ratón al juego · {0}: deshacer · {1} / {2}: material · {3} / {4}: vista más alta / más baja · Clic en la barra: material, herramienta, tamaño"
+"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Clic izquierdo (mantenido): aplicar · Rueda: tamaño · Clic derecho o Esc: ratón al juego · {0}: deshacer · {1} / {2}: material · {3} / {4}: vista más alta / más baja · Clic en la barra: material, herramienta, tamaño",
+"Chercher aussi dans les ateliers": "Buscar también en los talleres",
+"Ajoute à la liste ce qu'il y a dans les ateliers, entrées et sorties : fonderie, four, métier à tisser…": "Añade a la lista lo que hay en los talleres, entradas y salidas: fundición, horno, telar…",
+"{0} atelier(s)": "{0} taller(es)",
+"{0} coffre(s), {1} atelier(s)": "{0} cofre(s), {1} taller(es)",
+"{0} atelier(s) lus ({1} non vides)": "{0} taller(es) leídos ({1} no vacíos)",
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "Ningún «{0}» en los cofres ni talleres de {1}."
 }

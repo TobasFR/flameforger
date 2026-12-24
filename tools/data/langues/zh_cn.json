@@ -1507,5 +1507,11 @@
 "Clic du milieu : souris au pinceau": "中键：鼠标回到笔刷",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · Clic sur la barre : matière, outil, taille": "左键：应用 · 滚轮：大小 · 右键或 Esc：鼠标回到游戏 · {0}：撤销 · {1} / {2}：材料 · 点击下方栏：材料、工具、大小",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "左键：应用 · 滚轮：大小 · 右键或 Esc：鼠标回到游戏 · {0}：撤销 · {1} / {2}：材料 · {3} / {4}：视角升高 / 降低 · 点击下方栏：材料、工具、大小",
-"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "左键（按住）：应用 · 滚轮：大小 · 右键或 Esc：鼠标回到游戏 · {0}：撤销 · {1} / {2}：材料 · {3} / {4}：视角升高 / 降低 · 点击下方栏：材料、工具、大小"
+"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "左键（按住）：应用 · 滚轮：大小 · 右键或 Esc：鼠标回到游戏 · {0}：撤销 · {1} / {2}：材料 · {3} / {4}：视角升高 / 降低 · 点击下方栏：材料、工具、大小",
+"Chercher aussi dans les ateliers": "同时搜索工作台",
+"Ajoute à la liste ce qu'il y a dans les ateliers, entrées et sorties : fonderie, four, métier à tisser…": "将工作台中的物品（原料和成品）加入列表：熔炼炉、窑、织布机…",
+"{0} atelier(s)": "{0} 个工作台",
+"{0} coffre(s), {1} atelier(s)": "{0} 个箱子，{1} 个工作台",
+"{0} atelier(s) lus ({1} non vides)": "已读取 {0} 个工作台（{1} 个非空）",
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "{1}的箱子和工作台中没有“{0}”。"
 }

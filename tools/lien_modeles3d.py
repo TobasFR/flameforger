@@ -4,7 +4,7 @@ Chaîne : ItemInfo.placedEntity = GUID d'un ecs::TemplateResource (kfc/templates
 `keen::ecs::ModelResource` donnent `model` = GUID d'un keen::RenderModel (kfc/rendermodels, même GUID).
 Sortie : tools/data/modeles3d.json  { clé bytes_le hex (comme objets_jeu.json 'modeles') : [debugName, ...] }.
 
-Reconstruire (après une mise à jour du jeu, voir NOTES.md 2026-11-19) :
+Reconstruire (après une mise à jour du jeu, voir NOTES_DEUX_MODS.md 2026-11-19) :
   kfc/bin/kfc-parser.exe unpack -g "<jeu>" -o kfc/templates -f "tkeen::ecs::TemplateResource"
   kfc/bin/kfc-parser.exe unpack -g "<jeu>" -o kfc/rendermodels -f "tkeen::RenderModel"
   py tools/lien_modeles3d.py

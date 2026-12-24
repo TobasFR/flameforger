@@ -1507,5 +1507,11 @@
 "Clic du milieu : souris au pinceau": "中鍵：滑鼠回到筆刷",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · Clic sur la barre : matière, outil, taille": "左鍵：套用 · 滾輪：大小 · 右鍵或 Esc：滑鼠回到遊戲 · {0}：復原 · {1} / {2}：材料 · 點擊下方列：材料、工具、大小",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "左鍵：套用 · 滾輪：大小 · 右鍵或 Esc：滑鼠回到遊戲 · {0}：復原 · {1} / {2}：材料 · {3} / {4}：視角升高 / 降低 · 點擊下方列：材料、工具、大小",
-"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "左鍵（按住）：套用 · 滾輪：大小 · 右鍵或 Esc：滑鼠回到遊戲 · {0}：復原 · {1} / {2}：材料 · {3} / {4}：視角升高 / 降低 · 點擊下方列：材料、工具、大小"
+"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "左鍵（按住）：套用 · 滾輪：大小 · 右鍵或 Esc：滑鼠回到遊戲 · {0}：復原 · {1} / {2}：材料 · {3} / {4}：視角升高 / 降低 · 點擊下方列：材料、工具、大小",
+"Chercher aussi dans les ateliers": "同時搜尋工作台",
+"Ajoute à la liste ce qu'il y a dans les ateliers, entrées et sorties : fonderie, four, métier à tisser…": "將工作台中的物品（原料和成品）加入清單：熔煉爐、窯、織布機…",
+"{0} atelier(s)": "{0} 個工作台",
+"{0} coffre(s), {1} atelier(s)": "{0} 個箱子，{1} 個工作台",
+"{0} atelier(s) lus ({1} non vides)": "已讀取 {0} 個工作台（{1} 個非空）",
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "{1}的箱子和工作台中沒有「{0}」。"
 }

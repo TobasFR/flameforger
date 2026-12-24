@@ -1,6 +1,6 @@
 """Lecture (seule) des vrais modèles 3D du jeu (keen::RenderModel) et rendu PNG hors écran.
 
-Fiches JSON extraites par kfc-parser dans kfc/rendermodels/RenderModel (voir NOTES.md, 2026-11-19).
+Fiches JSON extraites par kfc-parser dans kfc/rendermodels/RenderModel (voir NOTES_DEUX_MODS.md, 2026-11-19).
 Format décodé (vertexFormat 'PNTCT', stride 24, positionQuantization 'x21y21z21_unorm') :
   - bloc de contenu renderData.hash (kfc_lecture.read_content) ; sommets = [vertexData.start, +count[,
     indices u16 = [indexData.start, +count[ ;

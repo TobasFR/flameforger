@@ -1507,5 +1507,11 @@
 "Clic du milieu : souris au pinceau": "中クリック：マウスをブラシに",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · Clic sur la barre : matière, outil, taille": "左クリック：適用 · ホイール：サイズ · 右クリックか Esc：マウスをゲームへ · {0}：元に戻す · {1} / {2}：素材 · バーをクリック：素材、ツール、サイズ",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "左クリック：適用 · ホイール：サイズ · 右クリックか Esc：マウスをゲームへ · {0}：元に戻す · {1} / {2}：素材 · {3} / {4}：視点を上げる / 下げる · バーをクリック：素材、ツール、サイズ",
-"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "左クリック（長押し）：適用 · ホイール：サイズ · 右クリックか Esc：マウスをゲームへ · {0}：元に戻す · {1} / {2}：素材 · {3} / {4}：視点を上げる / 下げる · バーをクリック：素材、ツール、サイズ"
+"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "左クリック（長押し）：適用 · ホイール：サイズ · 右クリックか Esc：マウスをゲームへ · {0}：元に戻す · {1} / {2}：素材 · {3} / {4}：視点を上げる / 下げる · バーをクリック：素材、ツール、サイズ",
+"Chercher aussi dans les ateliers": "作業場も検索する",
+"Ajoute à la liste ce qu'il y a dans les ateliers, entrées et sorties : fonderie, four, métier à tisser…": "作業場の中身（材料と完成品）も一覧に加えます：製錬炉、窯、織機など",
+"{0} atelier(s)": "作業場 {0}件",
+"{0} coffre(s), {1} atelier(s)": "チェスト {0}個、作業場 {1}件",
+"{0} atelier(s) lus ({1} non vides)": "読み込んだ作業場 {0}件（中身あり {1}件）",
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "{1}のチェストと作業場に「{0}」はありません。"
 }

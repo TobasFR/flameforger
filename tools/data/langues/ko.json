@@ -1507,5 +1507,11 @@
 "Clic du milieu : souris au pinceau": "가운데 클릭: 마우스를 브러시로",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · Clic sur la barre : matière, outil, taille": "왼쪽 클릭: 적용 · 휠: 크기 · 오른쪽 클릭 또는 Esc: 마우스를 게임으로 · {0}: 되돌리기 · {1} / {2}: 재료 · 바 클릭: 재료, 도구, 크기",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "왼쪽 클릭: 적용 · 휠: 크기 · 오른쪽 클릭 또는 Esc: 마우스를 게임으로 · {0}: 되돌리기 · {1} / {2}: 재료 · {3} / {4}: 시점 위로 / 아래로 · 바 클릭: 재료, 도구, 크기",
-"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "왼쪽 클릭(누른 채): 적용 · 휠: 크기 · 오른쪽 클릭 또는 Esc: 마우스를 게임으로 · {0}: 되돌리기 · {1} / {2}: 재료 · {3} / {4}: 시점 위로 / 아래로 · 바 클릭: 재료, 도구, 크기"
+"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "왼쪽 클릭(누른 채): 적용 · 휠: 크기 · 오른쪽 클릭 또는 Esc: 마우스를 게임으로 · {0}: 되돌리기 · {1} / {2}: 재료 · {3} / {4}: 시점 위로 / 아래로 · 바 클릭: 재료, 도구, 크기",
+"Chercher aussi dans les ateliers": "작업장에서도 찾기",
+"Ajoute à la liste ce qu'il y a dans les ateliers, entrées et sorties : fonderie, four, métier à tisser…": "작업장 안의 재료와 결과물을 목록에 추가합니다: 제련소, 가마, 베틀…",
+"{0} atelier(s)": "작업장 {0}개",
+"{0} coffre(s), {1} atelier(s)": "상자 {0}개, 작업장 {1}개",
+"{0} atelier(s) lus ({1} non vides)": "읽은 작업장 {0}개 (비어 있지 않음 {1}개)",
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "{1}의 상자와 작업장에 “{0}” 없음."
 }

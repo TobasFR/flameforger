@@ -1507,5 +1507,11 @@
 "Clic du milieu : souris au pinceau": "Środkowy przycisk: mysz do pędzla",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · Clic sur la barre : matière, outil, taille": "Lewy przycisk: zastosuj · Kółko: rozmiar · Prawy przycisk lub Esc: mysz do gry · {0}: cofnij · {1} / {2}: materiał · Kliknięcie paska: materiał, narzędzie, rozmiar",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Lewy przycisk: zastosuj · Kółko: rozmiar · Prawy przycisk lub Esc: mysz do gry · {0}: cofnij · {1} / {2}: materiał · {3} / {4}: widok wyżej / niżej · Kliknięcie paska: materiał, narzędzie, rozmiar",
-"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Lewy przycisk (przytrzymaj): zastosuj · Kółko: rozmiar · Prawy przycisk lub Esc: mysz do gry · {0}: cofnij · {1} / {2}: materiał · {3} / {4}: widok wyżej / niżej · Kliknięcie paska: materiał, narzędzie, rozmiar"
+"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Lewy przycisk (przytrzymaj): zastosuj · Kółko: rozmiar · Prawy przycisk lub Esc: mysz do gry · {0}: cofnij · {1} / {2}: materiał · {3} / {4}: widok wyżej / niżej · Kliknięcie paska: materiał, narzędzie, rozmiar",
+"Chercher aussi dans les ateliers": "Szukaj także w warsztatach",
+"Ajoute à la liste ce qu'il y a dans les ateliers, entrées et sorties : fonderie, four, métier à tisser…": "Dodaje do listy zawartość warsztatów, wejścia i wyjścia: huta, piec, krosno…",
+"{0} atelier(s)": "{0} warsztat(y)",
+"{0} coffre(s), {1} atelier(s)": "{0} skrzyń, {1} warsztat(y)",
+"{0} atelier(s) lus ({1} non vides)": "Odczytane warsztaty: {0} (niepuste: {1})",
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "Brak „{0}” w skrzyniach i warsztatach: {1}."
 }

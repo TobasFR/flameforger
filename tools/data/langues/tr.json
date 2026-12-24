@@ -1507,5 +1507,11 @@
 "Clic du milieu : souris au pinceau": "Orta tık: fare fırçaya",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · Clic sur la barre : matière, outil, taille": "Sol tık: uygula · Tekerlek: boyut · Sağ tık veya Esc: fare oyuna · {0}: geri al · {1} / {2}: malzeme · Çubuğa tıkla: malzeme, araç, boyut",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Sol tık: uygula · Tekerlek: boyut · Sağ tık veya Esc: fare oyuna · {0}: geri al · {1} / {2}: malzeme · {3} / {4}: görünüm yukarı / aşağı · Çubuğa tıkla: malzeme, araç, boyut",
-"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Sol tık (basılı tut): uygula · Tekerlek: boyut · Sağ tık veya Esc: fare oyuna · {0}: geri al · {1} / {2}: malzeme · {3} / {4}: görünüm yukarı / aşağı · Çubuğa tıkla: malzeme, araç, boyut"
+"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Sol tık (basılı tut): uygula · Tekerlek: boyut · Sağ tık veya Esc: fare oyuna · {0}: geri al · {1} / {2}: malzeme · {3} / {4}: görünüm yukarı / aşağı · Çubuğa tıkla: malzeme, araç, boyut",
+"Chercher aussi dans les ateliers": "Atölyelerde de ara",
+"Ajoute à la liste ce qu'il y a dans les ateliers, entrées et sorties : fonderie, four, métier à tisser…": "Atölyelerdeki girdi ve çıktıları listeye ekler: dökümhane, fırın, dokuma tezgâhı…",
+"{0} atelier(s)": "{0} atölye",
+"{0} coffre(s), {1} atelier(s)": "{0} sandık, {1} atölye",
+"{0} atelier(s) lus ({1} non vides)": "{0} atölye okundu ({1} dolu)",
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "{1} sandıklarında ve atölyelerinde “{0}” yok."
 }

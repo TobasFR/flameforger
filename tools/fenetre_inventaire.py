@@ -134,6 +134,29 @@ REGLAGES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
                         'fantome_reglages.json')
 
 
+def ateliers_voulus():
+    """24/12 : case « Chercher aussi dans les ateliers » (page Chercher, DÉCOCHÉE par défaut)"""
+    try:
+        return bool(json.load(open(REGLAGES, encoding='utf-8')).get('chercher_ateliers', False))
+    except (OSError, ValueError):
+        return False
+
+
+def garder_ateliers(oui):
+    """écrit la case dans les réglages, les autres clés gardées"""
+    try:
+        d = json.load(open(REGLAGES, encoding='utf-8'))
+    except (OSError, ValueError):
+        d = {}
+    d['chercher_ateliers'] = bool(oui)
+    try:
+        os.makedirs(os.path.dirname(REGLAGES), exist_ok=True)
+        with open(REGLAGES, 'w', encoding='utf-8') as f:
+            json.dump(d, f)
+    except OSError:
+        pass
+
+
 def tri_voulu():
     """14/12 : case « Bouton Trier la banque en jeu » (Paramètres, DÉCOCHÉE par défaut)"""
     if not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tri_en_jeu.py')):
@@ -269,10 +292,22 @@ def construire(win, root, chemin, texte='', log=print, montrer=None, onglet=None
     base_var = tk.StringVar(value=TOUTES)
     cb = ttk.Combobox(row, textvariable=base_var, state='readonly', width=30, font=(FONT, 10))
     cb.pack(side='left', padx=(6, 4))
+    at_var = tk.BooleanVar(value=ateliers_voulus())
+
+    def ateliers_change():
+        garder_ateliers(at_var.get())
+        if lire(force=True):
+            remplir()
+    cb_at = tk.Checkbutton(top, text='Chercher aussi dans les ateliers', variable=at_var, command=ateliers_change,
+                           bg=CARD, font=(FONT, 9), activebackground=CARD, fg=INK, activeforeground=INK,
+                           selectcolor=FIELD, cursor='hand2', anchor='w')
+    cb_at.pack(fill='x', pady=(4, 0), after=row)
+    _bulle(cb_at, "Ajoute à la liste ce qu'il y a dans les ateliers, entrées et sorties : fonderie, four, métier à "
+                  "tisser…")
     row_b = row
     if not large:                                      # 30/11 : page de l'appli (étroite) : boutons à la ligne
         row_b = tk.Frame(top, bg=CARD)
-        row_b.pack(fill='x', pady=(6, 0), after=row)
+        row_b.pack(fill='x', pady=(6, 0), after=cb_at)
     b_ren = tk.Button(row_b, text='Renommer la base', font=(FONT, 9), bg='#4a5262', fg=INK, relief='flat',
                       activebackground=ACCENT, activeforeground=INK, cursor='hand2', padx=8)
     b_ren.pack(side='left', padx=4)
@@ -304,6 +339,7 @@ def construire(win, root, chemin, texte='', log=print, montrer=None, onglet=None
             l_info.config(text='Patiente : une opération du mod est déjà en cours.')
     l_info = tk.Label(top, text='', font=(FONT, 9), fg=MUTED, bg=CARD)
     l_info.pack(anchor='w', pady=(6, 0))
+    l_at = tk.Label(top, text='', font=(FONT, 9), fg=MUTED, bg=CARD)   # ateliers lus : montrée avec la case
 
     mid = tk.Frame(p_chercher, bg=CARD)
     mid.pack(fill='both', expand=True, padx=18, pady=(4, 14))
@@ -393,7 +429,7 @@ def construire(win, root, chemin, texte='', log=print, montrer=None, onglet=None
         """[(zone, nom affiché, nb de coffres)] des bases qui ont des coffres"""
         cpt = {}
         for c in st['liste']:
-            cpt[c['zone']] = cpt.get(c['zone'], 0) + 1
+            cpt[c['zone']] = cpt.get(c['zone'], 0) + (0 if c.get('atelier') else 1)
         return [(z, nom_base(monde, z), n) for z, n in sorted(cpt.items(), key=lambda kv: str(kv[0]))]
 
     def maj_choix():
@@ -421,6 +457,8 @@ def construire(win, root, chemin, texte='', log=print, montrer=None, onglet=None
             return False
         try:
             st['liste'] = inventaire.coffres(chemin)
+            if at_var.get():
+                st['liste'] = list(st['liste']) + list(inventaire.ateliers(chemin))
             st['zones'] = carte_base.zones(chemin)
         except Exception as ex:                       # sauvegarde en cours d'écriture : on réessaiera
             log(f'« Chercher dans les coffres » : lecture impossible ({ex!r})')
@@ -454,7 +492,11 @@ def construire(win, root, chemin, texte='', log=print, montrer=None, onglet=None
             loin = inventaire.rang_mot(nom, t) == 2
             bases = sorted({nom_base(monde, c['zone']) for c, _q in cs})
             im = icone(nom)
-            iid = tv.insert('', 'end', text=' ' + nom, values=(tot, ', '.join(bases), f'{len(cs)} coffre(s)'),
+            na = sum(1 for c, _q in cs if c.get('atelier'))
+            nc = len(cs) - na
+            ou_c = (f'{nc} coffre(s)' if not na else f'{na} atelier(s)' if not nc
+                    else f'{nc} coffre(s), {na} atelier(s)')
+            iid = tv.insert('', 'end', text=' ' + nom, values=(tot, ', '.join(bases), ou_c),
                             open=(nom in ouverts or (bool(t.strip()) and len(res) <= 6)),
                             tags=('objet',) + (('loin',) if loin else ()), **({'image': im} if im else {}))
             st['lignes'][iid] = ('objet', nom, cs)
@@ -462,12 +504,21 @@ def construire(win, root, chemin, texte='', log=print, montrer=None, onglet=None
                 j = tv.insert(iid, 'end', text='    ' + inventaire.libelle(c),
                               values=(q, nom_base(monde, c['zone']), ou(c)), tags=('loin',) if loin else ())
                 st['lignes'][j] = ('coffre', nom, [(c, q)])
-        n_pleins = sum(1 for c in liste if c['n'])
+        cof = [c for c in liste if not c.get('atelier')]
+        n_pleins = sum(1 for c in cof if c['n'])
         ici = 'toutes les bases' if zc is None else nom_base(monde, zc)
-        l_info.config(text=f'{len(liste)} coffres lus dans {ici} ({n_pleins} non vides) · sauvegarde du jeu de '
+        l_info.config(text=f'{len(cof)} coffres lus dans {ici} ({n_pleins} non vides) · sauvegarde du jeu de '
                            f'{st["quand"]}' + (f' · {len(res)} objet(s) trouvé(s)' if t.strip() else ''))
+        if at_var.get():
+            ats = [c for c in liste if c.get('atelier')]
+            l_at.config(text=f'{len(ats)} atelier(s) lus ({sum(1 for c in ats if c["objets"])} non vides)')
+            l_at.pack(anchor='w', after=l_info)
+        else:
+            l_at.pack_forget()
         if t.strip() and not res:
-            tv.insert('', 'end', text=f'Aucun « {t.strip()} » dans les coffres de {ici}.', tags=('loin',))
+            vide = (f'Aucun « {t.strip()} » dans les coffres ni les ateliers de {ici}.' if at_var.get()
+                    else f'Aucun « {t.strip()} » dans les coffres de {ici}.')
+            tv.insert('', 'end', text=vide, tags=('loin',))
         if not tv.selection():
             dessiner(zc, [])
 

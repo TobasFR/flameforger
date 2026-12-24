@@ -1,6 +1,6 @@
 """Section entity_chunkNN des sauvegardes .ksd (objets : meubles, coffres, plantes, PNJ…).
 
-Format (décodé le 2026-11-17, voir NOTES.md « Objets / entités ») — section zstd, en-tête de bloc 14 o :
+Format (décodé le 2026-11-17, voir NOTES_DEUX_MODS.md « Objets / entités ») — section zstd, en-tête de bloc 14 o :
   u16 nt, nt × GUID 16 o (modèles d'entités = EntityTemplate)
   préfixe 7 o : `0d cf 61 94 c0` + u16 nb_bases
   puis une suite de GROUPES jusqu'à la fin :

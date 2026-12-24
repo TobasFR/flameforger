@@ -1507,5 +1507,11 @@
 "Clic du milieu : souris au pinceau": "Clique do meio: mouse no pincel",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · Clic sur la barre : matière, outil, taille": "Clique esquerdo: aplicar · Roda: tamanho · Clique direito ou Esc: mouse para o jogo · {0}: desfazer · {1} / {2}: material · Clique na barra: material, ferramenta, tamanho",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Clique esquerdo: aplicar · Roda: tamanho · Clique direito ou Esc: mouse para o jogo · {0}: desfazer · {1} / {2}: material · {3} / {4}: vista mais alta / mais baixa · Clique na barra: material, ferramenta, tamanho",
-"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Clique esquerdo (segurado): aplicar · Roda: tamanho · Clique direito ou Esc: mouse para o jogo · {0}: desfazer · {1} / {2}: material · {3} / {4}: vista mais alta / mais baixa · Clique na barra: material, ferramenta, tamanho"
+"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Clique esquerdo (segurado): aplicar · Roda: tamanho · Clique direito ou Esc: mouse para o jogo · {0}: desfazer · {1} / {2}: material · {3} / {4}: vista mais alta / mais baixa · Clique na barra: material, ferramenta, tamanho",
+"Chercher aussi dans les ateliers": "Procurar também nas oficinas",
+"Ajoute à la liste ce qu'il y a dans les ateliers, entrées et sorties : fonderie, four, métier à tisser…": "Acrescenta à lista o que há nas oficinas, entradas e saídas: fundição, forno, tear…",
+"{0} atelier(s)": "{0} oficina(s)",
+"{0} coffre(s), {1} atelier(s)": "{0} baú(s), {1} oficina(s)",
+"{0} atelier(s) lus ({1} non vides)": "{0} oficina(s) lidas ({1} não vazias)",
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "Nenhum “{0}” nos baús nem nas oficinas de {1}."
 }

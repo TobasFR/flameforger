@@ -1507,5 +1507,11 @@
 "Clic du milieu : souris au pinceau": "Средняя кнопка: мышь к кисти",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · Clic sur la barre : matière, outil, taille": "Левая кнопка: применить · Колесо: размер · Правая кнопка или Esc: мышь в игру · {0}: отменить · {1} / {2}: материал · Щелчок по панели: материал, инструмент, размер",
 "Clic gauche : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Левая кнопка: применить · Колесо: размер · Правая кнопка или Esc: мышь в игру · {0}: отменить · {1} / {2}: материал · {3} / {4}: вид выше / ниже · Щелчок по панели: материал, инструмент, размер",
-"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Левая кнопка (удерживать): применить · Колесо: размер · Правая кнопка или Esc: мышь в игру · {0}: отменить · {1} / {2}: материал · {3} / {4}: вид выше / ниже · Щелчок по панели: материал, инструмент, размер"
+"Clic gauche (maintenu) : appliquer · Molette : taille · Clic droit ou Échap : souris au jeu · {0} : défaire · {1} / {2} : matière · {3} / {4} : vue plus haute / plus basse · Clic sur la barre : matière, outil, taille": "Левая кнопка (удерживать): применить · Колесо: размер · Правая кнопка или Esc: мышь в игру · {0}: отменить · {1} / {2}: материал · {3} / {4}: вид выше / ниже · Щелчок по панели: материал, инструмент, размер",
+"Chercher aussi dans les ateliers": "Искать и в мастерских",
+"Ajoute à la liste ce qu'il y a dans les ateliers, entrées et sorties : fonderie, four, métier à tisser…": "Добавляет в список содержимое мастерских, сырьё и готовое: плавильня, печь, ткацкий станок…",
+"{0} atelier(s)": "мастерских: {0}",
+"{0} coffre(s), {1} atelier(s)": "сундуков: {0}, мастерских: {1}",
+"{0} atelier(s) lus ({1} non vides)": "Прочитано мастерских: {0} (не пустых: {1})",
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "«{0}» нет ни в сундуках, ни в мастерских: {1}."
 }

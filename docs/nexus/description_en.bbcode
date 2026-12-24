@@ -55,7 +55,7 @@ Copy a house and paste it somewhere else. Move a whole workshop with all its che
 [list]
 [*][b]Take / place a chest[/b] with everything inside, in game. Also works for workshops that have a stock: forge, smelter, oven, drying rack, nursery...
 [*][b]Tracked items[/b]: pick the items you care about and see how many you have, base by base, with a gauge and an optional threshold. Updated live while you play, and also shown as a small list on top of the game.
-[*][b]Search[/b]: where is my iron? Total, base and chest for any item, with a map of the base. [b]Show this chest in game[/b] marks it with an orange box and column.
+[*][b]Search[/b]: where is my iron? Total, base and chest for any item, with a map of the base. [b]Show this chest in game[/b] marks it with an orange box and column. Tick [b]Also search the workshops[/b] (off by default) to include what is inside smelters, kilns, looms... inputs and outputs, and see which workshop it is.
 [*][b]Group the chests[/b]: finds items scattered across several chests and gathers them into the best chest - live, all or nothing, and it can be undone.
 [*]Give your bases a name in the app.
 [/list]
@@ -112,10 +112,10 @@ Terrain mode (only while it is on): [b]F11[/b] apply, [b]Delete[/b] undo, [b]Hom
 [size=4][b]Kiln edition (only if you use Kiln)[/b][/size]
 Kiln must already be installed. Game closed.
 [list]
-[*][b]From Nexus[/b]: download the file named [b]Kiln edition[/b] and extract it into the game folder. [b]If you had the normal edition, delete winmm.dll from the game folder first[/b], otherwise the Kiln edition will not start. Settings and blueprints are kept.
-[*][b]From GitHub[/b]: download the zip whose name ends with [i]-kiln[/i] and double-click [b]Installer Flameforger[/b] (it removes the normal edition's winmm.dll by itself).
+[*][b]From Nexus[/b]: download the file named [b]Kiln edition[/b] and extract it into the game folder. [b]If you had the 1.0.9 Kiln edition, first delete [i]flameforger-chargeur.dll[/i] and the folder [i]kiln\native\flameforger[/i][/b]. Settings and blueprints are kept.
+[*][b]From GitHub[/b]: download the zip whose name ends with [i]-kiln[/i] and double-click [b]Installer Flameforger[/b] (it removes the files of the older Kiln edition by itself).
 [*]Flameforger's settings also appear in Kiln's window ([b]Insert[/b] key) > Flameforger > Config. If Kiln asks you to allow the mod, accept.
-[*]To uninstall the Nexus version: delete [i]flameforger-chargeur.dll[/i], the [i]flameforger[/i] folder, [i]kiln\native\flameforger[/i] and [i]kiln\mods\flameforger-settings[/i] (copy your blueprints first).
+[*]To uninstall the Nexus version: delete [i]winmm.dll[/i], the [i]flameforger[/i] folder and [i]kiln\mods\flameforger-settings[/i] (copy your blueprints first).
 [/list]
 The steps below are for the normal edition.
 
@@ -203,13 +203,13 @@ If you like Flameforger, an endorsement helps a lot. Thank you!
 
 Flameforger est un compagnon de construction et de gestion de base pour Enshrouded : une appli (à côté du jeu ou par-dessus avec [b]F10[/b]) et un petit mod en jeu qui pose, retire et déplace [b]en direct[/b].
 
-[b]Deux éditions[/b] : sans Kiln, prends l'édition normale ; avec Kiln, prends l'[b]édition Kiln[/b] (en passant de la normale à la Kiln avec le zip Nexus, supprime d'abord winmm.dll du dossier du jeu).
+[b]Deux éditions[/b] : sans Kiln, prends l'édition normale ; avec Kiln, prends l'[b]édition Kiln[/b] (si tu avais l'édition Kiln 1.0.9 et prends le zip Nexus, supprime d'abord flameforger-chargeur.dll et le dossier kiln\native\flameforger).
 
 [list]
 [*][b]Copier, coller, déplacer[/b] des constructions (blocs, meubles, coffres avec leur contenu, toits), avec [b]Annuler[/b]. Aperçu en [b]fantôme[/b] transparent qui suit la visée, à tourner, figer ou masquer.
 [*][b]7 plans d'exemple[/b] simples pour commencer (cabane, maison, champ, étal, tour de guet, mur avec portail, atelier).
 [*][b]Plans[/b] (.ecplan) à garder et partager, import MagicaVoxel, vue 3D réaliste, changement de matériaux, liste des [b]ressources[/b] comparée à tes coffres, [b]construction avec une IA[/b] d'après une photo ou une description, à ton niveau.
-[*][b]Coffres et ateliers[/b] : prendre / poser un coffre ou un atelier avec son contenu, [b]objets suivis[/b] en direct par base, [b]recherche[/b] d'un objet avec carte de la base, [b]regroupement[/b] des coffres en jeu.
+[*][b]Coffres et ateliers[/b] : prendre / poser un coffre ou un atelier avec son contenu, [b]objets suivis[/b] en direct par base, [b]recherche[/b] d'un objet avec carte de la base (et dans les ateliers : case à cocher), [b]regroupement[/b] des coffres en jeu.
 [*][b]Liste de fabrication[/b] par-dessus le jeu.
 [*][b]Vue de dessus[/b] et [b]pinceau de terrain[/b] (à la souris, clic maintenu) : décochés au départ, à activer dans les Paramètres.
 [*]Toutes les touches réglables, interface en 15 langues, icônes et noms officiels du jeu mis à jour automatiquement.

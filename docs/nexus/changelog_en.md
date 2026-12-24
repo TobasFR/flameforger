@@ -1,6 +1,8 @@
 # Changelog
 
 ## 1.0.10
+- New, off by default: the chest search can also look inside workshops (smelter, kiln, loom…), inputs and outputs, and tells you which workshop (box on the Search page).
+- Kiln edition: only one Flameforger line in Kiln now.
 - Fixed: "Clear the area" now works when pasting from the in-game menu.
 - Fixed: the preview could keep showing the old version of a blueprint changed under the same name.
 

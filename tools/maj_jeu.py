@@ -1,5 +1,5 @@
 r"""04/12 (demande : « trouve un moyen de moins être embêté par les MAJ ») : TOUTE la remise à jour de Flameforger
-après une mise à jour d'Enshrouded, en UNE commande (docs/MISE_A_JOUR_JEU.md, étapes 1 à 7).
+après une mise à jour d'Enshrouded, en UNE commande (docs/FLAMEFORGER_MAJ_JEU.md, étapes 1 à 7).
 
     py tools/maj_jeu.py              tout ; s'arrête au moindre doute (rien n'est envoyé en ligne)
     py tools/maj_jeu.py --sans-jeu   seulement la partie sans le jeu (profil, contrat, données, installation)
@@ -154,7 +154,7 @@ def main():
         print('jeu pas lancé au bout de 30 min')
         return 1
     if py('verifier_profil_jeu.py', profil):
-        print('DOUTE : le moteur ne concorde pas (voir ci-dessus, docs/MISE_A_JOUR_JEU.md étape 6)')
+        print('DOUTE : le moteur ne concorde pas (voir ci-dessus, docs/FLAMEFORGER_MAJ_JEU.md étape 6)')
         return 2
     if py('mesurer_curseur.py', '--ecrire'):
         print('DOUTE : aperçu de construction introuvable (marteau en main ?). Relancer : '

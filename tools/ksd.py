@@ -3,7 +3,7 @@
 Usage :  py tools/ksd.py archives/saves/A_avant.ksd        -> résumé blocs + zones + stats cellules
 Import : from ksd import load, zones
 
-Structure d'un payload de bloc type 2 (voir NOTES.md) :
+Structure d'un payload de bloc type 2 (voir NOTES_DEUX_MODS.md) :
   u8 version (5 ou 6)
   256 x GUID 16 o   = table des matériaux (index 0 = air, GUID nul)
   N chunks 32^3, ordre x puis y puis z :

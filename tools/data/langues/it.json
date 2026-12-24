@@ -1513,5 +1513,9 @@
 "{0} atelier(s)": "{0} officina/e",
 "{0} coffre(s), {1} atelier(s)": "{0} baule/i, {1} officina/e",
 "{0} atelier(s) lus ({1} non vides)": "{0} officine lette ({1} non vuote)",
-"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "Nessun «{0}» nei bauli o nelle officine di {1}."
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "Nessun «{0}» nei bauli o nelle officine di {1}.",
+"Options avancées": "Opzioni avanzate",
+"Raccourcis avancés": "Scorciatoie avanzate",
+"La recherche, le regroupement, le déplacement et le suivi des coffres sont maintenant dans un mod à part : {0}. Installe-le pour les retrouver, tes réglages sont gardés.": "Ricerca, raggruppamento, spostamento e monitoraggio dei forzieri ora sono in una mod separata: {0}. Installala per riaverli; le tue impostazioni vengono conservate.",
+"Compris": "Ho capito"
 }

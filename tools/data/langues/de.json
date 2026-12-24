@@ -1513,5 +1513,9 @@
 "{0} atelier(s)": "{0} Werkstatt/-stätten",
 "{0} coffre(s), {1} atelier(s)": "{0} Truhe(n), {1} Werkstatt/-stätten",
 "{0} atelier(s) lus ({1} non vides)": "{0} Werkstätten gelesen ({1} nicht leer)",
-"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "Kein „{0}“ in den Truhen oder Werkstätten von {1}."
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "Kein „{0}“ in den Truhen oder Werkstätten von {1}.",
+"Options avancées": "Erweiterte Optionen",
+"Raccourcis avancés": "Erweiterte Tastenkürzel",
+"La recherche, le regroupement, le déplacement et le suivi des coffres sont maintenant dans un mod à part : {0}. Installe-le pour les retrouver, tes réglages sont gardés.": "Suchen, Zusammenlegen, Verschieben und Verfolgen der Truhen sind jetzt in einer eigenen Mod: {0}. Installiere sie, um die Funktionen zurückzubekommen; deine Einstellungen bleiben erhalten.",
+"Compris": "Verstanden"
 }

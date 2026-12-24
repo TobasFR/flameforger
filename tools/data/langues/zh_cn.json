@@ -1513,5 +1513,9 @@
 "{0} atelier(s)": "{0} 个工作台",
 "{0} coffre(s), {1} atelier(s)": "{0} 个箱子，{1} 个工作台",
 "{0} atelier(s) lus ({1} non vides)": "已读取 {0} 个工作台（{1} 个非空）",
-"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "{1}的箱子和工作台中没有“{0}”。"
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "{1}的箱子和工作台中没有“{0}”。",
+"Options avancées": "高级选项",
+"Raccourcis avancés": "高级快捷键",
+"La recherche, le regroupement, le déplacement et le suivi des coffres sont maintenant dans un mod à part : {0}. Installe-le pour les retrouver, tes réglages sont gardés.": "箱子的搜索、归整、移动和追踪现在是一个单独的模组：{0}。安装它即可找回这些功能，设置会保留。",
+"Compris": "知道了"
 }

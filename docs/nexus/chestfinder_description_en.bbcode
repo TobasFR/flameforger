@@ -1,0 +1,118 @@
+[center][size=4][b]DOWNLOAD - two ways[/b][/size]
+[b]Two editions - pick one.[/b] Without Kiln: take the normal edition. If you use [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url]: take the [b]Kiln edition[/b].
+[b]From Nexus[/b] ([b]Files[/b] tab): a light file (about 5 MB) [b]with no executable[/b]. Extract it [b]into the game folder[/b].
+[b]Or from GitHub[/b], with an installer that finds the game folder for you (Python included):
+[size=4][b][url=https://github.com/TobasFR/flameforger/releases/tag/chest-finder-v1.0.12]Download Chest Finder on GitHub[/url][/b][/size][/center]
+[line]
+
+[center][size=6][b]CHEST FINDER[/b][/size]
+[size=4]Search, group and move your chests - live, in game[/size]
+
+[i]Windows 10 / 11 - Enshrouded 1.0 - interface in the 15 languages of the game[/i]
+
+[size=3]An idea, a bug? Tell me in the comments or the Bugs tab - I read everything.[/size][/center]
+[line]
+
+[size=5][b]What is it for?[/b][/size]
+
+"Where did I put my iron?" Chest Finder answers that, and helps you keep your storage tidy. It is a small app you open beside the game, or on top of it with one key (default [b]F10[/b]), plus a small in-game mod.
+
+[list]
+[*][b]Search[/b]: total, base and chest for any item, with a map of the base. [b]Show this chest in game[/b] marks it with an orange box and column. Tick [b]Also search the workshops[/b] (off by default) to include smelters, kilns, looms...
+[*][b]Tracked items[/b]: pick the items you care about and see how many you have, base by base, with a gauge and an optional threshold. Updated live while you play, also shown as a small list on top of the game.
+[*][b]Group the chests[/b]: finds items scattered across several chests and gathers them into the best chest - live, all or nothing, and it can be undone.
+[*][b]Take / place a chest[/b] with everything inside, in game. Also works for workshops that have a stock: forge, smelter, oven, drying rack, nursery...
+[*]Give your bases a name. Original icons and official item names of the game, 15 languages.
+[*]Every key can be changed; uncheck the features you don't need (the [b]Features[/b] button) to save memory.
+[/list]
+[line]
+
+[size=5][b]Default keys[/b][/size] [i](all can be changed)[/i]
+[list]
+[*][b]F10[/b] - show / hide the app on top of the game
+[*][b]Ctrl + F[/b] - Search in the chests
+[*][b]Shift + F3[/b] - Tracked items in game
+[*][b]Shift + X[/b] - Take chest / workshop
+[*][b]Shift + V[/b] - Place chest / workshop
+[*][b]F9[/b] - Undo
+[/list]
+[line]
+
+[size=5][b]Chest Finder and Flameforger[/b][/size]
+
+The chest tools were part of [url=https://www.nexusmods.com/enshrouded/mods/565]Flameforger[/url] (copy, paste and move your builds). They are now a mod of their own: use Chest Finder alone, or both together. The two share the same files, so install the same version of both.
+[line]
+
+[size=5][b]Installation[/b][/size]
+
+[size=4][b]Kiln edition (only if you use Kiln)[/b][/size]
+Kiln must already be installed. Game closed.
+[list]
+[*][b]From Nexus[/b]: download the file named [b]Kiln edition[/b] and extract it into the game folder. Settings are kept.
+[*][b]From GitHub[/b]: download the zip whose name ends with [i]-kiln[/i] and double-click [b]Installer Chest Finder[/b].
+[*]The settings of Chest Finder also appear in Kiln's window ([b]Insert[/b] key). If Kiln asks you to allow the mod, accept.
+[*]To uninstall the Nexus version: delete [i]winmm.dll[/i], the [i]flameforger[/i] folder and [i]kiln\mods\chest-finder-settings[/i].
+[/list]
+The steps below are for the normal edition.
+
+[size=4][b]From Nexus[/b][/size]
+[list=1]
+[*][b]Close Enshrouded.[/b]
+[*]Download the file from the [b]Files[/b] tab.
+[*]Open the game folder: in Steam, right-click Enshrouded > Manage > Browse local files (the folder that contains [i]enshrouded.exe[/i]).
+[*]Extract the archive [b]into that folder[/b], replacing files. You should now see [i]winmm.dll[/i] and a [i]flameforger[/i] folder next to [i]enshrouded.exe[/i].
+[*]Start Enshrouded: the Chest Finder menu starts by itself. On the first launch (Internet needed once) the mod downloads the official Python 3.14 from python.org, numpy from PyPI and kfc-parser from its author's GitHub (about 50 MB, each file checked with its SHA-256), then reads what it needs from your own game files (icons, names, recipes): a few minutes, only once. This keeps the Nexus file small and free of executables.
+[*]Load your world and press [b]F10[/b]. All features are on; to save memory, uncheck the ones you don't need with the [b]Features[/b] button next to Settings.
+[/list]
+If another mod loader using [i]winmm.dll[/i] (ShroudForge) is installed, remove it first.
+
+[size=4][b]Or from GitHub, with the installer[/b][/size]
+[list=1]
+[*][b]Close Enshrouded.[/b]
+[*][url=https://github.com/TobasFR/flameforger/releases/tag/chest-finder-v1.0.12]Download the zip on GitHub[/url], extract it anywhere and double-click [b]Installer Chest Finder[/b]: it finds the game folder by itself (Steam, any library) and copies the mod next to the game. A small window first lets you choose the features you want (the RAM cost is shown for each). Another mod loader using [i]winmm.dll[/i] (ShroudForge) is set aside, not deleted.
+[*]Start Enshrouded, load your world and press [b]F10[/b].
+[/list]
+
+Nothing else to install: Python comes with the GitHub version or is downloaded once by the Nexus version, and the 3D view uses Microsoft Edge, which is part of Windows.
+[b]Update[/b]: game closed, same as installing, with the new version (extract into the game folder again, or double-click [b]Installer Chest Finder[/b] of the new GitHub version). Your settings and chosen features are kept.
+Play the game in [b]windowed or borderless[/b] mode so the ghost and the lists can be drawn on top of it.
+
+[size=5][b]Uninstall[/b][/size]
+
+Close the game. With the GitHub version, double-click [b]Desinstaller Chest Finder[/b]. By hand: if you also use Flameforger, delete only [i]flameforger\app\editions\coffres[/i]; otherwise delete [i]winmm.dll[/i] and the [i]flameforger[/i] folder. Your worlds are not touched.
+
+[line]
+
+[size=5][b]Safety of your worlds[/b][/size]
+[list]
+[*]Your world is only changed when [b]you[/b] act (moving or grouping chests). The rest of the time Chest Finder only reads it.
+[*]The latest saves of your world are kept in [b]Saved worlds[/b]; moves and groupings can be cancelled with [b]Undo[/b].
+[*][b]Back up your world[/b] before trying it. This is a mod, not an official tool.
+[/list]
+[line]
+
+[size=5][b]Game updates and known limits[/b][/size]
+[list]
+[*]The live features are tied to the exact version of the game and are disabled after an update until a new version is published. Search and tracked items keep working.
+[*]Windows only (64-bit). About 1 GB of disk space after the first launch (game data read from your own installation).
+[*]Cannot run at the same time as another mod loader that uses [i]winmm.dll[/i]. With Kiln, use the Kiln edition.
+[*]Tested in single player and on your own world. Multiplayer and dedicated servers: not tested yet.
+[*]Some antivirus software may warn about the in-game part (a [i]winmm.dll[/i] placed beside the game). The source is on [url=https://github.com/TobasFR/flameforger]GitHub[/url].
+[/list]
+[line]
+
+[size=5][b]Credits[/b][/size]
+[list]
+[*]The in-game part is based on [b]ShroudForge[/b] by [b]bonsaibauer[/b] (MIT licence).
+[*][b]kfc-parser[/b] by [b]Brabb3l[/b] (GPL-3.0), used unmodified to read the game files on your PC.
+[*][b]pyglet[/b] (BSD), [b]nlohmann/json[/b], [b]Zydis / Zycore[/b] (MIT).
+[*]Enshrouded and its assets belong to [b]Keen Games[/b]. Chest Finder is not affiliated with or endorsed by Keen Games. No game file is distributed.
+[/list]
+
+[b]Licence[/b]: the source code is public so that anyone can check what the mod does, but it is [b]not open source[/b] (all rights reserved). Please ask me before re-uploading or reusing it.
+[line]
+
+[spoiler]
+[size=5][b]En français[/b][/size]
+Chest Finder répond à « où est mon fer ? » : [b]recherche[/b] dans tous les coffres avec carte de la base et repère en jeu, [b]objets suivis[/b], [b]regroupement[/b] des coffres, [b]prendre / poser[/b] un coffre ou un atelier avec son contenu, avec Annuler. Ces outils étaient dans Flameforger : on peut installer l'un, l'autre ou les deux (même version). Installation : jeu fermé, extraire le fichier de l'onglet Files dans le dossier du jeu, ou depuis GitHub double-cliquer sur « Installer Chest Finder ». Puis F10 en jeu.
+[/spoiler]

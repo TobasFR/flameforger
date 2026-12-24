@@ -1,0 +1,9 @@
+{
+  "id": "chest-finder-settings",
+  "name": "Chest Finder",
+  "version": "1.0.10",
+  "description": "Chest Finder settings in Kiln's Config screen.",
+  "apiVersion": "0.2",
+  "side": "client",
+  "entryAssembly": "ChestFinderSettings.dll"
+}

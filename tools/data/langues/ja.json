@@ -1513,5 +1513,9 @@
 "{0} atelier(s)": "作業場 {0}件",
 "{0} coffre(s), {1} atelier(s)": "チェスト {0}個、作業場 {1}件",
 "{0} atelier(s) lus ({1} non vides)": "読み込んだ作業場 {0}件（中身あり {1}件）",
-"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "{1}のチェストと作業場に「{0}」はありません。"
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "{1}のチェストと作業場に「{0}」はありません。",
+"Options avancées": "詳細オプション",
+"Raccourcis avancés": "詳細ショートカット",
+"La recherche, le regroupement, le déplacement et le suivi des coffres sont maintenant dans un mod à part : {0}. Installe-le pour les retrouver, tes réglages sont gardés.": "チェストの検索、整理、移動、追跡は別のMod「{0}」になりました。使うにはインストールしてください。設定は保持されます。",
+"Compris": "了解"
 }

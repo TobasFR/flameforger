@@ -1513,5 +1513,9 @@
 "{0} atelier(s)": "{0} warsztat(y)",
 "{0} coffre(s), {1} atelier(s)": "{0} skrzyń, {1} warsztat(y)",
 "{0} atelier(s) lus ({1} non vides)": "Odczytane warsztaty: {0} (niepuste: {1})",
-"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "Brak „{0}” w skrzyniach i warsztatach: {1}."
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "Brak „{0}” w skrzyniach i warsztatach: {1}.",
+"Options avancées": "Opcje zaawansowane",
+"Raccourcis avancés": "Skróty zaawansowane",
+"La recherche, le regroupement, le déplacement et le suivi des coffres sont maintenant dans un mod à part : {0}. Installe-le pour les retrouver, tes réglages sont gardés.": "Wyszukiwanie, grupowanie, przenoszenie i śledzenie skrzyń jest teraz w osobnym modzie: {0}. Zainstaluj go, aby je odzyskać; ustawienia zostają zachowane.",
+"Compris": "Rozumiem"
 }

@@ -1,8 +1,14 @@
 # Flameforger
 
-Building and base-management companion for **Enshrouded** (Windows 10 / 11, 64-bit): copy, paste and move your
-builds live in game with a ghost preview and Undo, blueprints, chest tracking and search, move chests and
-workshops with their contents, crafting list in game. Interface in the 15 languages of the game.
+Two mods for **Enshrouded** (Windows 10 / 11, 64-bit) built on the same engine, interface in the 15 languages of
+the game:
+
+- **Flameforger** ([Nexus](https://www.nexusmods.com/enshrouded/mods/565)): copy, paste and move your builds live
+  in game with a ghost preview and Undo, blueprints, crafting list in game.
+- **Chest Finder** ([Nexus](https://www.nexusmods.com/enshrouded/mods/567)): search every chest, track items, group
+  scattered items, move chests and workshops with their contents.
+
+Both can be installed together (install the same version of both).
 
 Full presentation: [`docs/nexus/description_en.bbcode`](docs/nexus/description_en.bbcode) (Nexus Mods page).
 

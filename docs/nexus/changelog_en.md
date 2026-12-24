@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.12
+- The chest tools (search, tracked items, grouping, moving chests and workshops) are now a separate mod: Chest Finder (https://www.nexusmods.com/enshrouded/mods/567). Install it too to keep them; your settings are kept.
+- Rarely used settings and shortcuts are folded under Advanced options / Advanced shortcuts.
+- The Settings and Shortcuts windows now fit the screen and scroll.
+
 ## 1.0.11
 - New Nexus page (Build Copy Paste and Blueprints - Flameforger): the download button in the app now points to it. Nothing else changes.
 

@@ -29,6 +29,8 @@ EXE = 'enshrouded.exe'
 # seulement (choix : aucun accès internet) ; le lien est montré, ouvert par le bouton de l'appli.
 # Page Nexus de Flameforger (mod n° 565 depuis le 24/12, nouveau titre) ; repli aussi dans compagnon.py.
 NEXUS_URL = 'https://www.nexusmods.com/enshrouded/mods/565'
+# Chest Finder installé seul (page Nexus 567, créée le 24/12).
+URL_COFFRES = 'https://www.nexusmods.com/enshrouded/mods/567'
 MESSAGE = ("Le jeu a été mis à jour : Flameforger n'est plus à jour, coller en jeu ne marchera pas. "
            "Télécharge la mise à jour de Flameforger sur Nexus Mods.")
 # bulle en jeu au lancement du jeu (pas de clic possible dans le jeu : le bouton est dans le menu Flameforger)
@@ -171,11 +173,16 @@ def alerte(jeu=None, profils=None, cache=CACHE):
         return None
 
 
+def url_maj():
+    import editions
+    return URL_COFFRES if editions.presentes() == ['coffres'] else NEXUS_URL
+
+
 def ouvrir_page_maj():
     """ouvre la page Nexus du mod dans le navigateur ; False si impossible"""
     try:
         import webbrowser
-        return bool(webbrowser.open(NEXUS_URL))
+        return bool(webbrowser.open(url_maj()))
     except Exception:
         return False
 

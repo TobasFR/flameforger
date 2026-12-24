@@ -1513,5 +1513,9 @@
 "{0} atelier(s)": "{0} oficina(s)",
 "{0} coffre(s), {1} atelier(s)": "{0} baú(s), {1} oficina(s)",
 "{0} atelier(s) lus ({1} non vides)": "{0} oficina(s) lidas ({1} não vazias)",
-"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "Nenhum “{0}” nos baús nem nas oficinas de {1}."
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "Nenhum “{0}” nos baús nem nas oficinas de {1}.",
+"Options avancées": "Opções avançadas",
+"Raccourcis avancés": "Atalhos avançados",
+"La recherche, le regroupement, le déplacement et le suivi des coffres sont maintenant dans un mod à part : {0}. Installe-le pour les retrouver, tes réglages sont gardés.": "Buscar, agrupar, mover e acompanhar baús agora fica em um mod separado: {0}. Instale-o para recuperar essas funções; suas configurações são mantidas.",
+"Compris": "Entendi"
 }

@@ -1,6 +1,6 @@
-"""Zips joueurs de l'édition Kiln (depuis la 1.0.10 : une seule ligne dans Kiln = winmm.dll normal + mod de
-réglages, plus de greffon natif), à partir des zips de la version normale (dist/github et dist/nexus,
-produits par tools/construire_appli.py : ils sont seulement lus).
+"""Zips joueurs de l'édition Kiln (une seule ligne dans Kiln = winmm.dll normal + mod de réglages), pour les DEUX
+mods (Flameforger et Chest Finder), à partir des zips normaux de dist/essai-coffres (tools/construire_appli.py
+--edition ... --zip : ils sont seulement lus). Sortie au même endroit (essais, rien dans dist/github ni dist/nexus).
 Usage : py flameforger/kiln-edition/construire_zip_kiln.py"""
 import json, os, shutil, sys, tempfile, zipfile
 
@@ -8,9 +8,12 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(os.path.dirname(ICI))
 sys.path.insert(0, os.path.join(RACINE, 'tools'))
 from construire_appli import VERSION, NEXUS_INTERDITS, PRENOM
+from editions import EDITIONS, NOMS_MODS
 
 KILN = os.path.join(ICI, 'paquet', 'kiln')
-REGLAGES_KILN = os.path.join(KILN, 'mods', 'flameforger-settings')   # seul ajout ; native n'est plus livré
+# un mod de réglages par paquet (seul ajout ; native n'est plus livré)
+REGLAGES = {'construction': 'flameforger-settings', 'coffres': 'chest-finder-settings'}
+ENTREE = os.path.join(RACINE, 'dist', 'essai-coffres')
 ANCIENS = ('flameforger-chargeur.dll', 'kiln\\native\\flameforger')   # édition Kiln 1.0.9, à retirer
 PERSO = ('tri_en_jeu.py', 'trier_coffres.py', 'tri_banque.json', 'menu-jeu.txt', 'fonctions.json',
          'fantome_reglages.json', 'menu_jeu.json', 'langue.json')
@@ -33,39 +36,39 @@ KILN_ABSENT = {
     'th': "ยังไม่ได้ติดตั้ง Kiln ใน:\n{0}\n\nติดตั้ง Kiln ก่อน หรือใช้ Flameforger รุ่นปกติ",
 }
 
-LISEZ_MOI = """Flameforger - édition Kiln / Kiln edition
+LISEZ_MOI = """{nom} - édition Kiln / Kiln edition
 
 Il faut Kiln, déjà installé. Jeu fermé.
 {fr_inst}
-Réglages et plans gardés. Les réglages se changent aussi dans la fenêtre de Kiln (touche Inser) > Flameforger >
+Réglages et plans gardés. Les réglages se changent aussi dans la fenêtre de Kiln (touche Inser) > {nom} >
 Config. Si Kiln demande d'autoriser le mod, accepte.
 Retirer : {fr_retrait}
 
 Requires Kiln, already installed. Game closed.
 {en_inst}
-Settings and blueprints are kept. Settings can also be changed in Kiln's window (Insert key) > Flameforger >
+Settings and blueprints are kept. Settings can also be changed in Kiln's window (Insert key) > {nom} >
 Config. If Kiln asks you to allow the mod, accept.
 Uninstall: {en_retrait}
-"""
+{autre}"""
 TEXTES = {
-    False: dict(fr_inst="Décompresse le zip où tu veux, puis double-clique sur « Installer Flameforger ».",
-                fr_retrait="« Desinstaller Flameforger » (tes plans sont d'abord copiés dans Documents).",
-                en_inst='Extract the zip anywhere, then double-click "Installer Flameforger".',
-                en_retrait='"Desinstaller Flameforger" (your blueprints are first copied to Documents).'),
+    False: dict(fr_inst="Décompresse le zip où tu veux, puis double-clique sur « Installer {nom} ».",
+                fr_retrait="« Desinstaller {nom} » (tes plans sont d'abord copiés dans Documents).",
+                en_inst='Extract the zip anywhere, then double-click "Installer {nom}".',
+                en_retrait='"Desinstaller {nom}" (your blueprints are first copied to Documents).'),
     True: dict(fr_inst="Décompresse le zip DANS le dossier du jeu (celui qui contient enshrouded.exe).\n"
                        "Tu avais l'édition Kiln 1.0.9 : supprime d'abord flameforger-chargeur.dll et le dossier\n"
                        "kiln\\native\\flameforger.",
                fr_retrait="copie tes plans, puis supprime winmm.dll, le dossier flameforger et\n"
-                          "kiln\\mods\\flameforger-settings.",
+                          "kiln\\mods\\{reglages}.",
                en_inst="Extract the zip INTO the game folder (the one with enshrouded.exe).\n"
                        "Coming from the 1.0.9 Kiln edition: first delete flameforger-chargeur.dll and the folder\n"
                        "kiln\\native\\flameforger.",
                en_retrait="copy your blueprints, then delete winmm.dll, the flameforger folder and\n"
-                          "kiln\\mods\\flameforger-settings."),
+                          "kiln\\mods\\{reglages}."),
 }
 
 
-def patch_installateur(brut):
+def patch_installateur(brut, edition):
     t = brut.decode('utf-8')
     nl = '\r\n' if '\r\n' in t else '\n'
     t = t.replace('\r\n', '\n')
@@ -75,16 +78,22 @@ def patch_installateur(brut):
         assert t.count(a) == 1, a
         t = t.replace(a, b)
     rep("    $mod = Join-Path $Jeu 'flameforger'\n", "    $mod = Join-Path $Jeu 'flameforger'\n"
-        "    $reglages_kiln = 'kiln\\mods\\flameforger-settings'\n"
+        "    $reglages_kiln = 'kiln\\mods\\%s'\n" % REGLAGES[edition] +
+        "    $tous_reglages = @(%s)\n" % ', '.join("'kiln\\mods\\%s'" % x for x in REGLAGES.values()) +
+        
         "    $anciens_kiln = @(%s)\n" % ', '.join("'%s'" % x for x in ANCIENS))
     rep("        Jeter (Join-Path $Jeu 'winmm.dll')\n",
         "        Jeter (Join-Path $Jeu 'winmm.dll')\n"
-        "        foreach ($k in @($reglages_kiln) + $anciens_kiln) { Jeter (Join-Path $Jeu $k) }\n")
+        "        foreach ($k in $tous_reglages + $anciens_kiln) { Jeter (Join-Path $Jeu $k) }\n")
     rep("    Copy-Item -LiteralPath (Join-Path $SOURCE 'winmm.dll') -Destination $Jeu -Force\n",
         "    foreach ($k in $anciens_kiln) { Jeter (Join-Path $Jeu $k) }\n"
         "    Copy-Item -LiteralPath (Join-Path $SOURCE 'winmm.dll') -Destination $Jeu -Force\n"
         "    New-Item -ItemType Directory -Force -Path (Join-Path $Jeu $reglages_kiln) | Out-Null\n"
         "    Copy-Item -Path (Join-Path $SOURCE \"$reglages_kiln\\*\") -Destination (Join-Path $Jeu $reglages_kiln) -Recurse -Force\n")
+    # retrait d'un seul des deux mods : ses réglages Kiln partent, ceux de l'autre restent
+    rep('                Jeter (Join-Path $mod "app\\editions\\$Edition")\n',
+        '                Jeter (Join-Path $mod "app\\editions\\$Edition")\n'
+        "                Jeter (Join-Path $Jeu $reglages_kiln)\n")
     rep("    # 07/12 : fonctions choisies AVANT",
         "    if (-not (Test-Path -LiteralPath (Join-Path $Jeu 'kiln\\kiln.json'))) { Dire 'kiln_absent' @($Jeu) 'Warning' | Out-Null; exit 7 }\n"
         "    # 07/12 : fonctions choisies AVANT")
@@ -117,15 +126,25 @@ def controler(z, nexus):
     print('contrôle OK :', z, len(noms), 'fichiers,', os.path.getsize(z), 'octets')
 
 
-for nexus in (False, True):
-    dos = os.path.join(RACINE, 'dist', 'nexus' if nexus else 'github')
+AUTRE = """
+AVEC L'AUTRE MOD ({noms}) : mêmes fichiers, installe la même version des deux.
+Retirer seulement {nom} à la main : supprime flameforger\\app\\editions\\{edition} et kiln\\mods\\{reglages}.
+WITH THE OTHER MOD: both share the same files, install the same version of both.
+Remove only {nom} by hand: delete flameforger\\app\\editions\\{edition} and kiln\\mods\\{reglages}.
+"""
+
+
+def construire(edition, nexus):
+    nom, reglages = NOMS_MODS[edition], REGLAGES[edition]
+    fichier = nom.replace(' ', '')
+    dos = os.path.join(ENTREE, 'nexus' if nexus else 'github')
     suffixe = '-nexus' if nexus else ''
     entrees = {}
-    with zipfile.ZipFile(os.path.join(dos, f'Flameforger-{VERSION}{suffixe}.zip')) as a:
+    with zipfile.ZipFile(os.path.join(dos, f'{fichier}-{VERSION}{suffixe}.zip')) as a:
         for n in a.namelist():
             if not n.endswith('/'):
                 entrees[n.replace('\\', '/')] = a.read(n)
-    for d, _, fs in os.walk(REGLAGES_KILN):
+    for d, _, fs in os.walk(os.path.join(KILN, 'mods', reglages)):
         for f in fs:
             p = os.path.join(d, f)
             b = open(p, 'rb').read()
@@ -134,16 +153,23 @@ for nexus in (False, True):
                 m['version'] = VERSION
                 b = json.dumps(m, indent=2).encode('utf-8')
             entrees['kiln/' + os.path.relpath(p, KILN).replace(os.sep, '/')] = b
-    lisez = LISEZ_MOI.format(**TEXTES[nexus]).replace('\n', '\r\n')
+    valeurs = {k: v.format(nom=nom, reglages=reglages) for k, v in TEXTES[nexus].items()}
+    autre = AUTRE.format(noms=' / '.join(NOMS_MODS.values()), nom=nom, edition=edition, reglages=reglages)
+    lisez = LISEZ_MOI.format(nom=nom, autre=autre, **valeurs).replace('\n', '\r\n')
     entrees['flameforger/LISEZ-MOI.txt'] = lisez.encode('utf-8-sig')
     if not nexus:
         k = 'flameforger/installation/'
-        entrees[k + 'installer.ps1'] = patch_installateur(entrees[k + 'installer.ps1'])
+        entrees[k + 'installer.ps1'] = patch_installateur(entrees[k + 'installer.ps1'], edition)
         entrees[k + 'textes.json'] = patch_textes(entrees[k + 'textes.json'])
-    nom = f'Flameforger-{VERSION}-kiln{suffixe}.zip'
-    tmp = os.path.join(tempfile.gettempdir(), nom)
+    sortie = f'{fichier}-{VERSION}-kiln{suffixe}.zip'
+    tmp = os.path.join(tempfile.gettempdir(), sortie)
     with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as a:
         for n in sorted(entrees):
             a.writestr(n, entrees[n])
     controler(tmp, nexus)
-    shutil.copyfile(tmp, os.path.join(dos, nom))
+    shutil.copyfile(tmp, os.path.join(dos, sortie))
+
+
+for edition in EDITIONS:
+    for nexus in (False, True):
+        construire(edition, nexus)

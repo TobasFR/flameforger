@@ -1513,5 +1513,9 @@
 "{0} atelier(s)": "{0} สถานีประดิษฐ์",
 "{0} coffre(s), {1} atelier(s)": "{0} หีบ, {1} สถานีประดิษฐ์",
 "{0} atelier(s) lus ({1} non vides)": "อ่านสถานีประดิษฐ์ {0} แห่ง (ไม่ว่าง {1})",
-"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "ไม่มี “{0}” ในหีบหรือสถานีประดิษฐ์ของ {1}"
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "ไม่มี “{0}” ในหีบหรือสถานีประดิษฐ์ของ {1}",
+"Options avancées": "ตัวเลือกขั้นสูง",
+"Raccourcis avancés": "ปุ่มลัดขั้นสูง",
+"La recherche, le regroupement, le déplacement et le suivi des coffres sont maintenant dans un mod à part : {0}. Installe-le pour les retrouver, tes réglages sont gardés.": "การค้นหา จัดกลุ่ม ย้าย และติดตามหีบ ตอนนี้แยกเป็นอีกม็อดหนึ่ง: {0} ติดตั้งเพื่อใช้งานต่อ การตั้งค่าของคุณยังอยู่",
+"Compris": "เข้าใจแล้ว"
 }

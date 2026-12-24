@@ -1513,5 +1513,9 @@
 "{0} atelier(s)": "{0} workshop(s)",
 "{0} coffre(s), {1} atelier(s)": "{0} chest(s), {1} workshop(s)",
 "{0} atelier(s) lus ({1} non vides)": "{0} workshop(s) read ({1} not empty)",
-"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "No “{0}” in the chests or workshops of {1}."
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "No “{0}” in the chests or workshops of {1}.",
+"Options avancées": "Advanced options",
+"Raccourcis avancés": "Advanced shortcuts",
+"La recherche, le regroupement, le déplacement et le suivi des coffres sont maintenant dans un mod à part : {0}. Installe-le pour les retrouver, tes réglages sont gardés.": "Searching, grouping, moving and tracking chests are now in a separate mod: {0}. Install it to get them back; your settings are kept.",
+"Compris": "Got it"
 }

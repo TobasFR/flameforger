@@ -1513,5 +1513,9 @@
 "{0} atelier(s)": "мастерских: {0}",
 "{0} coffre(s), {1} atelier(s)": "сундуков: {0}, мастерских: {1}",
 "{0} atelier(s) lus ({1} non vides)": "Прочитано мастерских: {0} (не пустых: {1})",
-"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "«{0}» нет ни в сундуках, ни в мастерских: {1}."
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "«{0}» нет ни в сундуках, ни в мастерских: {1}.",
+"Options avancées": "Дополнительные настройки",
+"Raccourcis avancés": "Дополнительные клавиши",
+"La recherche, le regroupement, le déplacement et le suivi des coffres sont maintenant dans un mod à part : {0}. Installe-le pour les retrouver, tes réglages sont gardés.": "Поиск, объединение, перенос и отслеживание сундуков теперь в отдельном моде: {0}. Установите его, чтобы вернуть эти функции; настройки сохранятся.",
+"Compris": "Понятно"
 }

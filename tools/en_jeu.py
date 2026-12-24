@@ -409,11 +409,15 @@ def fenetre_raccourcis(root, apres=None, couleurs=None, dossier=None, sans_param
     t = touches()
     fen = tk.Toplevel(root)
     fen.title('Réglages en jeu')
-    fen.configure(bg=bg, padx=14, pady=12)
+    fen.configure(bg=bg)
     fen.attributes('-topmost', True)
     fen.transient(root)
     fen.title('Raccourcis clavier')
-    w = tk.Frame(fen, bg=bg)
+    import fenetre_defilante as fd_                  # 24/12 : jamais plus haute que l'écran, contenu qui défile
+    bas = tk.Frame(fen, bg=bg)                       # message + Enregistrer / Annuler : toujours visibles
+    defil_ = fd_.Defilante(fen, bg, barre=getattr(root, '_barre_fine', None), bas=bas)
+    corps = defil_.corps
+    w = tk.Frame(corps, bg=bg)
     titre_ = tk.Label(w, text='Raccourcis en jeu', bg=bg, fg=fg, font=('Segoe UI', 10, 'bold'))
     titre_.grid(row=0, column=0, columnspan=3, sticky='w', pady=(0, 2))
     infobulle(titre_, "Touches lues quand le jeu est au 1er plan.")
@@ -424,47 +428,73 @@ def fenetre_raccourcis(root, apres=None, couleurs=None, dossier=None, sans_param
     enregistre = {at_.touche_affichee(n_).upper(): n_ for n_ in at_._CLAVIER}     # nom affiché -> nom enregistré
     noms_vide = [''] + noms                           # 17/12 : rôles qui peuvent rester sans touche
     vars_, mods_, libelles_ = {}, {}, {}
-    roles_g = [r_ for r_ in ROLES if r_[0] not in ROLES_MODE_TERRAIN + ROLES_FANTOME]
+    # 24/12 : les touches rares (et le fantôme) sous « Raccourcis avancés », fermé à l'ouverture ;
+    # Terrain et vue de dessus : montrés seulement si leur case est cochée (jamais effacés : valeurs gardées)
+    try:
+        d_ = json.load(open(fichier_reglages(dossier), encoding='utf-8'))
+    except (OSError, ValueError):
+        d_ = {}
+    terrain_on, vue_on = bool(d_.get('pinceau_terrain')), bool(d_.get('vue_dessus'))
+    avances = ('touche_zero', 'touche_souris_liste', 'touche_suivis')
+    cachees = (() if terrain_on else ROLES_TERRAIN) + (() if vue_on else ROLES_VUE)
+    roles_g = [r_ for r_ in ROLES if r_[0] not in ROLES_MODE_TERRAIN + ROLES_FANTOME + avances + cachees]
+    roles_a = [r_ for r_ in ROLES if r_[0] in avances]
     roles_f = [r_ for r_ in ROLES if r_[0] in ROLES_FANTOME]
-    roles_d = [r_ for r_ in ROLES if r_[0] in ROLES_MODE_TERRAIN]
-    t_d = tk.Label(w, text='Mode Terrain', bg=bg, fg=fg, font=('Segoe UI', 10, 'bold'))
-    t_d.grid(row=0, column=4, columnspan=3, sticky='w', padx=(24, 0), pady=(0, 2))
-    infobulle(t_d, "Touches lues seulement quand le mode Terrain est allumé (page Terrain de l'appli).")
-    places = {k: (i, 0) for i, (k, _l) in enumerate(roles_g, 2)}
-    places.update({k: (i, 4) for i, (k, _l) in enumerate(roles_d, 2)})
-    r_f = len(roles_d) + 3
-    t_f = tk.Label(w, text='Fantôme', bg=bg, fg=fg, font=('Segoe UI', 10, 'bold'))
-    t_f.grid(row=r_f, column=4, columnspan=3, sticky='w', padx=(24, 0), pady=(8, 2))
+    roles_d = [r_ for r_ in ROLES if r_[0] in ROLES_MODE_TERRAIN and terrain_on]
+    av = tk.Frame(corps, bg=bg)               # raccourcis avancés (replié)
+    hors = tk.Frame(fen, bg=bg)               # options décochées : jamais affiché
+    if terrain_on:
+        t_d = tk.Label(w, text='Mode Terrain', bg=bg, fg=fg, font=('Segoe UI', 10, 'bold'))
+        t_d.grid(row=0, column=4, columnspan=3, sticky='w', padx=(24, 0), pady=(0, 2))
+        infobulle(t_d, "Touches lues seulement quand le mode Terrain est allumé (page Terrain de l'appli).")
+    places = {k: (w, i, 0) for i, (k, _l) in enumerate(roles_g, 2)}
+    places.update({k: (w, i, 4) for i, (k, _l) in enumerate(roles_d, 2)})
+    places.update({k: (av, i, 0) for i, (k, _l) in enumerate(roles_a, 1)})
+    t_f = tk.Label(av, text='Fantôme', bg=bg, fg=fg, font=('Segoe UI', 10, 'bold'))
+    t_f.grid(row=0, column=4, columnspan=3, sticky='w', padx=(24, 0), pady=(0, 2))
     infobulle(t_f, "Touches lues quand un plan, une zone ou un coffre pris est montré en fantôme.")
-    places.update({k: (i, 4) for i, (k, _l) in enumerate(roles_f, r_f + 1)})
+    places.update({k: (av, i, 4) for i, (k, _l) in enumerate(roles_f, 1)})
     for k, lab in ROLES:
-        i, c0 = places[k]
-        l_ = libelles_[k] = tk.Label(w, text=lab, bg=bg, fg=fg, font=('Segoe UI', 9), anchor='w')
+        p_, i, c0 = places.get(k, (hors, len(vars_), 0))
+        l_ = libelles_[k] = tk.Label(p_, text=lab, bg=bg, fg=fg, font=('Segoe UI', 9), anchor='w')
         l_.grid(row=i, column=c0, sticky='w', padx=(24 if c0 else 0, 12), pady=2)
         if DETAILS_ROLES.get(k):                      # 25/11 : libellé court, détail au survol
             infobulle(l_, DETAILS_ROLES[k])
         m0, b0 = separer(t[k])
         m, v = tk.StringVar(value=m0), tk.StringVar(value=at_.touche_affichee(b0).upper())
-        ttk.Combobox(w, textvariable=m, values=list(COMBOS), state='disabled' if k == 'touche_f_accroche' else
+        ttk.Combobox(p_, textvariable=m, values=list(COMBOS), state='disabled' if k == 'touche_f_accroche' else
                      'readonly', width=10).grid(row=i, column=c0 + 1, padx=(0, 4), pady=2)
-        ttk.Combobox(w, textvariable=v, values=(list(MAINTIEN) if k == 'touche_f_accroche' else noms_vide if k in
+        ttk.Combobox(p_, textvariable=v, values=(list(MAINTIEN) if k == 'touche_f_accroche' else noms_vide if k in
                      ROLES_VIDE else noms), state='readonly', width=13).grid(row=i, column=c0 + 2, pady=2)
         vars_[k], mods_[k] = v, m
-    fin = len(roles_g) + 2
+    # mêmes largeurs de colonnes de libellés en haut et dans « avancés » : listes alignées dans toutes les langues
+    for c0, marge in ((0, 12), (4, 36)):
+        large = max(l_.winfo_reqwidth() for k, l_ in libelles_.items() if k in places and places[k][2] == c0)
+        for p_ in (w, av):
+            p_.columnconfigure(c0, minsize=large + marge)
     bloq = tk.BooleanVar(value=bloquer_voulu())
-    cb_bloq = tk.Checkbutton(w, text="Le jeu ne reçoit pas ces raccourcis", variable=bloq, bg=bg, fg=fg,
+    cb_bloq = tk.Checkbutton(av, text="Le jeu ne reçoit pas ces raccourcis", variable=bloq, bg=bg, fg=fg,
                              activebackground=bg, activeforeground=fg, selectcolor=champ, font=('Segoe UI', 9),
                              wraplength=380, justify='left')
-    cb_bloq.grid(row=fin + 3, column=0, columnspan=3, sticky='w', pady=(2, 0))
+    cb_bloq.grid(row=len(roles_f) + 1, column=0, columnspan=3, sticky='w', pady=(2, 0))
     infobulle(cb_bloq, "La touche d'un raccourci n'arrive plus au jeu : par exemple « Prendre coffre / atelier » ne "
                        "fait plus rien d'autre dans le jeu en même temps.")
-    bas = tk.Frame(fen, bg=bg)
     msg = tk.Label(bas, text='', bg=bg, fg='#e0a040', font=('Segoe UI', 9), wraplength=380, justify='left')
     msg.pack(side='top', anchor='w', pady=(6, 0))
-    bas.pack(side='bottom', fill='x', pady=(8, 0))
     bas_b = tk.Frame(bas, bg=bg)
     bas_b.pack(side='right')
-    w.pack(fill='both', expand=True, before=bas)
+    w.pack(fill='x')
+
+    def deplier(ouvrir=None):
+        ouvrir = not av.winfo_manager() if ouvrir is None else ouvrir
+        if ouvrir:
+            av.pack(fill='x', pady=(6, 0), after=b_av)
+        else:
+            av.pack_forget()
+    b_av = tk.Button(corps, text='Raccourcis avancés', command=deplier, bg=champ, fg=fg, activebackground='#3d7bd9',
+                     relief='flat', padx=10, pady=3, cursor='hand2')
+    b_av.pack(anchor='w', pady=(10, 0), after=w)
+    fen._avance, fen._b_avance, fen._deplier = av, b_av, deplier               # tests
 
     def valeurs():
         return {k: (COMBOS.get(mods_[k].get(), '') + enregistre.get(vars_[k].get(), vars_[k].get()))
@@ -475,6 +505,7 @@ def fenetre_raccourcis(root, apres=None, couleurs=None, dossier=None, sans_param
         err = verifier(n)
         if err:
             msg.config(text=err)
+            deplier(True)                  # la touche en cause peut être repliée
             return False
         try:
             ecrire_touches(n)
@@ -498,6 +529,8 @@ def fenetre_raccourcis(root, apres=None, couleurs=None, dossier=None, sans_param
                   padx=10, pady=3, cursor='hand2').pack(side='left', padx=(6, 0))
     fen._vars, fen._mods, fen._enregistrer, fen._msg = vars_, mods_, enregistrer, msg   # tests
     fen._bloq, fen._libelles = bloq, libelles_
+    fen._defil, fen._bas = defil_, bas
+    defil_.ajuster()
     return fen
 
 

@@ -1513,5 +1513,9 @@
 "{0} atelier(s)": "작업장 {0}개",
 "{0} coffre(s), {1} atelier(s)": "상자 {0}개, 작업장 {1}개",
 "{0} atelier(s) lus ({1} non vides)": "읽은 작업장 {0}개 (비어 있지 않음 {1}개)",
-"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "{1}의 상자와 작업장에 “{0}” 없음."
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "{1}의 상자와 작업장에 “{0}” 없음.",
+"Options avancées": "고급 옵션",
+"Raccourcis avancés": "고급 단축키",
+"La recherche, le regroupement, le déplacement et le suivi des coffres sont maintenant dans un mod à part : {0}. Installe-le pour les retrouver, tes réglages sont gardés.": "상자 검색, 정리, 이동, 추적 기능은 이제 별도의 모드 {0}에 있습니다. 다시 사용하려면 설치하세요. 설정은 유지됩니다.",
+"Compris": "확인"
 }

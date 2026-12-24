@@ -1421,7 +1421,7 @@ def gui(engine):
     def ouvrir_page_maj():
         try:
             import version_jeu
-            ok_, url_ = version_jeu.ouvrir_page_maj(), version_jeu.NEXUS_URL
+            ok_, url_ = version_jeu.ouvrir_page_maj(), version_jeu.url_maj()
         except Exception:
             ok_, url_ = False, 'https://www.nexusmods.com/enshrouded/mods/565'
         if not ok_:
@@ -1435,6 +1435,33 @@ def gui(engine):
     st_prep = tk.Label(bandeau, text='', font=(FONT, 9, 'bold'), fg='white', bg=ACCENT, anchor='w',
                        justify='left', padx=10, pady=3)
     root._st_prep = st_prep                     # tests invisibles
+
+    # 24/12 : les coffres sont passés dans un autre mod ; dit au joueur Flameforger qui met à jour, jusqu'à « Compris »
+    import editions
+    if editions.demarrage(engine.work):
+        f_avis = tk.Frame(bandeau, bg=WARN)
+
+        def avis_compris():
+            editions.avis_vu(engine.work)
+            f_avis.pack_forget()
+        t_avis = (f"La recherche, le regroupement, le déplacement et le suivi des coffres sont maintenant dans un mod à "
+                  f"part : {editions.NOMS_MODS['coffres']}. Installe-le pour les retrouver, tes réglages sont gardés.")
+        button(f_avis, 'Compris', avis_compris, '#4a5262', 9).pack(side='right', padx=6, pady=3)
+
+        def page_coffres():
+            import webbrowser, version_jeu
+            webbrowser.open(version_jeu.URL_COFFRES)
+        b_cf = button(f_avis, editions.NOMS_MODS['coffres'], page_coffres, ACCENT, 9)    # nom propre : pas traduit
+        b_cf.pack(side='right', padx=(6, 0), pady=3)
+        tk.Label(f_avis, text=t_avis, font=(FONT, 9, 'bold'), fg='#1b1e24', bg=WARN, anchor='w', justify='left',
+                 wraplength=520, padx=10, pady=3).pack(side='left', fill='x', expand=True)
+        f_avis.pack(side='top', fill='x', padx=8, pady=(0, 4), after=status)
+
+        def avis_en_jeu():
+            ej_ = getattr(root, '_en_jeu', None)
+            if EN_JEU['pid'] and ej_ is not None:
+                ej_.dire(t_avis, 15000)
+        root.after(12000, avis_en_jeu)
 
     def montrer_preparation(m):
         # 01/12 (mod classique, « je n'ai pas eu la ligne bleue ») : en jeu le menu est caché -> la ligne seule ne se
@@ -1515,24 +1542,42 @@ def gui(engine):
         win_param = tk.Toplevel(root)
         win_param.withdraw()
         win_param.title('Paramètres')
-        win_param.configure(bg=BG, padx=14, pady=12)
+        win_param.configure(bg=BG)
         win_param.protocol('WM_DELETE_WINDOW', win_param.withdraw)
-        hp_ = tk.Frame(win_param, bg=BG)
+        import fenetre_defilante as _fd            # 24/12 : jamais plus haute que l'écran, contenu qui défile
+        defil_param = _fd.Defilante(win_param, BG, barre=barre_fine)
+        cp_ = defil_param.corps
+        root._defil_param = defil_param                          # tests invisibles
+        hp_ = tk.Frame(cp_, bg=BG)
         hp_.pack(fill='x', pady=(0, 8))
         label(hp_, 'Paramètres', 13, True, bg=BG).pack(side='left')
         button(hp_, 'Raccourcis clavier…', raccourcis_ui, '#4a5262', 9).pack(side='right')
         PARAM = {}
-        for cle_, titre_ in (('copier', 'Copier-coller'), ('terrain', 'Terrain'),   # 17/12 : terrain à part
-                             ('fantome', 'Fantôme en jeu'),
-                             ('vue', 'Vue 3D'), ('appli', 'Affichage et notifications'),
-                             ('mod', 'Mod en jeu'), ('entretien', 'Entretien')):
-            sec_ = tk.Frame(win_param, bg=CARD, highlightbackground=EDGE, highlightthickness=1)
+        av_param = tk.Frame(cp_, bg=BG)             # 24/12 : « Options avancées », en bas, repliées
+        for cle_, titre_, ou_ in (('copier', 'Copier-coller', cp_),
+                                  ('terrain', 'Terrain', cp_),         # 17/12 : terrain à part
+                                  ('fantome', 'Fantôme en jeu', cp_),
+                                  ('appli', 'Affichage et notifications', cp_),
+                                  ('mod', 'Mod en jeu', cp_),
+                                  ('copier_av', 'Copier-coller', av_param),
+                                  ('fantome_av', 'Fantôme en jeu', av_param),
+                                  ('vue', 'Vue 3D', av_param), ('entretien', 'Entretien', av_param)):
+            sec_ = tk.Frame(ou_, bg=CARD, highlightbackground=EDGE, highlightthickness=1)
             sec_.pack(fill='x', pady=(0, 10))
             tk.Frame(sec_, bg=ACCENT, height=3).pack(fill='x')
             label(sec_, titre_, 11, True).pack(anchor='w', padx=12, pady=(8, 2))
             PARAM[cle_] = tk.Frame(sec_, bg=CARD)
             PARAM[cle_].pack(fill='x', padx=16, pady=(0, 10))
         root._win_param, root._param = win_param, PARAM          # tests invisibles
+
+        def deplier_param():
+            if av_param.winfo_manager():
+                av_param.pack_forget()
+            else:
+                av_param.pack(fill='x', pady=(10, 0))
+        b_av_ = button(cp_, 'Options avancées', deplier_param, '#4a5262', 9)
+        b_av_.pack(anchor='w')
+        root._av_param, root._b_av_param = av_param, b_av_       # tests invisibles
 
         # 07/12 (demande : « qu'ils puissent choisir les fonctionnalités ») : fonctions choisies à l'installation,
         # re-cochables ; effet immédiat (raccourcis, onglets, fantôme relus en direct), sans redémarrer.
@@ -1571,6 +1616,8 @@ def gui(engine):
                 messagebox.showerror('Fonctions', f"Impossible d'enregistrer : {e_}", parent=win_fct)
             fct_total()
         for n_, txt_, det_ in _fct.LISTE:
+            if not _fct.editions.disponible(n_):     # 24/12 : fonction d'un autre mod
+                continue
             fct_vars[n_] = tk.BooleanVar(value=_fct.active(n_))
             cb_ = tk.Checkbutton(cadre_fct, text=txt_, variable=fct_vars[n_],
                                  command=lambda n_=n_: fct_changee(n_), bg=CARD, font=(FONT, 10, 'bold'),
@@ -1584,7 +1631,7 @@ def gui(engine):
 
         def fct_relire():
             for n_, v_ in _fct.actives().items():       # changées ailleurs (installateur) : cases à jour
-                if fct_vars[n_].get() != v_:
+                if n_ in fct_vars and fct_vars[n_].get() != v_:
                     fct_vars[n_].set(v_)
             fct_total()
 
@@ -1779,6 +1826,7 @@ def gui(engine):
             if EN_JEU['pid']:
                 win_param.attributes('-topmost', True)
             win_param.deiconify()
+            defil_param.ajuster(True)
             win_param.lift()
             win_param.focus_force()
         root._ouvrir_parametres = ouvrir_parametres   # 26/11 : bouton ⚙ de la fenêtre 🪵 Ressources
@@ -1896,7 +1944,7 @@ def gui(engine):
             _js.dump(d_, open(f_, 'w', encoding='utf-8'))
         except OSError:
             pass
-    tk.Checkbutton(PARAM['fantome'], text='Voir la copie en fantôme dès que le cadre est trouvé (elle suit le bloc '
+    tk.Checkbutton(PARAM['fantome_av'], text='Voir la copie en fantôme dès que le cadre est trouvé (elle suit le bloc '
                                           'que tu vises ; en jeu, « Coller » la pose)', variable=copie_var,
                    command=lambda: sauver_reglage_fantome(copie_fantome=copie_var.get()), bg=CARD, font=(FONT, 9),
                    activebackground=CARD, fg=INK, activeforeground=INK, selectcolor=FIELD,
@@ -2002,7 +2050,7 @@ def gui(engine):
     for i, (txt_, var_, cmd_, key_, sec_) in enumerate((
             ('Meubles, objets et pièces', with_obj, obj_changed, 'Copier aussi les meubles', 'copier'),
             ('Vider la zone', clear_var, clear_changed, 'Vider la zone', 'copier'),
-            ('Coller sans le vide', no_air, air_changed, 'Coller sans le vide', 'copier'),
+            ('Coller sans le vide', no_air, air_changed, 'Coller sans le vide', 'copier_av'),
             ('Notifications', notify_on, None, 'Me prévenir', 'appli'))):
         # 25/11 (demande : « les boutons des réglages ne sont pas alignés ») : de simples cases comme les autres
         cb_ = tk.Checkbutton(PARAM[sec_], text=txt_, variable=var_, command=cmd_ or (lambda: None), bg=CARD,
@@ -5010,7 +5058,7 @@ def gui(engine):
     for fr_, lab_ in ((pr1, 'Utiliser'), (pr3, 'En jeu'), (pr2, 'Modifier')):
         label(fr_, lab_, 9, True, fg=MUTED, width=8).pack(side='left')
     # 25/11 : réglages du fantôme et des pièces de toit rangés dans ⚙ Paramètres
-    tk.Checkbutton(PARAM['fantome'], text="Suivre l'aperçu de construction (le plan suit le bloc que tu vises)",
+    tk.Checkbutton(PARAM['fantome_av'], text="Suivre l'aperçu de construction (le plan suit le bloc que tu vises)",
                    variable=apercu_var, command=sauver_opacite, bg=CARD, font=(FONT, 9), activebackground=CARD,
                    fg=INK, activeforeground=INK, selectcolor=FIELD, cursor='hand2').pack(anchor='w', pady=2)
     # 25/11 : case « 🏠 Pièces de toit en direct » RETIRÉE (demande : « c'est évident qu'on importe le toit tout le
@@ -5048,7 +5096,7 @@ def gui(engine):
             root.after(1000, relire_reglages_generaux, True)
     root._relire_reglages = relire_reglages_generaux
     root.after(1000, relire_reglages_generaux, True)
-    tk.Checkbutton(PARAM['fantome'], text='Objets (le fantôme montre aussi les meubles)', variable=objets_var,
+    tk.Checkbutton(PARAM['fantome_av'], text='Objets (le fantôme montre aussi les meubles)', variable=objets_var,
                    command=sauver_opacite, bg=CARD, font=(FONT, 9), activebackground=CARD, fg=INK,
                    activeforeground=INK, selectcolor=FIELD, cursor='hand2').pack(anchor='w', pady=2)
     opac_fr = tk.Frame(PARAM['fantome'], bg=CARD)          # 25/11 : jauge sur sa propre ligne (alignement)

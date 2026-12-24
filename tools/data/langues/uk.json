@@ -1513,5 +1513,9 @@
 "{0} atelier(s)": "майстерень: {0}",
 "{0} coffre(s), {1} atelier(s)": "скринь: {0}, майстерень: {1}",
 "{0} atelier(s) lus ({1} non vides)": "Прочитано майстерень: {0} (не порожніх: {1})",
-"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "«{0}» немає ні в скринях, ні в майстернях: {1}."
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "«{0}» немає ні в скринях, ні в майстернях: {1}.",
+"Options avancées": "Додаткові налаштування",
+"Raccourcis avancés": "Додаткові клавіші",
+"La recherche, le regroupement, le déplacement et le suivi des coffres sont maintenant dans un mod à part : {0}. Installe-le pour les retrouver, tes réglages sont gardés.": "Пошук, об'єднання, перенесення та відстеження скринь тепер в окремому моді: {0}. Встановіть його, щоб повернути ці функції; налаштування збережуться.",
+"Compris": "Зрозуміло"
 }

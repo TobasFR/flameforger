@@ -5,6 +5,8 @@ Fichier : compagnon/fonctions.json {nom: bool} (absent = tout coché). Jamais da
 import json
 import os
 
+import editions
+
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FICHIER = os.environ.get('FONCTIONS_FICHIER') or os.path.join(RACINE, 'compagnon', 'fonctions.json')
 
@@ -52,8 +54,8 @@ TEXTE_MEMOIRE = {
 _cache = [None, None]          # (mtime, dict)
 
 
-def actives():
-    """{nom: bool} ; relu seulement quand le fichier change"""
+def choix():
+    """{nom: bool} choisi par le joueur ; relu seulement quand le fichier change"""
     try:
         m = os.path.getmtime(FICHIER)
     except OSError:
@@ -69,12 +71,17 @@ def actives():
     return dict(_cache[1])
 
 
+def actives():
+    """les choix, sans les fonctions des mods non installés (tools/editions.py)"""
+    return {n: v and editions.disponible(n) for n, v in choix().items()}
+
+
 def active(nom):
     return actives().get(nom, True)
 
 
 def ecrire(d):
-    r = actives()
+    r = choix()                      # jamais actives() : le choix d'un mod absent est gardé
     r.update({n: bool(v) for n, v in d.items() if n in NOMS})
     os.makedirs(os.path.dirname(FICHIER), exist_ok=True)
     with open(FICHIER, 'w', encoding='utf-8') as fh:
@@ -97,9 +104,9 @@ def role_actif(role):
     return any(a[n] for n in deps)
 
 
-def memoire(choix=None):
+def memoire(nouveaux=None):
     """Mo estimés pour ces choix ({nom: bool}, défaut : les choix enregistrés)"""
     a = actives()
-    a.update(choix or {})
+    a.update({n: v and editions.disponible(n) for n, v in (nouveaux or {}).items()})
     fantome = any(a[n] for n in FANTOME)
     return MO_SOCLE + (MO_FANTOME if fantome else 0) + (MO_REALISTE if fantome and a['fantome_realiste'] else 0)

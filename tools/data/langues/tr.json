@@ -1513,5 +1513,9 @@
 "{0} atelier(s)": "{0} atölye",
 "{0} coffre(s), {1} atelier(s)": "{0} sandık, {1} atölye",
 "{0} atelier(s) lus ({1} non vides)": "{0} atölye okundu ({1} dolu)",
-"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "{1} sandıklarında ve atölyelerinde “{0}” yok."
+"Aucun « {0} » dans les coffres ni les ateliers de {1}.": "{1} sandıklarında ve atölyelerinde “{0}” yok.",
+"Options avancées": "Gelişmiş seçenekler",
+"Raccourcis avancés": "Gelişmiş kısayollar",
+"La recherche, le regroupement, le déplacement et le suivi des coffres sont maintenant dans un mod à part : {0}. Installe-le pour les retrouver, tes réglages sont gardés.": "Sandık arama, gruplama, taşıma ve takip artık ayrı bir modda: {0}. Geri almak için onu kur; ayarların korunur.",
+"Compris": "Anladım"
 }

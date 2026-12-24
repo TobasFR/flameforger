@@ -20,14 +20,8 @@ public sealed class CopyPasteSettings
 
 public sealed class GhostSettings
 {
-    [ConfigKey("showCopyAsGhost"), Comment("Show the copy as a ghost as soon as the area is found.")]
-    public bool P0 { get; set; } = false;
-    [ConfigKey("furnitureInGhost"), Comment("The ghost also shows furniture, not only blocks.")]
-    public bool P1 { get; set; } = true;
-    [ConfigKey("followBuildPreview"), Comment("The plan follows the block you aim at.")]
-    public bool P2 { get; set; } = false;
     [ConfigKey("opacity"), Comment("Ghost opacity (%)."), Range(10, 100, 5)]
-    public int P3 { get; set; } = 60;
+    public int P0 { get; set; } = 60;
 }
 
 public sealed class TerrainSettings
@@ -66,40 +60,54 @@ public sealed class FeaturesSettings
 
 public sealed class ShortcutsSettings
 {
+    [ConfigKey("showHideApp"), Comment("Show or hide the app. Applies the next time the app starts.")]
+    public string P0 { get; set; } = "F10";
+    [ConfigKey("paste"), Comment("Paste. Applies the next time the app starts.")]
+    public string P1 { get; set; } = "F8";
+    [ConfigKey("undo"), Comment("Undo. Applies the next time the app starts.")]
+    public string P2 { get; set; } = "F9";
+    [ConfigKey("hidePlan"), Comment("Hide the plan. Applies the next time the app starts.")]
+    public string P3 { get; set; } = "F4";
+    [ConfigKey("rotate"), Comment("Rotate. Applies the next time the app starts.")]
+    public string P4 { get; set; } = "F7";
+    [ConfigKey("freeze"), Comment("Freeze the ghost. Applies the next time the app starts.")]
+    public string P5 { get; set; } = "F6";
+    [ConfigKey("takeChest"), Comment("Take a chest or workshop. Applies the next time the app starts.")]
+    public string P6 { get; set; } = "MAJ+X";
+    [ConfigKey("placeChest"), Comment("Place a chest or workshop. Applies the next time the app starts.")]
+    public string P7 { get; set; } = "MAJ+V";
+    [ConfigKey("searchChests"), Comment("Search the chests. Applies the next time the app starts.")]
+    public string P8 { get; set; } = "CTRL+F";
+    [ConfigKey("craftingList"), Comment("Crafting list. Applies the next time the app starts.")]
+    public string P9 { get; set; } = "F3";
+    [ConfigKey("shortcutReminder"), Comment("Shortcut reminder. Applies the next time the app starts.")]
+    public string P10 { get; set; } = "F2";
+}
+
+public sealed class AdvancedOptionsSettings
+{
+    [ConfigKey("showCopyAsGhost"), Comment("Show the copy as a ghost as soon as the area is found.")]
+    public bool P0 { get; set; } = false;
+    [ConfigKey("followBuildPreview"), Comment("The plan follows the block you aim at.")]
+    public bool P1 { get; set; } = false;
+    [ConfigKey("furnitureInGhost"), Comment("The ghost also shows furniture, not only blocks.")]
+    public bool P2 { get; set; } = true;
+}
+
+public sealed class AdvancedShortcutsSettings
+{
     [ConfigKey("blockShortcutsInGame"), Comment("The game does not receive the shortcut keys. Applies the next time the app starts.")]
     public bool P0 { get; set; } = false;
-    [ConfigKey("showHideApp"), Comment("Show or hide the app. Applies the next time the app starts.")]
-    public string P1 { get; set; } = "F10";
-    [ConfigKey("paste"), Comment("Paste. Applies the next time the app starts.")]
-    public string P2 { get; set; } = "F8";
-    [ConfigKey("undo"), Comment("Undo. Applies the next time the app starts.")]
-    public string P3 { get; set; } = "F9";
-    [ConfigKey("hidePlan"), Comment("Hide the plan. Applies the next time the app starts.")]
-    public string P4 { get; set; } = "F4";
-    [ConfigKey("rotate"), Comment("Rotate. Applies the next time the app starts.")]
-    public string P5 { get; set; } = "F7";
     [ConfigKey("reset"), Comment("Reset the ghost. Applies the next time the app starts.")]
-    public string P6 { get; set; } = "F5";
-    [ConfigKey("freeze"), Comment("Freeze the ghost. Applies the next time the app starts.")]
-    public string P7 { get; set; } = "F6";
-    [ConfigKey("takeChest"), Comment("Take a chest or workshop. Applies the next time the app starts.")]
-    public string P8 { get; set; } = "MAJ+X";
-    [ConfigKey("placeChest"), Comment("Place a chest or workshop. Applies the next time the app starts.")]
-    public string P9 { get; set; } = "MAJ+V";
-    [ConfigKey("searchChests"), Comment("Search the chests. Applies the next time the app starts.")]
-    public string P10 { get; set; } = "CTRL+F";
-    [ConfigKey("craftingList"), Comment("Crafting list. Applies the next time the app starts.")]
-    public string P11 { get; set; } = "F3";
+    public string P1 { get; set; } = "F5";
     [ConfigKey("mouseOnList"), Comment("Mouse on the list. Applies the next time the app starts.")]
-    public string P12 { get; set; } = "MAJ+F2";
+    public string P2 { get; set; } = "MAJ+F2";
     [ConfigKey("trackedItems"), Comment("Tracked items. Applies the next time the app starts.")]
-    public string P13 { get; set; } = "MAJ+F3";
-    [ConfigKey("shortcutReminder"), Comment("Shortcut reminder. Applies the next time the app starts.")]
-    public string P14 { get; set; } = "F2";
+    public string P3 { get; set; } = "MAJ+F3";
     [ConfigKey("viewHigher"), Comment("Top-down view higher. Applies the next time the app starts.")]
-    public string P15 { get; set; } = "PAGE PRÉC.";
+    public string P4 { get; set; } = "PAGE PRÉC.";
     [ConfigKey("viewLower"), Comment("Top-down view lower. Applies the next time the app starts.")]
-    public string P16 { get; set; } = "PAGE SUIV.";
+    public string P5 { get; set; } = "PAGE SUIV.";
 }
 
 public sealed class GhostShortcutsSettings
@@ -125,7 +133,7 @@ public sealed class TerrainShortcutsSettings
     [ConfigKey("terrainMode"), Comment("Terrain mode on or off. Applies the next time the app starts.")]
     public string P0 { get; set; } = "";
     [ConfigKey("apply"), Comment("Apply the tool. Applies the next time the app starts.")]
-    public string P1 { get; set; } = "INSER";
+    public string P1 { get; set; } = "F11";
     [ConfigKey("undo"), Comment("Undo the last stroke. Applies the next time the app starts.")]
     public string P2 { get; set; } = "SUPPR";
     [ConfigKey("previousMaterial"), Comment("Previous material. Applies the next time the app starts.")]
@@ -150,6 +158,8 @@ public sealed class Reglages
     [ConfigKey("display")] public DisplaySettings Display { get; set; } = new();
     [ConfigKey("features")] public FeaturesSettings Features { get; set; } = new();
     [ConfigKey("shortcuts")] public ShortcutsSettings Shortcuts { get; set; } = new();
+    [ConfigKey("advancedOptions")] public AdvancedOptionsSettings AdvancedOptions { get; set; } = new();
+    [ConfigKey("advancedShortcuts")] public AdvancedShortcutsSettings AdvancedShortcuts { get; set; } = new();
     [ConfigKey("ghostShortcuts")] public GhostShortcutsSettings GhostShortcuts { get; set; } = new();
     [ConfigKey("terrainShortcuts")] public TerrainShortcutsSettings TerrainShortcuts { get; set; } = new();
 }
@@ -173,10 +183,7 @@ public sealed class FlameforgerReglages : Mod
         {
         new("fantome_reglages.json", "copier_meubles", () => JsonValue.Create(c.CopyPaste.P0), v => c.CopyPaste.P0 = v.GetValue<bool>()),
         new("fantome_reglages.json", "retirer_ressources", () => JsonValue.Create(c.CopyPaste.P1), v => c.CopyPaste.P1 = v.GetValue<bool>()),
-        new("fantome_reglages.json", "copie_fantome", () => JsonValue.Create(c.Ghost.P0), v => c.Ghost.P0 = v.GetValue<bool>()),
-        new("fantome_reglages.json", "objets", () => JsonValue.Create(c.Ghost.P1), v => c.Ghost.P1 = v.GetValue<bool>()),
-        new("fantome_reglages.json", "suivre_apercu", () => JsonValue.Create(c.Ghost.P2), v => c.Ghost.P2 = v.GetValue<bool>()),
-        new("fantome_reglages.json", "opacite", () => JsonValue.Create(c.Ghost.P3), v => c.Ghost.P3 = Math.Clamp((int)Math.Round(v.GetValue<double>()), 10, 100)),
+        new("fantome_reglages.json", "opacite", () => JsonValue.Create(c.Ghost.P0), v => c.Ghost.P0 = Math.Clamp((int)Math.Round(v.GetValue<double>()), 10, 100)),
         new("fantome_reglages.json", "pinceau_terrain", () => JsonValue.Create(c.Terrain.P0), v => c.Terrain.P0 = v.GetValue<bool>()),
         new("fantome_reglages.json", "vue_dessus", () => JsonValue.Create(c.Display.P0), v => c.Display.P0 = v.GetValue<bool>()),
         new("langue.json", "langue", () => JsonValue.Create(Langues[(int)c.Display.P1]), v => c.Display.P1 = (Language)Math.Max(0, Array.IndexOf(Langues, v.GetValue<string>()))),
@@ -188,23 +195,26 @@ public sealed class FlameforgerReglages : Mod
         new("fonctions.json", "suivis", () => JsonValue.Create(c.Features.P5), v => c.Features.P5 = v.GetValue<bool>()),
         new("fonctions.json", "fantome_realiste", () => JsonValue.Create(c.Features.P6), v => c.Features.P6 = v.GetValue<bool>()),
         new("fantome_reglages.json", "chercher_ateliers", () => JsonValue.Create(c.Features.P7), v => c.Features.P7 = v.GetValue<bool>()),
-        new("menu_jeu.json", "bloquer_touches_jeu", () => JsonValue.Create(c.Shortcuts.P0), v => c.Shortcuts.P0 = v.GetValue<bool>()),
-        new("menu_jeu.json", "touche_menu_appli", () => JsonValue.Create(c.Shortcuts.P1.Trim()), v => c.Shortcuts.P1 = v.GetValue<string>()),
-        new("menu_jeu.json", "touche_coller", () => JsonValue.Create(c.Shortcuts.P2.Trim()), v => c.Shortcuts.P2 = v.GetValue<string>()),
-        new("menu_jeu.json", "touche_annuler", () => JsonValue.Create(c.Shortcuts.P3.Trim()), v => c.Shortcuts.P3 = v.GetValue<string>()),
-        new("menu_jeu.json", "touche_masquer", () => JsonValue.Create(c.Shortcuts.P4.Trim()), v => c.Shortcuts.P4 = v.GetValue<string>()),
-        new("menu_jeu.json", "touche_tourner", () => JsonValue.Create(c.Shortcuts.P5.Trim()), v => c.Shortcuts.P5 = v.GetValue<string>()),
-        new("menu_jeu.json", "touche_zero", () => JsonValue.Create(c.Shortcuts.P6.Trim()), v => c.Shortcuts.P6 = v.GetValue<string>()),
-        new("menu_jeu.json", "touche_figer", () => JsonValue.Create(c.Shortcuts.P7.Trim()), v => c.Shortcuts.P7 = v.GetValue<string>()),
-        new("menu_jeu.json", "touche_prendre_coffre", () => JsonValue.Create(c.Shortcuts.P8.Trim()), v => c.Shortcuts.P8 = v.GetValue<string>()),
-        new("menu_jeu.json", "touche_poser_coffre", () => JsonValue.Create(c.Shortcuts.P9.Trim()), v => c.Shortcuts.P9 = v.GetValue<string>()),
-        new("menu_jeu.json", "touche_coffres", () => JsonValue.Create(c.Shortcuts.P10.Trim()), v => c.Shortcuts.P10 = v.GetValue<string>()),
-        new("menu_jeu.json", "touche_fabrication", () => JsonValue.Create(c.Shortcuts.P11.Trim()), v => c.Shortcuts.P11 = v.GetValue<string>()),
-        new("menu_jeu.json", "touche_souris_liste", () => JsonValue.Create(c.Shortcuts.P12.Trim()), v => c.Shortcuts.P12 = v.GetValue<string>()),
-        new("menu_jeu.json", "touche_suivis", () => JsonValue.Create(c.Shortcuts.P13.Trim()), v => c.Shortcuts.P13 = v.GetValue<string>()),
-        new("menu_jeu.json", "touche_aide", () => JsonValue.Create(c.Shortcuts.P14.Trim()), v => c.Shortcuts.P14 = v.GetValue<string>()),
-        new("menu_jeu.json", "touche_vue_haut", () => JsonValue.Create(c.Shortcuts.P15.Trim()), v => c.Shortcuts.P15 = v.GetValue<string>()),
-        new("menu_jeu.json", "touche_vue_bas", () => JsonValue.Create(c.Shortcuts.P16.Trim()), v => c.Shortcuts.P16 = v.GetValue<string>()),
+        new("menu_jeu.json", "touche_menu_appli", () => JsonValue.Create(c.Shortcuts.P0.Trim()), v => c.Shortcuts.P0 = v.GetValue<string>()),
+        new("menu_jeu.json", "touche_coller", () => JsonValue.Create(c.Shortcuts.P1.Trim()), v => c.Shortcuts.P1 = v.GetValue<string>()),
+        new("menu_jeu.json", "touche_annuler", () => JsonValue.Create(c.Shortcuts.P2.Trim()), v => c.Shortcuts.P2 = v.GetValue<string>()),
+        new("menu_jeu.json", "touche_masquer", () => JsonValue.Create(c.Shortcuts.P3.Trim()), v => c.Shortcuts.P3 = v.GetValue<string>()),
+        new("menu_jeu.json", "touche_tourner", () => JsonValue.Create(c.Shortcuts.P4.Trim()), v => c.Shortcuts.P4 = v.GetValue<string>()),
+        new("menu_jeu.json", "touche_figer", () => JsonValue.Create(c.Shortcuts.P5.Trim()), v => c.Shortcuts.P5 = v.GetValue<string>()),
+        new("menu_jeu.json", "touche_prendre_coffre", () => JsonValue.Create(c.Shortcuts.P6.Trim()), v => c.Shortcuts.P6 = v.GetValue<string>()),
+        new("menu_jeu.json", "touche_poser_coffre", () => JsonValue.Create(c.Shortcuts.P7.Trim()), v => c.Shortcuts.P7 = v.GetValue<string>()),
+        new("menu_jeu.json", "touche_coffres", () => JsonValue.Create(c.Shortcuts.P8.Trim()), v => c.Shortcuts.P8 = v.GetValue<string>()),
+        new("menu_jeu.json", "touche_fabrication", () => JsonValue.Create(c.Shortcuts.P9.Trim()), v => c.Shortcuts.P9 = v.GetValue<string>()),
+        new("menu_jeu.json", "touche_aide", () => JsonValue.Create(c.Shortcuts.P10.Trim()), v => c.Shortcuts.P10 = v.GetValue<string>()),
+        new("fantome_reglages.json", "copie_fantome", () => JsonValue.Create(c.AdvancedOptions.P0), v => c.AdvancedOptions.P0 = v.GetValue<bool>()),
+        new("fantome_reglages.json", "suivre_apercu", () => JsonValue.Create(c.AdvancedOptions.P1), v => c.AdvancedOptions.P1 = v.GetValue<bool>()),
+        new("fantome_reglages.json", "objets", () => JsonValue.Create(c.AdvancedOptions.P2), v => c.AdvancedOptions.P2 = v.GetValue<bool>()),
+        new("menu_jeu.json", "bloquer_touches_jeu", () => JsonValue.Create(c.AdvancedShortcuts.P0), v => c.AdvancedShortcuts.P0 = v.GetValue<bool>()),
+        new("menu_jeu.json", "touche_zero", () => JsonValue.Create(c.AdvancedShortcuts.P1.Trim()), v => c.AdvancedShortcuts.P1 = v.GetValue<string>()),
+        new("menu_jeu.json", "touche_souris_liste", () => JsonValue.Create(c.AdvancedShortcuts.P2.Trim()), v => c.AdvancedShortcuts.P2 = v.GetValue<string>()),
+        new("menu_jeu.json", "touche_suivis", () => JsonValue.Create(c.AdvancedShortcuts.P3.Trim()), v => c.AdvancedShortcuts.P3 = v.GetValue<string>()),
+        new("menu_jeu.json", "touche_vue_haut", () => JsonValue.Create(c.AdvancedShortcuts.P4.Trim()), v => c.AdvancedShortcuts.P4 = v.GetValue<string>()),
+        new("menu_jeu.json", "touche_vue_bas", () => JsonValue.Create(c.AdvancedShortcuts.P5.Trim()), v => c.AdvancedShortcuts.P5 = v.GetValue<string>()),
         new("menu_jeu.json", "touche_f_gauche", () => JsonValue.Create(c.GhostShortcuts.P0.Trim()), v => c.GhostShortcuts.P0 = v.GetValue<string>()),
         new("menu_jeu.json", "touche_f_droite", () => JsonValue.Create(c.GhostShortcuts.P1.Trim()), v => c.GhostShortcuts.P1 = v.GetValue<string>()),
         new("menu_jeu.json", "touche_f_avant", () => JsonValue.Create(c.GhostShortcuts.P2.Trim()), v => c.GhostShortcuts.P2 = v.GetValue<string>()),

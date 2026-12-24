@@ -27,7 +27,8 @@ Pas copié : compagnon\\ (réglages et mondes de l'utilisateur), kfc\\ (fichiers
 Raccourcis\\, docs\\, sauvegardes. Données tirées du jeu (tools\\data : icônes, modèles 3D, noms, recettes…) : PAS
 copiées par défaut (on ne peut pas les distribuer ; à extraire au 1er lancement, étape suivante) ; --avec-donnees-jeu
 les copie (essais sur ce PC seulement, jamais pour publier).
-Usage : py tools/construire_appli.py [--avec-donnees-jeu] [--sortie DOSSIER] [--zip] [--nexus]
+Usage : py tools/construire_appli.py [--avec-donnees-jeu] [--sortie DOSSIER] [--zip] [--nexus] [--edition E]
+--edition construction | coffres : 24/12, un des deux mods (même moteur, marqueur app\\editions\\E) ; sans : tout
 --zip : écrit aussi dist/github/Flameforger-<VERSION>.zip (à publier ; refusé avec --avec-donnees-jeu)
 --nexus : 07/12 (demande : « sur Nexus, seulement ce qu'il faut pour pas qu'il soit bloqué ; sur GitHub on laisse le
   fichier classique ») ÉDITION NEXUS dans dist/Flameforger-nexus (+ dist/nexus/Flameforger-<VERSION>-nexus.zip avec --zip) :
@@ -41,6 +42,8 @@ import shutil
 import subprocess
 import sys
 import time
+
+import editions
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SORTIE = os.path.join(RACINE, 'dist', 'Flameforger')
@@ -90,7 +93,7 @@ OUTILS_DEV = ['capture.py', 'analyse_*.py', 'essai_*.py', 'diff_zones.py', 'pair
 OUTILS_PERSO = ['tri_en_jeu.py', 'trier_coffres.py', 'tri_banque.json']
 OUTILS_MAINTENANCE = ['construire_appli.py', 'contrat_ecs.py', 'recettes_objets.py', 'maj_profil.py',
                       'valeurs_deplacees.py', 'verifier_profil_jeu.py', 'mesurer_curseur.py', 'maj_jeu.py']
-VERSION = '1.0.11'                # 24/12 : nouvelle page Nexus (565), rien d'autre
+VERSION = '1.0.12'                # 24/12 : nouvelle page Nexus (565), rien d'autre
 # 01/12 mod classique : flameforger\LISEZ-MOI.txt
 LISEZ_MOI = r"""Flameforger
 
@@ -198,14 +201,27 @@ def ecrire_pth(dest):
         x.write('Lib\nLib\\site-packages\nDLLs\n..\\tools\n')   # sans « import site » : aucun paquet du PC
 
 
-def archiver(sortie, log=print, suffixe=''):
+def lisez_moi(nexus, edition=None):
+    t = LISEZ_MOI_NEXUS if nexus else LISEZ_MOI
+    if not edition:
+        return t
+    nom = editions.NOMS_MODS[edition]
+    t = t.replace('Flameforger\n\n', nom + '\n\n', 1)
+    t = t.replace('Installer Flameforger', 'Installer ' + nom).replace('Desinstaller Flameforger', 'Desinstaller ' + nom)
+    return t + (f'\nAVEC L\'AUTRE MOD ({" / ".join(editions.NOMS_MODS.values())}) : les deux partagent les mêmes fichiers. Installe la même '
+                f'version des deux.\nRetirer seulement {nom} à la main : supprime flameforger\\app\\editions\\{edition}.\n'
+                f'WITH THE OTHER MOD: both share the same files. Install the same version of both.\n'
+                f'Remove only {nom} by hand: delete flameforger\\app\\editions\\{edition}.\n')
+
+
+def archiver(sortie, log=print, suffixe='', nom='Flameforger'):
     """dist/Flameforger-<version>.zip (01/12 : winmm.dll + flameforger\\ à la racine) ; renvoie son chemin"""
     import zipfile
     # 07/12 (demande : « range correctement les zip ») : dist/github/ (zip complet, Release GitHub) et dist/nexus/
     # (édition Nexus) ; anciennes versions à la main dans dist/github/anciennes
     rang = os.path.join(os.path.dirname(sortie), 'nexus' if suffixe == '-nexus' else 'github')
     os.makedirs(rang, exist_ok=True)
-    z = os.path.join(rang, f'Flameforger-{VERSION}{suffixe}.zip')
+    z = os.path.join(rang, f'{nom.replace(" ", "")}-{VERSION}{suffixe}.zip')
     if os.path.exists(z):
         os.remove(z)
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as a:
@@ -301,7 +317,7 @@ def copier_plans_exemples(app, log=print):
     log(f'Plans d\'exemple : {", ".join(PLANS_EXEMPLES)} ({n} fichiers)')
 
 
-def construire(sortie=SORTIE, avec_donnees_jeu=False, log=print, nexus=False):
+def construire(sortie=SORTIE, avec_donnees_jeu=False, log=print, nexus=False, edition=None):
     """construit le contenu du dossier du jeu (mod classique) dans `sortie` ; renvoie `sortie`"""
     t0 = time.time()
     if os.path.isdir(sortie):
@@ -337,7 +353,11 @@ def construire(sortie=SORTIE, avec_donnees_jeu=False, log=print, nexus=False):
     with open(os.path.join(kp, 'LISEZ-MOI.txt'), 'w', encoding='utf-8', newline='\r\n') as x:
         x.write(origine)
     with open(os.path.join(sortie, 'flameforger', 'LISEZ-MOI.txt'), 'w', encoding='utf-8', newline='\r\n') as x:
-        x.write(LISEZ_MOI_NEXUS if nexus else LISEZ_MOI)
+        x.write(lisez_moi(nexus, edition))
+    if edition:                                             # 24/12 : marqueur du mod (tools/editions.py)
+        os.makedirs(os.path.join(app, 'editions'))
+        with open(os.path.join(app, 'editions', edition), 'w', encoding='ascii') as x:
+            x.write(editions.NOMS_MODS[edition])
     # installateur : script + textes dans flameforger\installation, deux .bat à la racine (fins de ligne Windows)
     if not nexus:
         inst = os.path.join(sortie, 'flameforger', 'installation')
@@ -346,6 +366,10 @@ def construire(sortie=SORTIE, avec_donnees_jeu=False, log=print, nexus=False):
             shutil.copy2(os.path.join(INSTALLATEUR, f), inst)
         for f in ('Installer Flameforger.bat', 'Desinstaller Flameforger.bat'):
             t = open(os.path.join(INSTALLATEUR, f), encoding='ascii').read()
+            if edition:
+                nom = editions.NOMS_MODS[edition]
+                t = t.replace('installer.ps1"', f'installer.ps1" -Edition {edition}').replace('Flameforger :', nom + ' :')
+                f = f.replace('Flameforger', nom)
             with open(os.path.join(sortie, f), 'w', encoding='ascii', newline='\r\n') as x:
                 x.write(t)
     # 01/12 (vérification avant publication) : licence de Flameforger + liste des tiers aussi dans le zip (avant :
@@ -355,7 +379,8 @@ def construire(sortie=SORTIE, avec_donnees_jeu=False, log=print, nexus=False):
                        ('THIRD-PARTY.md', preparer_depot.TIERS)):
         with open(os.path.join(sortie, 'flameforger', 'licences', nom), 'w', encoding='utf-8', newline='\r\n') as x:
             x.write(texte)
-    copier_plans_exemples(app, log)
+    if edition != 'coffres':                                # pas de plans à poser dans le mod des coffres
+        copier_plans_exemples(app, log)
     remplacer_prenom(sortie, log=log)                     # pseudo d'auteur dans la copie publiée
     if nexus:                                               # aucun script ni archive (ex. fetch_macholib.bat de Python)
         for d, _, fs in os.walk(sortie):
@@ -373,8 +398,11 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     nx = '--nexus' in a
     s = a[a.index('--sortie') + 1] if '--sortie' in a else (SORTIE + '-nexus' if nx else SORTIE)
-    d = construire(s, '--avec-donnees-jeu' in a, nexus=nx)
+    ed = a[a.index('--edition') + 1] if '--edition' in a else None
+    if ed and ed not in editions.EDITIONS:
+        sys.exit('--edition : ' + ' ou '.join(editions.EDITIONS))
+    d = construire(s, '--avec-donnees-jeu' in a, nexus=nx, edition=ed)
     if '--zip' in a:
         if '--avec-donnees-jeu' in a:
             sys.exit("refus : pas d'archive avec les données du jeu (on ne peut pas les distribuer)")
-        archiver(d, suffixe='-nexus' if nx else '')
+        archiver(d, suffixe='-nexus' if nx else '', nom=editions.NOMS_MODS[ed] if ed else 'Flameforger')

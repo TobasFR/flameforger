@@ -7,12 +7,13 @@ Dossier du jeu (celui qui contient enshrouded.exe), dans l'ordre :
   1. réglage manuel : compagnon/chemins.json {"jeu": "..."} ou variable FLAMEFORGER_JEU ;
   2. chemin Steam habituel (C:\\Program Files (x86)\\Steam\\steamapps\\common\\Enshrouded) ;
   3. dossiers Steam du registre + toutes les bibliothèques de steamapps/libraryfolders.vdf ; dans chacune, le dossier
-     donné par appmanifest_1203220.acf (« installdir », appli Steam d'Enshrouded) ou « Enshrouded ».
+     donné par appmanifest_1203620.acf (« installdir », appli Steam d'Enshrouded) ou « Enshrouded ».
 Dossier des sauvegardes (celui qui contient world0.ksd…), dans l'ordre :
   1. réglage manuel : compagnon/chemins.json {"sauvegardes": "..."} ou variable FLAMEFORGER_SAUVEGARDES ;
-  2. <Parties enregistrées>\\keen games\\Enshrouded\\default (jeu 1.0) ;
+  2. <Parties enregistrées>\\keen games\\Enshrouded\\default (jeu 1.0) ou Steam Cloud (Steam userdata\\*\\1203620\\remote),
+     celui qui a été sauvegardé le plus récemment ;
   3. autre sous-dossier de keen games\\Enshrouded qui a des world*.ksd (le plus récemment sauvegardé) ;
-  4. ancien emplacement <Parties enregistrées>\\Enshrouded, puis Steam userdata\\*\\1203220\\remote.
+  4. ancien emplacement <Parties enregistrées>\\Enshrouded.
 Rien trouvé : chemins habituels (comme avant), et trouve() le dit (None). LECTURE SEULE : rien n'est jamais écrit
 ici, sauf par regler() (fichier de l'appli compagnon/chemins.json, jamais dans le jeu).
 """
@@ -24,7 +25,7 @@ import re
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGLAGE = os.path.join(RACINE, 'compagnon', 'chemins.json')
 EXE = 'enshrouded.exe'
-APPID = '1203220'                                   # Enshrouded sur Steam
+APPID = '1203620'                                   # Enshrouded sur Steam
 STEAM_HABITUEL = r'C:\Program Files (x86)\Steam'
 JEU_HABITUEL = os.path.join(STEAM_HABITUEL, 'steamapps', 'common', 'Enshrouded')
 SAUV_RACINE = os.path.join(os.path.expanduser('~'), 'Saved Games', 'keen games', 'Enshrouded')
@@ -162,16 +163,16 @@ def trouver_sauvegardes(sauv_racine=None, racines=None):
     if _a_des_mondes(d):
         return d
     base = sauv_racine or SAUV_RACINE
-    d = os.path.join(base, 'default')
-    if _a_des_mondes(d):
+    nuage = []                                    # 31/12 : mondes Steam Cloud (menu « Steam Cloud » du jeu)
+    for s in (racines if racines is not None else steam_racines()):
+        nuage += glob.glob(os.path.join(s, 'userdata', '*', APPID, 'remote'))
+    d = _plus_recent([os.path.join(base, 'default')] + nuage)
+    if d:
         return d
     d = _plus_recent(glob.glob(os.path.join(base, '*')))
     if d:
         return d
-    anciens = [os.path.join(os.path.dirname(os.path.dirname(base)), 'Enshrouded')]
-    for s in (racines if racines is not None else steam_racines()):
-        anciens += glob.glob(os.path.join(s, 'userdata', '*', APPID, 'remote'))
-    return _plus_recent(anciens)
+    return _plus_recent([os.path.join(os.path.dirname(os.path.dirname(base)), 'Enshrouded')])
 
 
 def etat():

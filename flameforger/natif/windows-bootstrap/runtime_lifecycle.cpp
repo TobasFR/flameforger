@@ -54,12 +54,6 @@ DWORD WINAPI run(void*) {
     log("Log session started for game PID " + std::to_string(GetCurrentProcessId()) +
         ". Archived log files contain earlier sessions");
     log_flameforger_banner(is_dedicated_server_process());
-    // Check the release manifest before starting any UI or loading runtime DLLs.
-    startup_stage(root, "startup-update-check");
-    if (!run_startup_update_check(root)) return 1;
-    // Start the independent log viewer before any Flameforger DLL or mod code
-    // can fail during process startup.
-    start_debug_console(root);
     const auto runtime_path = flameforger_directory(root) / L"flameforger-runtime.dll";
     startup_stage(root, "runtime-dll-load");
     const auto runtime = LoadLibraryW(runtime_path.c_str());
@@ -80,8 +74,6 @@ DWORD WINAPI run(void*) {
         return 1;
     }
     startup_stage(root, "runtime-exports-resolved");
-    start_modloader_ui(root);
-    start_world_editor_ui(root);
     startup_stage(root, "startup-preparation");
     if (!prepare_startup(root.c_str())) {
         startup_failed(root, "startup-preparation", "Startup preparation failed. See the preceding asset or DLL Manager error. Game startup was stopped before releasing the entrypoint");
@@ -175,13 +167,9 @@ DWORD WINAPI run(void*) {
     if (heartbeat_stop) CloseHandle(heartbeat_stop);
     destroy(handle);
     EcsRuntime::Shutdown();
-    stop_world_editor_ui();
-    stop_modloader_ui();
-    stop_debug_console();
     clear_runtime_heartbeat(root);
     FreeLibrary(runtime);
     log("Runtime stopped");
-    start_pending_update(root);
     return 0;
 }
 }

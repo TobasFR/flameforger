@@ -42,7 +42,6 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="startup.cpp" />
-    <ClCompile Include="module_processes.cpp" />
     <ClCompile Include="runtime_lifecycle.cpp" />
     <ClCompile Include="logging.cpp" />
     <ClCompile Include="winmm_proxy.cpp" />

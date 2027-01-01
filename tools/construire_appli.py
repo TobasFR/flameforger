@@ -93,7 +93,7 @@ OUTILS_DEV = ['capture.py', 'analyse_*.py', 'essai_*.py', 'diff_zones.py', 'pair
 OUTILS_PERSO = ['tri_en_jeu.py', 'trier_coffres.py', 'tri_banque.json']
 OUTILS_MAINTENANCE = ['construire_appli.py', 'contrat_ecs.py', 'recettes_objets.py', 'maj_profil.py',
                       'valeurs_deplacees.py', 'verifier_profil_jeu.py', 'mesurer_curseur.py', 'maj_jeu.py']
-VERSION = '1.0.13'                # 31/12 : mondes Steam Cloud trouvés (app ID 1203620)
+VERSION = '1.0.14'                # 01/01 : winmm.dll sans les lancements de programmes absents (antivirus)
 # 01/12 mod classique : flameforger\LISEZ-MOI.txt
 LISEZ_MOI = r"""Flameforger
 
